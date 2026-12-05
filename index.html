@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>92G Board Drill</title>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: brisk board-prep, encouraging. IDEA: a promotion-board question card on a mess-hall ticket rail.
+   PICTURE: the live question card. COLOUR/TYPE: OD green field, coyote tan card, red accent; Oswald + Source Sans.
+   LAYOUT: modest title, mode tabs, the card big, controls under it; cheat sheet as tables. */
+:root{color-scheme:light dark;--bg:light-dark(#3d4a2e,#1b2014);--card:light-dark(#ece0c6,#d3c19a);--ink:#1d1a14;--hi:#f4ecdb;--acc:#b3261e;--ok:#2f6b2a;--mute:light-dark(#d3dac4,#a9b296)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--hi);font:17px/1.5 "Source Sans 3",system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+h1,h2,h3,.btn,.tab,.big{font-family:Oswald,Impact,sans-serif;letter-spacing:.02em}
+button{font:inherit;cursor:pointer}button:focus-visible{outline:3px solid #ffd27a;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.wrap{max-width:760px;margin:0 auto;padding:20px max(4vw,14px) 40px}
+</style></head><body><div class="wrap">
+<style>
+header h1{font-size:clamp(30px,6vw,44px);line-height:1.05;margin:0 0 4px}
+header p{margin:0 0 14px;color:var(--mute)}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.tab{min-height:44px;padding:0 12px;border-radius:8px;border:2px solid var(--card);background:transparent;color:var(--hi);font-size:16px;flex:1 1 100px}
+.tab[aria-pressed=true]{background:var(--card);color:var(--ink)}
+.stats{display:flex;justify-content:space-between;gap:6px 12px;flex-wrap:wrap;font-weight:600;color:var(--mute);margin-bottom:8px;font-size:15px}
+.bar{height:8px;border-radius:4px;background:rgba(255,255,255,.15);overflow:hidden;margin-bottom:14px}.bar i{display:block;height:100%;background:#ffd27a;transition:width .3s}
+</style>
+<header><h1>92G Promotion Board Drill</h1><p>Study solo, flip flashcards, or run a live squad game. Weighted toward E5–E7.</p></header>
+<div class="tabs" id="modes"><button class="tab" data-m="endless" aria-pressed="true">Endless</button><button class="tab" data-m="mine" aria-pressed="false">My 18 questions</button><button class="tab" data-m="15" aria-pressed="false">Quick 15</button><button class="tab" data-m="25" aria-pressed="false">Board 25</button><button class="tab" data-m="cards" aria-pressed="false">Flashcards</button><button class="tab" data-m="squad" aria-pressed="false">Squad game</button><button class="tab" data-m="sheet" aria-pressed="false">Cheat sheet</button></div>
+<div id="play">
+<div class="stats" id="stats"></div>
+<div class="bar" id="barw"><i id="prog"></i></div>
+<style>
+.card{background:var(--card);color:var(--ink);border-radius:14px;padding:20px clamp(16px,4vw,28px);box-shadow:0 10px 0 rgba(0,0,0,.25),0 18px 30px rgba(0,0,0,.3);min-height:320px;border-top:10px solid var(--acc)}
+.tag{display:inline-block;font-size:13px;font-weight:700;padding:2px 8px;border-radius:20px;background:#3d4a2e;color:#f4ecdb;margin:0 6px 8px 0}.tag.all{background:var(--acc)}.tag.re{background:#8a5a00}
+.card h2{font-size:clamp(21px,4.4vw,28px);line-height:1.15;margin:4px 0 12px;text-wrap:balance}
+.opt{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;min-height:48px;margin:8px 0;padding:10px 12px;border-radius:10px;border:2px solid #8f7d58;background:#f8f1e1;color:var(--ink);font-size:17px}
+.opt .box{flex:none;width:22px;height:22px;margin-top:2px;border:2px solid #5a4d33;border-radius:50%;display:grid;place-items:center;font-size:14px;font-weight:700}
+.multi .opt .box{border-radius:5px}
+.opt.sel{border-color:#3d4a2e;background:#e3e8d4}.opt.sel .box{background:#3d4a2e;color:#fff}.opt.sel .box::after{content:"✓"}
+.opt.right{background:#cfe8c7;border-color:var(--ok)}.opt.wrong{background:#f3c9c4;border-color:var(--acc)}.opt.missed{border-style:dashed;border-color:var(--ok)}
+.fb{margin-top:10px;padding-top:10px;border-top:2px dashed #8f7d58;animation:in .25s ease}.fb b{display:block;font-size:18px}
+.fb small{display:block;color:#4a3f2a;margin-top:4px;font-size:15px}
+@keyframes in{from{opacity:0;transform:translateY(6px)}}
+.ctl{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.btn{min-height:48px;padding:0 18px;border-radius:10px;border:0;font-size:18px;flex:1 1 140px;background:var(--acc);color:#fff}.btn:disabled{opacity:.45;cursor:default}
+.btn.ghost{background:transparent;color:var(--hi);border:2px solid var(--mute)}
+.done{text-align:center}.big{font-size:clamp(52px,13vw,76px);line-height:1}
+.brk{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:14px 0;text-align:left}.brk div{background:#f8f1e1;border-radius:8px;padding:8px 10px;font-weight:600}
+.rev{text-align:left;margin-top:12px}.rev li{margin:8px 0}
+</style>
+<div class="card" id="card" aria-live="polite"></div>
+<div class="ctl" id="ctl"></div>
+</div>
+<style>
+#sheet{display:none}#sheet h3{font-size:22px;margin:22px 0 8px}
+table{width:100%;border-collapse:collapse;background:var(--card);color:var(--ink);border-radius:10px;overflow:hidden;font-size:15px}
+th,td{padding:8px 10px;text-align:left;border-bottom:1px solid #b9a77f;vertical-align:top}th{background:#d9c89f}
+td b{white-space:nowrap}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px}.stack td{display:flow-root;border:0;padding:3px 10px;padding-inline-start:8.5em}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;font-weight:700}.stack td:empty{display:none}}
+</style>
+<div id="sheet">
+<h3>Field kitchens</h3>
+<table class="stack"><thead><tr><th>Kitchen</th><th>Feeds</th><th>TM</th><th>Setup</th><th>Space / mover</th></tr></thead><tbody>
+<tr><td><b>MKT</b></td><td>Up to 300</td><td>TM 10-7360-206-13</td><td>~30 min, 4 cooks</td><td>30×30 ft, 11 ft overhead</td></tr>
+<tr><td><b>CK</b></td><td>~800 per meal</td><td>TM 10-7360-226-13&amp;P</td><td>~45 min, 5 cooks</td><td>50×30 ft; 5-ton tows. 10kW gen, 6 MBUs, 2 fridges, ECU. Replaces 2 MKTs, 1 prime mover, 1 FSC</td></tr>
+<tr><td><b>AK</b></td><td>250 UGR-H&amp;S (150 limited UGR-A)</td><td>TM 10-7360-230-13&amp;P</td><td>10–15 min, 2 cooks</td><td>HMMWV + Light Tactical Trailer. Tray Ration Heater; heats on the move; 10 hrs on 5 gal fuel; 24VDC; replaced KCLFF</td></tr>
+<tr><td><b>FSC</b> (FSC-90, FSC-2)</td><td>Kitchens serving up to 800 (older: 400)</td><td>TM 10-7360-211-13&amp;P</td><td>1 hr, 4 Soldiers; move in 30 min</td><td>18×18 ft. Needs water, JP-8, generator. 1 per MKT and CK</td></tr>
+<tr><td><b>MTRCS</b></td><td>Up to 800</td><td></td><td></td><td>3 days of operational rations</td></tr>
+</tbody></table>
+<h3>FSC sinks</h3>
+<table class="stack"><thead><tr><th>Sink</th><th>Temperature</th></tr></thead><tbody>
+<tr><td><b>1. Wash</b></td><td>110–120°F hot soapy water</td></tr><tr><td><b>2. Rinse</b></td><td>Clear hot water</td></tr><tr><td><b>3. Sanitize</b></td><td>171°F or higher (FDA Food Code: 30 seconds)</td></tr></tbody></table>
+<h3>Rations</h3>
+<table class="stack"><thead><tr><th>Item</th><th>Fact</th></tr></thead><tbody>
+<tr><td><b>AFFS standard</b></td><td>3 quality meals per day</td></tr>
+<tr><td><b>UGR-H&amp;S</b></td><td>50 Soldiers per module (3 boxes); for when refrigeration is restricted or absent</td></tr>
+<tr><td><b>UGR-A</b></td><td>50 Soldiers per module; milk is a mandatory supplement</td></tr>
+<tr><td><b>UGR-E</b></td><td>18 Soldiers; self-heating, no cooks, kitchen or fuel</td></tr></tbody></table>
+<h3>Distances</h3>
+<table class="stack"><thead><tr><th>What</th><th>Distance</th></tr></thead><tbody>
+<tr><td><b>Latrine to food service</b></td><td>At least 100 yards (90 m), downwind and downhill</td></tr>
+<tr><td><b>Latrine to water source</b></td><td>At least 100 ft (30 m)</td></tr>
+<tr><td><b>Latrine to unit border</b></td><td>Usually 30 yards (30 m)</td></tr>
+<tr><td><b>Garbage pit to kitchen</b></td><td>At least 90 ft (27 m)</td></tr>
+<tr><td><b>Garbage to water source</b></td><td>100 ft (30 m) per FM 4-25.12; 27 m per ATP 4-41 (2015)</td></tr>
+<tr><td><b>Food ops to latrines, waste</b></td><td>At least 300 ft (100 yd), uphill and upwind</td></tr>
+<tr><td><b>FSC to kitchen</b></td><td>Within 50 ft</td></tr>
+<tr><td><b>No smoking (field)</b></td><td>50 ft from fuel storage or kitchen</td></tr>
+<tr><td><b>Smoking area (garrison)</b></td><td>50 ft from building entrances and exits (AR 600-63)</td></tr>
+<tr><td><b>Incinerator</b></td><td>At least 45 m (150 ft) from kitchen and dining</td></tr>
+<tr><td><b>Packed MKT</b></td><td>4 ft clear of large obstacles</td></tr>
+<tr><td><b>Kitchen site</b></td><td>Level within 6 in. per 10 ft</td></tr>
+<tr><td><b>Soakage pit</b></td><td>4 ft square, 4 ft deep</td></tr>
+<tr><td><b>Close latrine</b></td><td>When filled to within 1 ft of the surface</td></tr>
+<tr><td><b>4 types of waste</b></td><td>Human, liquid, garbage, rubbish</td></tr></tbody></table>
+<h3>Temperatures and times</h3>
+<table class="stack"><thead><tr><th>Item</th><th>Standard</th></tr></thead><tbody>
+<tr><td><b>Cooling</b></td><td>140°F to 70°F in 2 hrs; 70°F to 40°F in 4 more</td></tr>
+<tr><td><b>Poultry</b></td><td>165°F</td></tr><tr><td><b>Ground meat</b></td><td>155°F</td></tr>
+<tr><td><b>Danger zone</b></td><td>FDA Food Code: 41–135°F. Your study list uses 40°F and 140°F, so go with TB MED 530 for the board.</td></tr>
+<tr><td><b>MBU</b></td><td>58 lb fully fueled, 2-person lift</td></tr></tbody></table>
+</div>
+<style>
+#cardsv,#squad{display:none}
+.sel{min-height:44px;font-size:16px;border-radius:8px;padding:0 10px;background:var(--hi);color:var(--ink);border:0;width:100%;margin-bottom:12px}
+.fcard{cursor:pointer}.fcard .hint{color:#5a4d33;font-size:14px;margin-top:8px}
+.fcard ul{margin:0;padding-left:1.2em}.fcard li{margin:3px 0}
+.inp{width:100%;min-height:48px;font-size:18px;border-radius:10px;border:2px solid #8f7d58;padding:0 12px;margin:6px 0 12px;background:#fffaf0;color:var(--ink)}
+.code{font-family:Oswald,Impact,sans-serif;font-size:clamp(56px,16vw,96px);letter-spacing:.12em;line-height:1;margin:6px 0}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.chips span{background:#3d4a2e;color:#f4ecdb;border-radius:20px;padding:4px 12px;font-weight:600}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
+.tile{min-height:78px;border:0;border-radius:12px;color:#fff;font-size:17px;font-weight:700;text-align:left;padding:10px 12px;display:flex;gap:8px;align-items:center;box-shadow:0 5px 0 rgba(0,0,0,.25)}
+.tile .s{font-size:22px;flex:none}.tile.on{outline:4px solid #fff;outline-offset:-7px}.tile.dim{opacity:.35}.tile.good{outline:4px solid #ffd27a;outline-offset:-7px}
+@media(max-width:420px){.tiles{grid-template-columns:minmax(0,1fr)}}
+.tbar{height:10px;border-radius:5px;background:#cdbb92;overflow:hidden;margin:6px 0 4px}.tbar i{display:block;height:100%;background:var(--acc)}
+.lb{list-style:none;padding:0;margin:8px 0}.lb li{display:flex;justify-content:space-between;gap:10px;background:#f8f1e1;border-radius:8px;padding:8px 12px;margin:6px 0;font-weight:600}
+.lb li.me{background:#ffd27a}
+.pod{display:flex;align-items:flex-end;justify-content:center;gap:8px;margin:14px 0}.pod div{background:#3d4a2e;color:#f4ecdb;border-radius:10px 10px 0 0;padding:8px;width:31%;text-align:center;font-weight:700;overflow-wrap:anywhere}
+.big2{font-family:Oswald,Impact,sans-serif;font-size:clamp(40px,11vw,64px);line-height:1}
+</style>
+<div id="cardsv">
+<select class="sel" id="fcset" aria-label="Card set"></select>
+<div class="stats" id="fcstats"></div>
+<div class="card fcard" id="fccard" aria-live="polite"></div>
+<div class="ctl" id="fcctl"></div>
+</div>
+<div id="squad"><div class="card" id="sqcard" aria-live="polite"></div><div class="ctl" id="sqctl"></div></div>
+<p style="color:var(--mute);font-size:14px;margin-top:22px">Board questions use your study list as given. Equipment, ration and temperature facts come from ATP 4-41 (2015), ATTP 4-41 (2010), equipment fact sheets and the FDA Food Code. Check them against current manuals. Wrong answer choices were written for practice.</p>
+</div>
+<script>{
+const B=[
+["jr","multi","Which are Army Food Service publications?",["AR 30-22","DA Pam 30-22","TB MED 530"],["TC 3-20.40","AR 670-1"]],
+["jr","multi","What must go on a food label?",["Name of food","Quantity","Date and time"],["Cook's rank","Walk-in cooler number"]],
+["jr","one","How many hours to cool food from 70°F to 40°F?",["4 hours"],["2 hours","6 hours","8 hours"]],
+["jr","multi","When must you wash your hands?",["Immediately before you begin food prep","After using the toilet","After coughing, sneezing, or using tobacco","After handling raw food, before handling ready-to-eat food","After changing tasks"],["Only at the end of the shift","Only when hands look dirty"]],
+["jr","one","How many hours to cool food from 140°F to 70°F?",["2 hours"],["1 hour","4 hours","6 hours"]],
+["jr","multi","Which are approved ways to cool food?",["Shallow pans","Smaller or thinner portions","Stirring in an ice bath","Adding ice as an ingredient","Rapid cooling equipment"],["Deep stockpot left on the counter","Covering tightly while still hot"]],
+["jr","multi","Which are major duties of a Culinary Specialist?",["Preparing and serving meals in the field and at home station","Ordering and inspecting food supplies","Setting up serving lines","Operating, maintaining, and cleaning field kitchen equipment","Receiving and storing food items from suppliers"],["Issuing weapons from the arms room","Dispatching unit vehicles"]],
+["jr","one","How much does the MBU weigh fully fueled?",["58 pounds (2-man lift)"],["38 pounds","48 pounds","72 pounds"]],
+["nco","multi","Which are general responsibilities of a 92G NCO?",["Menu planning","Headcount and cash turn-in","Hazard Analysis and Critical Control Point (HACCP)","Inventory management","Subsistence requesting and receiving"],["Range safety officer duties","Unit vehicle dispatching"]],
+["nco","one","How much room is needed to set up the MKT?",["30 ft x 30 ft"],["20 ft x 20 ft","50 ft x 30 ft","18 ft x 18 ft"],"Also 11 feet of overhead clearance."],
+["nco","multi","What does the person in charge check for at cook's mount?",["Visible signs of illness","Infection","Cleanliness"],["Weapons qualification card","Last PT score"],"They also tell the cooks what they are cooking."],
+["nco","one","The MTRCS can support up to how many personnel, for how long?",["800 personnel, 3 days of operational rations"],["300 personnel, 1 day","550 personnel, 2 days","1,000 personnel, 5 days"]],
+["nco","one","Who appoints, trains and equips the Field Sanitation Team?",["The Commander"],["The First Sergeant","The DFAC manager","The battalion surgeon"]],
+["nco","multi","Per AR 30-22, DA Pam 30-22 and TB MED 530, the sanitation training program covers:",["Proper storage and handling of food","Preparation and serving of food","Dangers of cross contamination and how to avoid them","Importance of personal hygiene and sanitation","Installation food protection program requirements"],["Weapons maintenance","Land navigation"]],
+["nco","one","What is DA Form 5457?",["Potable Water Container Inspection"],["Ration request","Equipment maintenance log","Headcount sheet"]],
+["nco","multi","Which live animals are permitted in the DFAC?",["Edible fish","Decorative fish","Patrol dogs (on duty)","Service dogs (for persons with disabilities)"],["Unit mascot dog","DFAC manager's pet cat"]],
+["nco","one","Primary source for a 92G to maintain MOS proficiency?",["The Soldier Training Publication (STP)"],["TB MED 530","AR 30-22","The DFAC SOP"],"STP 10-92G1-SM-TG and STP 10-92G25-SM-TG."],
+["nco","multi","What are the two models of the Food Sanitation Center?",["FSC-90","FSC-2"],["FSC-1","FSC-95"]],
+["eq","one","How many personnel can the MKT feed?",["Up to 300"],["Up to 150","Up to 500","Up to 800"],"ATP 4-41 (2015): about 300. Older ATTP 4-41: 250 with UGR-A, 300 with UGR-H&S."],
+["eq","one","What is the TM for the MKT?",["TM 10-7360-206-13"],["TM 10-7360-226-13&P","TM 10-7360-211-13&P","TM 10-7360-230-13&P"]],
+["eq","one","How long does MKT setup take, and with how many people?",["About 30 minutes, 4 trained specialists"],["About 15 minutes, 2 specialists","About 45 minutes, 5 specialists","About 1 hour, 6 specialists"]],
+["eq","one","How many Soldiers per meal can the CK support?",["About 800"],["About 250","About 300","About 1,200"]],
+["eq","one","What is the TM for the Containerized Kitchen?",["TM 10-7360-226-13&P"],["TM 10-7360-206-13","TM 10-7360-211-13&P","TM 10-7360-230-13&P"]],
+["eq","one","Minimum operating area for the CK?",["50 ft x 30 ft"],["30 ft x 30 ft","18 ft x 18 ft","80 ft x 40 ft"]],
+["eq","one","How long does CK setup take, and with how many people?",["About 45 minutes, 5 trained specialists"],["About 30 minutes, 4 specialists","About 15 minutes, 3 specialists","About 2 hours, 8 specialists"]],
+["eq","multi","Each Containerized Kitchen replaces:",["Two MKTs","One prime mover","One Food Sanitation Center"],["One MTRCS","Two Assault Kitchens"]],
+["eq","multi","What does the CK carry on board?",["10kW generator","6 Modern Burner Units (MBUs)","2 refrigerators","Environmental control unit (ECU)"],["Tray Ration Heater","24VDC power only"]],
+["ak","one","How many hot meals can the Assault Kitchen serve?",["Up to 250 UGR-H&S"],["Up to 100 UGR-H&S","Up to 500 UGR-H&S","Up to 800 UGR-A"]],
+["ak","one","At a static site with UGR-A, the AK can feed about:",["150"],["50","250","300"]],
+["ak","one","What is the TM for the Assault Kitchen?",["TM 10-7360-230-13&P"],["TM 10-7360-206-13","TM 10-7360-226-13&P","TM 10-7360-209-13&P"]],
+["ak","one","How fast can the Assault Kitchen be set up and feeding?",["10–15 minutes"],["30 minutes","45 minutes","1 hour"],"ATP 4-41: as little as 10 minutes with 2 cooks. Fact sheets: 15 minutes or less."],
+["ak","one","How many cooks operate the Assault Kitchen?",["2"],["4","5","6"]],
+["ak","one","What carries and operates the Assault Kitchen?",["HMMWV and Light Tactical Trailer (LTT)"],["5-ton FMTV and CK trailer","LMTV only","PLS truck"]],
+["ak","one","What heats the rations in the Assault Kitchen?",["Tray Ration Heater (TRH)"],["Modern Burner Units (MBUs)","M59 field range","Immersion heater"]],
+["ak","one","How long can the AK heater tank run, on how much fuel?",["Up to 10 hours on 5 gallons"],["4 hours on 5 gallons","10 hours on 15 gallons","24 hours on 10 gallons"]],
+["ak","one","Which kitchen did the Assault Kitchen replace?",["KCLFF (Kitchen, Company Level Field Feeding)"],["MKT","Containerized Kitchen","Food Sanitation Center"]],
+["ak","multi","Which are Assault Kitchen capabilities?",["Heats rations on the move","Food is hot and ready on arrival","Can support multiple unit locations","Company-level feeding"],["Feeds 800 per meal","3 days of onboard refrigerated storage"]],
+["ak","multi","What is part of the Assault Kitchen?",["Tray Ration Heater","Insulated food containers","Beverage dispensers","Worktables","Ice chest"],["6 MBUs","10kW onboard generator"]],
+["ak","one","What electrical power does the Assault Kitchen use?",["24VDC"],["120VAC from a 10kW generator","208VAC shore power","None"]],
+["eq","one","What is the TM for the Food Sanitation Center (FSC-90 and FSC-2)?",["TM 10-7360-211-13&P"],["TM 10-7360-206-13","TM 10-7360-226-13&P","TB MED 530"]],
+["eq","multi","What does the FSC need to operate?",["Water","JP-8 fuel","A generator"],["Propane tanks","Shore power only"]],
+["eq","one","FSC setup and march order times?",["Set up in 1 hour by 4 Soldiers, ready to move in 30 minutes"],["Set up in 30 minutes, move in 15","Set up in 2 hours, move in 1 hour","Set up in 15 minutes, move in 10"]],
+["eq","one","Minimum flat clear area for the FSC?",["18 ft x 18 ft"],["30 ft x 30 ft","50 ft x 30 ft","10 ft x 10 ft"]],
+["eq","one","The FSC supports field kitchens serving up to how many Soldiers on a sustaining basis?",["800"],["150","250","1,500"],"ATP 4-41 (2015) says 800 but also says 400 in another spot; older ATTP 4-41 said 400. Know both."],
+["eq","one","FSC sanitizing sink: what water temperature?",["171°F or higher"],["140°F","160°F","110°F"],"FDA Food Code also requires at least 30 seconds of immersion."],
+["eq","one","FSC wash sink: what water temperature?",["110–120°F, hot soapy water"],["70–80°F","140–150°F","171°F or higher"]],
+["eq","one","Correct order of the FSC sinks?",["Wash, rinse, sanitize"],["Rinse, sanitize, wash","Sanitize, wash, rinse","Wash, sanitize, rinse"]],
+["eq","multi","One FSC is authorized for each:",["MKT","Containerized Kitchen"],["Platoon","Garrison DFAC"]],
+["eq","multi","Match each TM to its equipment. Select every correct pairing.",["TM 10-7360-206-13 = MKT","TM 10-7360-226-13&P = CK","TM 10-7360-230-13&P = Assault Kitchen","TM 10-7360-211-13&P = FSC"],["TM 10-7360-226-13&P = Assault Kitchen","TM 10-7360-206-13 = FSC"]],
+["eq","one","Which kitchen feeds the MOST Soldiers per meal?",["Containerized Kitchen"],["MKT","Assault Kitchen","KCLFF"]],
+["food","one","What is the AFFS feeding standard?",["Three quality meals per day"],["Two hot meals and one MRE","One hot meal per day","Three MREs per day"]],
+["food","one","How many Soldiers does one UGR-H&S or UGR-A module feed?",["50"],["18","25","100"]],
+["food","one","How many Soldiers does one UGR-E module feed?",["18"],["10","25","50"]],
+["food","one","Which ration needs no cooks, field kitchen, or fuel?",["UGR-E"],["UGR-A","UGR-H&S","UGR-Short Order"],"It is self-heating, pull-tab activated."],
+["food","one","Which ration is designed for when refrigeration is restricted or absent?",["UGR-H&S"],["UGR-A","UGR-Short Order","Fresh A-rations"]],
+["food","one","How many boxes make up one UGR module?",["3"],["1","2","5"]],
+["food","one","What is a mandatory supplement to the UGR-A?",["Milk"],["Bread","Ice","Hot sauce"]],
+["food","one","Minimum internal cooking temperature for poultry?",["165°F"],["145°F","155°F","180°F"]],
+["food","one","Minimum internal cooking temperature for ground beef?",["155°F"],["135°F","145°F","165°F"]],
+["food","one","Cold-held food must stay at or below:",["41°F (FDA) / 40°F"],["32°F","45°F","50°F"],"FDA Food Code says 41°F. Your study list uses 40°F."],
+["dist","one","How far must latrines be from the unit food service facility?",["At least 100 yards (90 m)"],["At least 30 yards","At least 50 feet","At least 100 feet"],"Downwind and down gradient (downhill). FM/ATP 4-25.12."],
+["dist","one","How far must latrines be from any unit ground water source?",["At least 100 feet (30 m)"],["At least 30 feet","At least 50 yards","At least 300 yards"]],
+["dist","multi","Where do latrines go in relation to the field kitchen? Select all that apply.",["Downwind (prevailing wind)","Down gradient (downhill)","At least 100 yards away"],["Upwind so odors blow away from the unit","Uphill so waste drains away from the latrine"]],
+["dist","one","Latrines are usually built at least how far from the border of the unit area?",["30 yards (30 m)"],["10 yards","100 yards","300 yards"],"But still within easy reach."],
+["dist","one","How far must a garbage pit be from the field kitchen (ATTP 4-41)?",["At least 90 feet"],["At least 30 feet","At least 50 feet","At least 300 feet"],"ATP 4-41 (2015): 27 m (90 ft) from the dining area. Older field sanitation material says 30 yards."],
+["dist","one","Garbage must not be buried within how far of a water source used for cooking or drinking?",["100 feet (30 m)"],["25 feet","50 feet","100 yards"],"FM 4-25.12. ATP 4-41 (2015) says at least 27 m (about 90 ft)."],
+["dist","one","How close to the kitchen should the FSC be positioned?",["Within 50 feet"],["Within 10 feet","Within 100 feet","Within 100 yards"]],
+["dist","one","How level must a field kitchen site be?",["No more than 6 inches of elevation difference in 10 feet"],["No more than 1 foot in 10 feet","No more than 2 inches in 10 feet","Any slope works with jacks"]],
+["dist","multi","Field food operations should be at least 300 feet (100 yards) from:",["Latrines","Waste storage areas","Disposal areas"],["The motor pool","The TOC"],"And uphill and upwind of them."],
+["dist","one","What size is a soakage pit?",["4 feet square and 4 feet deep"],["2 feet square and 2 feet deep","6 feet square and 3 feet deep","10 feet square and 4 feet deep"],"Filled with rocks, flattened cans, bricks or other non-porous rubble."],
+["dist","one","When is a deep pit latrine closed?",["When filled to within 1 foot of the surface"],["When half full","When filled to within 3 feet","Only when the unit moves"]],
+["dist","multi","What are the 4 types of field waste?",["Human","Liquid","Garbage","Rubbish"],["Fuel","Medical"]],
+["dist","one","Field incinerators must be at least how far from the kitchen and dining areas?",["45 m (150 feet)"],["50 feet","90 feet","300 feet"],"So the odor doesn't bother cooks and diners. ATP 4-41."],
+["dist","multi","Where must an operable fire extinguisher be kept at a field kitchen site?",["Fuel storage","Generator","Kitchen","Sanitation center"],["Latrines","Dining tent entrance only"]],
+["dist","one","How much clearance should a packed MKT have from large obstacles?",["At least 4 feet"],["At least 1 foot","At least 10 feet","At least 30 feet"],"Room to expand the unit and install the ramps."],
+["smoke","one","In the field, no smoking within how far of the fuel storage area or kitchen?",["50 feet"],["10 feet","25 feet","100 feet"],"ATP 4-41. Designate no-smoking areas and enforce them."],
+["smoke","one","Designated outdoor smoking areas must be at least how far from common building entrances and exits?",["50 feet"],["10 feet","25 feet","100 feet"],"AR 600-63, Army Health Promotion."],
+["smoke","one","Where is tobacco use (smoking or smokeless) allowed in DA-occupied workplaces?",["Only in designated smoking areas"],["Anywhere outdoors","In offices with the door closed","In the DFAC break room"],"AR 600-63. Smokeless tobacco counts too."],
+["smoke","one","After using tobacco, what must a food handler do before going back to work?",["Wash their hands"],["Change their apron only","Use hand sanitizer only","Nothing if gloves are worn"]],
+["smoke","multi","Which statements about smoking at a field kitchen site are correct?",["No smoking within 50 feet of fuel storage or the kitchen","No-smoking areas are designated and enforced","Wash hands after using tobacco"],["Smoking is fine at the serving line if the meal is over","Smoking is fine in the FSC tent"]]];
+const LBL={jr:"E1–E4",nco:"E5–E7",eq:"Field equipment",ak:"Assault Kitchen",food:"Rations & temps",dist:"Distances & field sanitation",smoke:"Smoking & tobacco"},W={jr:1,nco:3,eq:3,ak:3,food:2,dist:3,smoke:2};window.QB=B;window.QW=W;window.QL=LBL;
+const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const shuf=a=>{a=a.slice();for(let k=a.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[a[k],a[j]]=[a[j],a[k]]}return a};
+let H={};try{H=JSON.parse(localStorage.getItem("92gMiss")||"{}")}catch(e){}
+const saveH=()=>{try{localStorage.setItem("92gMiss",JSON.stringify(H))}catch(e){}};
+let L={};try{L=JSON.parse(localStorage.getItem("92gLess")||"{}")}catch(e){}
+const saveL=()=>{try{localStorage.setItem("92gLess",JSON.stringify(L))}catch(e){}};
+const wt=id=>W[B[id][0]]*(1+Math.min(H[id]||0,3))*(L[id]?0.15:1);
+let ALLOW=[],mode="endless",N=15,cur=null,sel=new Set(),done=false,t=0,right=0,streak=0,sched=new Map(),recent=[],miss=[],cat={},fixed=[];
+function mk(id,re){const[lv,ty,q,c,w,note]=B[id];return{id,lv,ty,q,note,re,opts:shuf([...c.map(x=>({t:x,ok:1})),...w.map(x=>({t:x,ok:0}))])}}
+function wpick(ids){let tot=ids.reduce((s,i)=>s+wt(i),0),r=Math.random()*tot;for(const i of ids){if((r-=wt(i))<=0)return i}return ids[ids.length-1]}
+function nextEndless(){const due=[...sched].filter(([,s])=>s.due<=t).sort((a,b)=>a[1].due-b[1].due);
+  if(due.length){const[id,s]=due[0];return mk(id,s.stage)}
+  const all=ALLOW.length?ALLOW:B.map((_,i)=>i),rc=recent.slice(-Math.min(6,all.length-2));
+  let pool=all.filter(i=>!rc.includes(i)&&!sched.has(i));if(!pool.length)pool=all.filter(i=>!rc.includes(i));if(!pool.length)pool=all;
+  return mk(wpick(pool),0)}
+function start(){t=0;right=0;streak=0;sched=new Map();recent=[];miss=[];cat={};
+  if(mode!=="endless"){const ids=B.map((_,i)=>i);fixed=[];while(fixed.length<Math.min(N,ids.length)){const p=wpick(ids);ids.splice(ids.indexOf(p),1);fixed.push(p)}}
+  load()}
+function load(){sel=new Set();done=false;if(mode==="endless")cur=nextEndless();else cur=t<fixed.length?mk(fixed[t],0):null;render()}
+function stats(){const ans=t,pct=ans?Math.round(right/ans*100):0;
+  if(mode==="endless"){$("barw").style.display="none";$("stats").innerHTML=`<span>Answered ${ans} · ${pct}%</span><span>Streak ${streak} · Review queue ${sched.size}</span>`}
+  else{$("barw").style.display="";$("prog").style.width=(t/fixed.length*100)+"%";$("stats").innerHTML=`<span>Question ${Math.min(t+1,fixed.length)} of ${fixed.length}</span><span>Score ${right}/${t}</span>`}}
+function render(){stats();if(!cur)return finish();const d=cur;
+  $("card").className="card"+(d.ty==="multi"?" multi":"");
+  $("card").innerHTML=`<span class="tag">${LBL[d.lv]}</span>${d.re?`<span class="tag re">${d.re===1?"Re-ask: you missed this":"Check-back"}</span>`:""}${d.ty==="multi"?'<span class="tag all">Select all that apply</span>':""}<h2>${esc(d.q)}</h2>`+
+   d.opts.map((o,k)=>{let c="opt";if(done){if(sel.has(k))c+=o.ok?" right":" wrong";else if(o.ok)c+=" missed"}else if(sel.has(k))c+=" sel";
+     return `<button class="${c}" data-k="${k}"${done?" disabled":""} aria-pressed="${sel.has(k)}"><span class="box"></span><span>${esc(o.t)}</span></button>`}).join("")+(done?fb(d):"");
+  $("card").querySelectorAll(".opt").forEach(b=>b.onclick=()=>{const k=+b.dataset.k;if(d.ty==="one"){sel=new Set([k]);check()}else{sel.has(k)?sel.delete(k):sel.add(k);render()}});
+  const end="";
+  $("ctl").innerHTML=(done?`<button class="btn" id="nx">Next question</button><button class="btn ghost" id="less">${L[d.id]?"Undo: show normally":"See this question less"}</button>`:d.ty==="multi"?`<button class="btn" id="sub"${sel.size?"":" disabled"}>Lock in answer</button>`:"")+end;
+  if(done){$("nx").onclick=()=>{t++;load()};$("less").onclick=()=>{if(L[d.id])delete L[d.id];else{L[d.id]=1;sched.delete(d.id)}saveL();render()}}else if($("sub"))$("sub").onclick=check;if($("stop"))$("stop").onclick=()=>{cur=null;finish()}}
+const ok=d=>d.opts.every((o,k)=>!!o.ok===sel.has(k));
+function fb(d){const g=ok(d),ans=d.opts.filter(o=>o.ok).map(o=>esc(o.t)).join("; ");
+  let nx="";if(mode==="endless"){const s=sched.get(d.id);nx=s?(s.stage===1?"This one comes back in a few questions.":"Coming back later to check it stuck."):"";}
+  return `<div class="fb"><b>${g?"Correct!":"Not quite."}</b>${g?"":"Answer: "+ans}${d.note?`<small>${esc(d.note)}</small>`:""}${nx?`<small><i>${nx}</i></small>`:""}</div>`}
+function check(){const d=cur;done=true;const g=ok(d);cat[d.lv]=cat[d.lv]||[0,0];cat[d.lv][1]++;
+  if(g){right++;streak++;cat[d.lv][0]++}else{streak=0;miss.push(d);H[d.id]=(H[d.id]||0)+1;saveH()}
+  if(mode==="endless"){const s=sched.get(d.id);
+    if(!g)sched.set(d.id,{due:t+3,stage:1});
+    else if(s&&s.stage===1)sched.set(d.id,{due:t+10,stage:2});
+    else if(s&&s.stage===2)sched.set(d.id,{due:t+25,stage:3});
+    else if(s)sched.delete(d.id);
+    recent.push(d.id);if(recent.length>6)recent.shift()}
+  else if(g&&H[d.id])H[d.id]=Math.max(0,H[d.id]-1),saveH();
+  render()}
+function finish(){const n=Math.max(t,1),p=Math.round(right/n*100);$("barw").style.display="none";
+  $("stats").innerHTML=`<span>Session complete</span>`;$("card").className="card";
+  const seen=new Set();const um=miss.filter(d=>!seen.has(d.id)&&seen.add(d.id));
+  $("card").innerHTML=`<div class="done"><span class="tag">Board results</span><div class="big">${right}/${t}</div><h2>${p>=90?"Ready for the board.":p>=70?"Solid. Drill the misses.":"Keep drilling, Sergeant."}</h2>
+   <div class="brk">${Object.keys(cat).map(k=>`<div>${LBL[k]}: ${cat[k][0]}/${cat[k][1]}</div>`).join("")}</div></div>`+
+   (um.length?`<div class="rev"><b>Review your misses</b><ul>${um.map(d=>`<li>${esc(d.q)}<br><b>${d.opts.filter(o=>o.ok).map(o=>esc(o.t)).join("; ")}</b></li>`).join("")}</ul></div>`:"");
+  $("ctl").innerHTML=`<button class="btn" id="again">Start again</button>`;$("again").onclick=start}
+document.querySelectorAll("#modes .tab").forEach(b=>b.onclick=()=>{document.querySelectorAll("#modes .tab").forEach(x=>x.setAttribute("aria-pressed",x===b));
+  const m=b.dataset.m,v=m==="sheet"?"sheet":m==="cards"?"cardsv":m==="squad"?"squad":"play";["play","sheet","cardsv","squad"].forEach(x=>{const e=$(x);if(e)e.style.display=x===v?"block":"none"});
+  if(v==="cardsv"&&window.cardsStart)window.cardsStart();if(v==="squad"&&window.squadStart)window.squadStart();if(v!=="play")return;
+  if(m!=="sheet"){mode=m==="endless"||m==="mine"?"endless":"fixed";ALLOW=m==="mine"?B.map((_,i)=>i).filter(i=>i<18):[];N=+m||15;start()}});
+start();
+}</script><script>
+/* Paste the Firebase config here to turn on Squad game. Not a secret: Firebase web configs are public by design. */
+window.FB_CONFIG = {
+  apiKey: "AIzaSyDHZktVAc5w6L0peiCAXVB72nt-TAh76Ko",
+  authDomain: "study-bb2a7.firebaseapp.com",
+  databaseURL: "https://study-bb2a7-default-rtdb.firebaseio.com",
+  projectId: "study-bb2a7",
+  storageBucket: "study-bb2a7.firebasestorage.app",
+  messagingSenderId: "231326280509",
+  appId: "1:231326280509:web:ae9c6be87dd395c446f354"
+};
+</script>
+<script>{
+const QB=window.QB,QL=window.QL,QW=window.QW,FB=window.FB_CONFIG;
+const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const shuf=a=>{a=a.slice();for(let k=a.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[a[k],a[j]]=[a[j],a[k]]}return a};
+const SETS={all:["Everything (E5–E7 heavy)",()=>true],mine:["My 18 board questions",(q,i)=>i<18],nco:["E5–E7 board questions",q=>q[0]==="nco"],equip:["Kitchens, AK & FSC",q=>q[0]==="eq"||q[0]==="ak"],san:["Distances, sanitation & smoking",q=>q[0]==="dist"||q[0]==="smoke"],food:["Rations & temps",q=>q[0]==="food"],jr:["E1–E4 questions",q=>q[0]==="jr"]};
+const ids=k=>QB.map((q,i)=>i).filter(i=>SETS[k][1](QB[i],i));
+const opts=k=>Object.keys(SETS).map(x=>`<option value="${x}"${x===k?" selected":""}>${esc(SETS[x][0])}</option>`).join("");
+
+/* ---------- Flashcards ---------- */
+let fc=[],fi=0,flip=false,know=0,learn=[];
+$("fcset").innerHTML=opts("all");$("fcset").onchange=()=>window.cardsStart();
+window.cardsStart=list=>{fc=list||shuf(ids($("fcset").value));fi=0;flip=false;know=0;learn=[];fr()};
+function fr(){const n=fc.length;$("fcstats").innerHTML=`<span>Card ${Math.min(fi+1,n)} of ${n}</span><span>Know it ${know} · Still learning ${learn.length}</span>`;
+  if(fi>=n){$("fccard").onclick=null;$("fccard").innerHTML=`<div class="done"><span class="tag">Set complete</span><div class="big">${know}/${n}</div><h2>${learn.length?"Run the ones you're still learning.":"You know this whole set."}</h2></div>`;
+    $("fcctl").innerHTML=(learn.length?`<button class="btn" id="fcl">Study ${learn.length} again</button>`:"")+`<button class="btn ghost" id="fcr">Restart set</button>`;
+    if($("fcl")){const l=learn.slice();$("fcl").onclick=()=>window.cardsStart(shuf(l))}$("fcr").onclick=()=>window.cardsStart();return}
+  const[lv,ty,q,c,w,note]=QB[fc[fi]];
+  $("fccard").innerHTML=`<span class="tag">${esc(QL[lv])}</span><h2>${esc(q)}</h2>`+(flip?`<div class="fb"><ul>${c.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>${note?`<small>${esc(note)}</small>`:""}</div>`:`<div class="hint">Say it out loud, then tap to flip.</div>`);
+  $("fccard").onclick=()=>{flip=!flip;fr()};
+  $("fcctl").innerHTML=flip?`<button class="btn ghost" id="fcs">Still learning</button><button class="btn" id="fck" style="background:var(--ok)">Know it</button>`:`<button class="btn" id="fcf">Flip card</button>`;
+  if(flip){$("fcs").onclick=()=>{learn.push(fc[fi]);fi++;flip=false;fr()};$("fck").onclick=()=>{know++;fi++;flip=false;fr()}}else $("fcf").onclick=()=>{flip=true;fr()}}
+
+/* ---------- Squad game ---------- */
+const COL=["#e21b3c","#1368ce","#c98a00","#26890c","#864cbf","#0a8f8f","#c7417b","#55524a"],SH=["▲","◆","●","■","★","⬟","✚","⬢"];
+const card=$("sqcard"),ctl=$("sqctl");let db=null,off=0,room=null,R=null,code="",role="",tick=null,mySel=new Set(),selQ=-1,busy=false;
+let me="";try{me=localStorage.getItem("92gPid")||""}catch(e){}if(!me){me="p"+Math.random().toString(36).slice(2,10);try{localStorage.setItem("92gPid",me)}catch(e){}}
+const now=()=>Date.now()+off,sameSet=(a,b)=>a.length===b.length&&a.every(x=>b.includes(x));
+function loadJs(src){return new Promise((ok,no)=>{const s=document.createElement("script");s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
+async function init(){if(db)return;const v="10.12.2";await loadJs(`https://cdn.jsdelivr.net/npm/firebase@${v}/firebase-app-compat.js`);await loadJs(`https://cdn.jsdelivr.net/npm/firebase@${v}/firebase-database-compat.js`);
+  firebase.initializeApp(FB);db=firebase.database();db.ref(".info/serverTimeOffset").on("value",s=>off=s.val()||0)}
+function leave(){if(room)room.off();room=null;R=null;clearInterval(tick);tick=null;role="";code=""}
+window.squadStart=()=>{leave();home()};
+function home(){card.className="card";
+  if(!FB){card.innerHTML=`<span class="tag">Squad game</span><h2>Almost ready</h2><p>Squad game turns on once the game is hosted with its Firebase key. Everything else on this page works now.</p>`;ctl.innerHTML="";return}
+  card.innerHTML=`<span class="tag">Squad game</span><h2>Kahoot-style board drill</h2><p>One phone hosts and shows the questions. Everyone else joins with the room code and a nickname. Fast right answers score more, and streaks add bonus points.</p>`;
+  ctl.innerHTML=`<button class="btn" id="sh">Host a game</button><button class="btn" id="sj" style="background:#1368ce">Join a game</button><button class="btn ghost" id="sl">All-time leaderboard</button>`;
+  $("sh").onclick=hostSetup;$("sj").onclick=joinForm;$("sl").onclick=allTime}
+function err(e){card.innerHTML=`<span class="tag">Squad game</span><h2>Couldn't connect</h2><p>Check your signal and try again.</p><small>${esc(e&&e.message||e)}</small>`;ctl.innerHTML=`<button class="btn" id="bk">Back</button>`;$("bk").onclick=window.squadStart}
+
+/* Host */
+function hostSetup(){card.innerHTML=`<span class="tag">Host a game</span><h2>Set up the round</h2>
+  <label>Questions from<select class="sel" id="hs">${opts("all")}</select></label>
+  <label>Number of questions<select class="sel" id="hn"><option>10</option><option selected>15</option><option>20</option></select></label>
+  <label>Seconds per question<select class="sel" id="ht"><option>15</option><option selected>20</option><option>30</option><option>45</option></select></label>`;
+  ctl.innerHTML=`<button class="btn" id="hc">Create room</button><button class="btn ghost" id="bk">Back</button>`;$("bk").onclick=home;
+  $("hc").onclick=async()=>{if(busy)return;busy=true;$("hc").disabled=true;try{await createRoom($("hs").value,+$("hn").value,+$("ht").value)}catch(e){err(e)}busy=false}}
+function pickW(list,n){const pool=list.slice(),out=[];while(out.length<n&&pool.length){let t=pool.reduce((s,i)=>s+QW[QB[i][0]],0),r=Math.random()*t,k=0;while(k<pool.length-1&&(r-=QW[QB[pool[k]][0]])>0)k++;out.push(pool.splice(k,1)[0])}return out}
+async function createRoom(set,n,limit){await init();
+  const qs=pickW(ids(set),n).map(i=>{const[lv,ty,q,c,w]=QB[i];const o=shuf([...c.map(t=>({t,ok:1})),...w.map(t=>({t,ok:0}))]);return{q,ty,lv,o:o.map(x=>x.t),ok:o.map((x,k)=>x.ok?k:-1).filter(k=>k>=0)}});
+  const L="ABCDEFGHJKLMNPQRSTUVWXYZ";let c="";for(let tries=0;tries<20;tries++){c=Array.from({length:4},()=>L[Math.floor(Math.random()*L.length)]).join("");const s=await db.ref("rooms/"+c+"/state").once("value");if(!s.exists())break}
+  await db.ref("rooms/"+c).set({state:"lobby",q:0,limit,n:qs.length,questions:qs,created:firebase.database.ServerValue.TIMESTAMP});
+  role="host";code=c;room=db.ref("rooms/"+c);room.on("value",s=>{R=s.val();if(R)hostRender()});
+  tick=setInterval(hostTick,250)}
+const players=()=>Object.entries((R&&R.players)||{}).map(([id,p])=>({id,...p}));
+const ranked=()=>players().sort((a,b)=>(b.score||0)-(a.score||0));
+const answers=()=>(R.answers&&R.answers[R.q])||{};
+function hostRender(){const ps=players();
+  if(R.state==="lobby"){card.innerHTML=`<div class="done"><span class="tag">Room code</span><div class="code">${esc(code)}</div><p>Open this page, tap <b>Squad game → Join a game</b>, and enter the code.</p></div><b>${ps.length} joined</b><div class="chips">${ps.map(p=>`<span>${esc(p.name)}</span>`).join("")}</div>`;
+    ctl.innerHTML=`<button class="btn" id="go"${ps.length?"":" disabled"}>Start game</button><button class="btn ghost" id="bk">Cancel</button>`;$("go").onclick=()=>startQ(0);$("bk").onclick=()=>{room.remove();window.squadStart()};return}
+  const Q=R.questions[R.q];
+  if(R.state==="question"){const a=Object.keys(answers()).length;
+    card.innerHTML=`<span class="tag">Question ${R.q+1} of ${R.n}</span>${Q.ty==="multi"?'<span class="tag all">Select all that apply</span>':""}<h2>${esc(Q.q)}</h2><div class="tbar"><i id="tb"></i></div><div class="stats" style="color:#5a4d33"><span id="tt"></span><span>${a}/${ps.length} answered</span></div>
+     <div class="tiles">${Q.o.map((o,k)=>`<div class="tile" style="background:${COL[k%8]}"><span class="s">${SH[k%8]}</span>${esc(o)}</div>`).join("")}</div>`;
+    ctl.innerHTML=`<button class="btn ghost" id="sk">End question now</button>`;$("sk").onclick=reveal;hostTick();return}
+  if(R.state==="reveal"){const cnt=Q.o.map(()=>0);Object.values(answers()).forEach(a=>(a.sel||[]).forEach(k=>cnt[k]++));
+    card.innerHTML=`<span class="tag">Question ${R.q+1} of ${R.n}</span><h2>${esc(Q.q)}</h2><div class="tiles">${Q.o.map((o,k)=>`<div class="tile ${Q.ok.includes(k)?"good":"dim"}" style="background:${COL[k%8]}"><span class="s">${Q.ok.includes(k)?"✓":SH[k%8]}</span>${esc(o)} (${cnt[k]})</div>`).join("")}</div>
+     <h3 style="margin:16px 0 0">Leaderboard</h3><ol class="lb">${ranked().slice(0,5).map(p=>`<li><span>${esc(p.name)}${p.streak>1?` 🔥${p.streak}`:""}</span><span>${p.score||0}</span></li>`).join("")}</ol>`;
+    ctl.innerHTML=`<button class="btn" id="nx">${R.q+1<R.n?"Next question":"Final results"}</button>`;$("nx").onclick=next;return}
+  if(R.state==="final"){const r=ranked();
+    card.innerHTML=`<div class="done"><span class="tag">Final results</span><div class="pod">${[1,0,2].map(i=>r[i]?`<div style="height:${[140,110,90][i]}px">${["🥇","🥈","🥉"][i]}<br>${esc(r[i].name)}<br>${r[i].score||0}</div>`:"").join("")}</div></div><ol class="lb">${r.map(p=>`<li><span>${esc(p.name)}</span><span>${p.score||0} · ${p.right||0}/${R.n}</span></li>`).join("")}</ol>`;
+    ctl.innerHTML=`<button class="btn" id="ag">New game</button><button class="btn ghost" id="lb2">All-time leaderboard</button>`;$("ag").onclick=()=>{leave();hostSetup()};$("lb2").onclick=()=>{leave();allTime()}}}
+function hostTick(){if(!R||R.state!=="question"||typeof R.qStart!=="number")return;const lim=R.limit*1000,rem=Math.max(0,lim-(now()-R.qStart));
+  if($("tb"))$("tb").style.width=(rem/lim*100)+"%";if($("tt"))$("tt").textContent=Math.ceil(rem/1000)+" s left";
+  const ps=players().length;if(rem<=0||(ps&&Object.keys(answers()).length>=ps))reveal()}
+function startQ(i){room.update({state:"question",q:i,qStart:firebase.database.ServerValue.TIMESTAMP})}
+function reveal(){if(!R||R.state!=="question")return;R.state="revealing";const Q=R.questions[R.q],A=answers(),lim=R.limit*1000,u={state:"reveal"};
+  players().forEach(p=>{const a=A[p.id],ok=!!a&&sameSet(a.sel||[],Q.ok),el=a?Math.max(0,a.t-R.qStart):lim,st=p.streak||0;
+    const pts=ok?Math.round(1000-500*Math.min(1,el/lim))+Math.min(st,5)*100:0;
+    u[`players/${p.id}/score`]=(p.score||0)+pts;u[`players/${p.id}/streak`]=ok?st+1:0;u[`players/${p.id}/right`]=(p.right||0)+(ok?1:0);u[`players/${p.id}/last`]={ok,pts,ans:!!a,q:R.q}});
+  room.update(u)}
+function next(){if(R.q+1<R.n)startQ(R.q+1);else{room.update({state:"final"});saveAll()}}
+function saveAll(){const r=ranked();r.forEach((p,i)=>{const key=String(p.name).toLowerCase().replace(/[.#$\[\]\/\s]+/g,"_").slice(0,30)||"player";
+  db.ref("leaderboard/"+key).transaction(v=>{v=v||{name:p.name,points:0,games:0,wins:0,right:0,asked:0};v.name=p.name;v.points+=p.score||0;v.games++;v.right=(v.right||0)+(p.right||0);v.asked=(v.asked||0)+R.n;if(i===0&&(p.score||0)>0)v.wins++;return v})})}
+
+/* Player */
+function joinForm(){let nm="";try{nm=localStorage.getItem("92gName")||""}catch(e){}
+  card.innerHTML=`<span class="tag">Join a game</span><h2>Enter the room code</h2><label>Room code<input class="inp" id="jc" maxlength="4" autocapitalize="characters" autocomplete="off" style="text-transform:uppercase;letter-spacing:.2em"></label><label>Nickname<input class="inp" id="jn" maxlength="20" value="${esc(nm)}"></label><div id="jm" style="color:var(--acc);font-weight:700"></div>`;
+  ctl.innerHTML=`<button class="btn" id="jg">Join</button><button class="btn ghost" id="bk">Back</button>`;$("bk").onclick=home;
+  $("jg").onclick=async()=>{const c=$("jc").value.trim().toUpperCase(),n=$("jn").value.trim();if(c.length!==4||!n){$("jm").textContent="Enter a 4-letter code and a nickname.";return}
+    if(busy)return;busy=true;try{await init();const s=await db.ref("rooms/"+c+"/state").once("value");
+      if(!s.exists()){$("jm").textContent="No game with that code.";busy=false;return}if(s.val()==="final"){$("jm").textContent="That game already ended.";busy=false;return}
+      try{localStorage.setItem("92gName",n)}catch(e){}
+      await db.ref(`rooms/${c}/players/${me}`).update({name:n});role="player";code=c;room=db.ref("rooms/"+c);room.on("value",x=>{R=x.val();if(R)playRender()});tick=setInterval(playTick,250)}catch(e){err(e)}busy=false}}
+function playRender(){const p=(R.players||{})[me]||{},n=players().length;
+  if(R.state==="lobby"){card.innerHTML=`<div class="done"><span class="tag">Room ${esc(code)}</span><h2>You're in, ${esc(p.name||"")}!</h2><p>${n} in the room. Watch the host's screen. The game starts soon.</p></div>`;ctl.innerHTML="";return}
+  const Q=R.questions[R.q];if(selQ!==R.q){selQ=R.q;mySel=new Set()}
+  if(R.state==="question"||R.state==="revealing"){const mine=answers()[me];
+    if(mine){card.innerHTML=`<div class="done"><span class="tag">Question ${R.q+1} of ${R.n}</span><h2>Answer locked in</h2><p>Waiting for everyone else…</p></div>`;ctl.innerHTML="";return}
+    card.innerHTML=`<span class="tag">Question ${R.q+1} of ${R.n}</span>${Q.ty==="multi"?'<span class="tag all">Select all that apply</span>':""}<h2>${esc(Q.q)}</h2><div class="tbar"><i id="tb"></i></div><div class="tiles">${Q.o.map((o,k)=>`<button class="tile${mySel.has(k)?" on":""}" data-k="${k}" style="background:${COL[k%8]}"><span class="s">${mySel.has(k)?"✓":SH[k%8]}</span>${esc(o)}</button>`).join("")}</div>`;
+    card.querySelectorAll(".tile").forEach(b=>b.onclick=()=>{const k=+b.dataset.k;if(Q.ty==="one"){mySel=new Set([k]);send()}else{mySel.has(k)?mySel.delete(k):mySel.add(k);playRender()}});
+    ctl.innerHTML=Q.ty==="multi"?`<button class="btn" id="ps"${mySel.size?"":" disabled"}>Lock in answer</button>`:"";if($("ps"))$("ps").onclick=send;playTick();return}
+  const r=ranked(),rank=r.findIndex(x=>x.id===me)+1;
+  if(R.state==="reveal"){const L=p.last&&p.last.q===R.q?p.last:{ok:false,pts:0,ans:false};
+    card.innerHTML=`<div class="done"><span class="tag">Question ${R.q+1} of ${R.n}</span><div class="big2" style="color:${L.ok?"var(--ok)":"var(--acc)"}">${L.ok?"Correct!":L.ans?"Wrong":"Time's up"}</div><h2>+${L.pts} points</h2><p>${p.streak>1?`🔥 ${p.streak} in a row · `:""}You're #${rank} of ${n} with ${p.score||0}</p></div><div class="fb"><b>Answer</b>${Q.ok.map(k=>esc(Q.o[k])).join("; ")}</div>`;ctl.innerHTML="";return}
+  if(R.state==="final"){card.innerHTML=`<div class="done"><span class="tag">Game over</span><div class="big">#${rank}</div><h2>${rank===1?"You won!":rank<=3?"Podium finish!":"Good drill."}</h2><p>${p.score||0} points · ${p.right||0}/${R.n} correct</p></div><ol class="lb">${r.slice(0,5).map(x=>`<li class="${x.id===me?"me":""}"><span>${esc(x.name)}</span><span>${x.score||0}</span></li>`).join("")}</ol>`;
+    ctl.innerHTML=`<button class="btn" id="bk">Done</button>`;$("bk").onclick=window.squadStart}}
+function send(){if(!mySel.size)return;room.child(`answers/${R.q}/${me}`).set({sel:[...mySel],t:firebase.database.ServerValue.TIMESTAMP})}
+function playTick(){if(!R||R.state!=="question"||typeof R.qStart!=="number"||!$("tb"))return;const lim=R.limit*1000,rem=Math.max(0,lim-(now()-R.qStart));$("tb").style.width=(rem/lim*100)+"%"}
+
+/* All-time leaderboard */
+async function allTime(){card.innerHTML=`<span class="tag">All-time leaderboard</span><h2>Loading…</h2>`;ctl.innerHTML=`<button class="btn ghost" id="bk">Back</button>`;$("bk").onclick=home;
+  try{await init();const s=await db.ref("leaderboard").orderByChild("points").limitToLast(25).once("value");const rows=[];s.forEach(c=>{rows.push(c.val())});rows.reverse();
+    card.innerHTML=`<span class="tag">All-time leaderboard</span><h2>914th top shooters</h2>${rows.length?`<ol class="lb">${rows.map((v,i)=>`<li><span>${i+1}. ${esc(v.name)}</span><span>${v.points} pts · ${v.wins||0} wins · ${v.asked?Math.round((v.right||0)/v.asked*100):0}%</span></li>`).join("")}</ol>`:"<p>No games played yet.</p>"}`}catch(e){err(e)}}
+}</script>
+</body></html>
