@@ -258,6 +258,7 @@ td b{white-space:nowrap}
 #duelov{z-index:45}#duelov>.card{background:transparent;box-shadow:none;padding:0;color:var(--on)}
 .duelhead{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--card);color:var(--ink);border-radius:18px;padding:12px}
 .duelhead div{display:flex;align-items:center;gap:8px;min-width:0}.duelhead b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#duelcard>.ctl .btn.ghost{color:var(--on);border-color:color-mix(in srgb,var(--on) 40%,transparent)}#duelcard .opt.wrong{background:#f5cdc7;border-color:#c0392b;color:#7a1c12}#duelcard .opt.right{background:#d3ecca;border-color:#2e7d32}
 .ds{font:700 34px Oswald,sans-serif;color:var(--acc);min-width:36px;text-align:center}.vs{font:700 16px Oswald,sans-serif;color:var(--sub)}
 </style>
 <div class="overlay" id="who"><div class="card" id="whocard"></div></div>
@@ -682,7 +683,7 @@ function setView(v,label){document.querySelectorAll(".view").forEach(s=>s.classL
 function showPlay(label){setView("play",label);mode="endless";ALLOW=DRILL||[];start()}
 
 /* ---------- 1v1 challenge ---------- */
-const WIN=15,DQ=80;let duelRef=null,DU=null,duelId=null,invRef=null,advQ=-1,shownInv="";
+const WIN=15,DQ=80,DT=10;let dOff=0,dTick=null,dFired=-1,myWrong=null,duelRef=null,DU=null,duelId=null,invRef=null,advQ=-1,shownInv="";
 const duelov=$("duelov"),dc=$("duelcard");
 function duelQs(){return shuf(B.map((_,i)=>i)).slice(0,DQ).map(i=>{const[lv,ty,q,c,w]=B[i];const o=shuf([{t:c[0],ok:1},...shuf(w).slice(0,3).map(x=>({t:x,ok:0}))]);return{i,q:cleanQ(q),o:o.map(x=>x.t),ok:o.findIndex(x=>x.ok)}})}
 async function challenge(n){menu.classList.remove("on");if(!ME||n===ME||!FB)return;try{const db=await fbReady();const id=db.ref("duels").push().key;await db.ref("duels/"+id).set({a:ME,b:n,av:avOf(ME),bv:avOf(n),state:"invite",q:0,qs:duelQs(),sa:0,sb:0,created:TS()});openDuel(id)}catch(e){}}
@@ -692,10 +693,10 @@ function challengeMenu(only){const o=Object.keys(PEERS).filter(n=>n!==ME&&(!only
   mc.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>challenge(b.dataset.c));$("mx2").onclick=()=>menu.classList.remove("on");menu.classList.add("on")}
 function listenInvites(){if(!FB||!ME)return;fbReady().then(db=>{if(invRef)invRef.off();invRef=db.ref("duels").orderByChild("b").equalTo(ME);invRef.on("value",s=>{s.forEach(c=>{const d=c.val();if(d&&d.state==="invite"&&c.key!==duelId&&c.key!==shownInv&&Date.now()-(d.created||0)<120000)showInvite(c.key,d)})})}).catch(()=>{})}
 function showInvite(id,d){shownInv=id;mc.innerHTML=`<span class="tag">Challenge!</span><h2>${esc(d.av||"")} ${esc(d.a)} challenged you</h2><p>1v1, first to ${WIN} points. First right answer takes each question.</p><div class="ctl"><button class="btn" id="acc">Accept</button><button class="btn ghost" id="dec">Decline</button></div>`;
-  $("acc").onclick=async()=>{menu.classList.remove("on");const db=await fbReady();await db.ref("duels/"+id).update({state:"active",start:TS()});openDuel(id)};
+  $("acc").onclick=async()=>{menu.classList.remove("on");const db=await fbReady();await db.ref("duels/"+id).update({state:"active",start:TS(),qt:TS()});openDuel(id)};
   $("dec").onclick=async()=>{menu.classList.remove("on");const db=await fbReady();db.ref("duels/"+id).update({state:"declined"})};menu.classList.add("on")}
-async function openDuel(id){const db=await fbReady();if(duelRef)duelRef.off();duelId=id;advQ=-1;duelRef=db.ref("duels/"+id);duelov.classList.add("on");studyStart();if(pres)pres.update({mode:"In a challenge"});duelRef.on("value",s=>{DU=s.val();drawDuel()})}
-function closeDuel(){if(duelRef)duelRef.off();duelRef=null;DU=null;duelId=null;duelov.classList.remove("on");if(pres)pres.update({mode:curMode})}
+async function openDuel(id){const db=await fbReady();if(duelRef)duelRef.off();duelId=id;advQ=-1;duelRef=db.ref("duels/"+id);myWrong=null;dFired=-1;db.ref(".info/serverTimeOffset").once("value",o=>{dOff=o.val()||0});clearInterval(dTick);dTick=setInterval(duelTick,200);duelov.classList.add("on");studyStart();if(pres)pres.update({mode:"In a challenge"});duelRef.on("value",s=>{DU=s.val();drawDuel()})}
+function closeDuel(){clearInterval(dTick);dTick=null;if(duelRef)duelRef.off();duelRef=null;DU=null;duelId=null;duelov.classList.remove("on");if(pres)pres.update({mode:curMode})}
 function drawDuel(){if(!DU){dc.innerHTML="<p>Challenge ended.</p><div class='ctl'><button class='btn' id='dclose2'>Close</button></div>";$("dclose2").onclick=closeDuel;return}
   const me=DU.a===ME?"a":"b",op=me==="a"?"b":"a",opn=DU[op],myv=me==="a"?DU.av:DU.bv,opv=me==="a"?DU.bv:DU.av,ms=DU["s"+me]||0,os=DU["s"+op]||0;
   const head=`<div class="duelhead"><div><span class="av">${esc(myv||"🧑‍🍳")}</span><b>${esc(ME)}</b><span class="ds">${ms}</span></div><span class="vs">vs</span><div><span class="ds">${os}</span><b>${esc(opn)}</b><span class="av">${esc(opv||"🧑‍🍳")}</span></div></div><p class="hint" style="text-align:center">First to ${WIN}</p>`;
@@ -703,18 +704,21 @@ function drawDuel(){if(!DU){dc.innerHTML="<p>Challenge ended.</p><div class='ctl
   if(DU.state==="declined"||DU.state==="cancelled"||DU.state==="left"){dc.innerHTML=head+`<h2 style="text-align:center">${DU.state==="declined"?esc(opn)+" declined.":DU.state==="left"?(DU.leaver===ME?"You left the challenge.":esc(DU.leaver||opn)+" left the challenge."):"Challenge cancelled."}</h2><div class="ctl"><button class="btn" id="dclose2">Close</button></div>`;$("dclose2").onclick=closeDuel;return}
   if(DU.state==="done"){const won=DU.win===me;dc.innerHTML=head+`<div class="done"><div class="big">${won?"🏆":"🍳"}</div><h2>${won?"You won!":esc(opn)+" wins."}</h2><p>${ms} to ${os}</p></div><div class="ctl"><button class="btn" id="dre">Rematch</button><button class="btn ghost" id="dclose2">Close</button></div>`;$("dclose2").onclick=closeDuel;$("dre").onclick=()=>{closeDuel();challenge(opn)};return}
   const qn=DU.q,Q=DU.qs[qn%DU.qs.length],lock=DU.lock||{},res=DU.rw;
-  let body=`<span class="tag">Question ${qn+1}</span><h2>${esc(Q.q)}</h2>`+Q.o.map((o,k)=>{let c="opt";if(res&&k===Q.ok)c+=" right";return `<button class="${c}" data-k="${k}"${(res||lock[me])?" disabled":""}><span class="box"></span><span>${esc(o)}</span></button>`}).join("");
-  if(res)body+=`<div class="fb"><b>${res==="none"?"You both missed it.":res===me?"You got it! +1":esc(opn)+" got it first."}</b>Answer: ${esc(Q.o[Q.ok])}</div>`;
+  let body=`<span class="tag">Question ${qn+1}</span>${DU.qt?'<div class="tbar"><i id="dqb" style="width:100%"></i></div>':""}<h2>${esc(Q.q)}</h2>`+Q.o.map((o,k)=>{let c="opt";if(res&&k===Q.ok)c+=" right";if(myWrong&&myWrong.q===qn&&myWrong.k===k)c+=" wrong";return `<button class="${c}" data-k="${k}"${(res||lock[me])?" disabled":""}><span class="box"></span><span>${esc(o)}</span></button>`}).join("");
+  if(res)body+=`<div class="fb"><b>${res==="time"?"Time's up.":res==="none"?"You both missed it.":res===me?"You got it! +1":esc(opn)+" got it first."}</b>Answer: ${esc(Q.o[Q.ok])}</div>`;
   else if(lock[me])body+=`<div class="fb"><b>Locked out.</b>Wrong answer. Waiting on ${esc(opn)}…</div>`;
   else if(lock[op])body+=`<div class="fb"><b>${esc(opn)} missed it.</b>Your shot.</div>`;
   dc.innerHTML=head+`<div class="card ticket" style="margin-top:8px">${body}</div><div class="ctl"><button class="btn ghost" id="dleave">Leave challenge</button></div>`;
   dc.querySelectorAll(".opt").forEach(b=>b.onclick=()=>duelAnswer(+b.dataset.k,qn,me,Q));
   $("dleave").onclick=()=>{duelRef.update({state:"left",leaver:ME});closeDuel()};
-  if(res&&advQ!==qn){advQ=qn;setTimeout(()=>{if(!duelRef)return;duelRef.transaction(d=>{if(!d||d.state!=="active"||d.q!==qn||!d.rw)return;d.q=qn+1;d.rw=null;d.lock=null;return d})},2500)}}
+  if(res&&advQ!==qn){advQ=qn;setTimeout(()=>{if(!duelRef)return;duelRef.transaction(d=>{if(!d||d.state!=="active"||d.q!==qn||!d.rw)return;d.q=qn+1;d.rw=null;d.lock=null;d.qt=Date.now()+dOff;return d})},2500)}}
 function duelAnswer(k,qn,me,Q){const good=k===Q.ok;let applied=false;
   duelRef.transaction(d=>{applied=false;if(!d||d.state!=="active"||d.q!==qn||d.rw||(d.lock&&d.lock[me]))return;applied=true;
     if(good){d["s"+me]=(d["s"+me]||0)+1;d.rw=me;if(d["s"+me]>=WIN){d.state="done";d.win=me}}else{d.lock=d.lock||{};d.lock[me]=true;if(d.lock.a&&d.lock.b)d.rw="none"}return d})
-  .then(r=>{if(r.committed&&applied){recordAnswer(good);trackQ(Q.i,good)}}).catch(()=>{})}
+  .then(r=>{if(r.committed&&applied){if(!good){myWrong={q:qn,k};drawDuel()}recordAnswer(good);trackQ(Q.i,good)}}).catch(()=>{})}
+function duelTick(){const b=$("dqb");if(!DU||DU.state!=="active"||!DU.qt)return;const qn=DU.q,rem=DU.qt+DT*1000-(Date.now()+dOff);
+  if(b){b.style.width=(DU.rw?0:Math.max(0,Math.min(1,rem/(DT*1000)))*100)+"%";b.style.background=rem<3000?"#c0392b":""}
+  if(!DU.rw&&rem<=0&&dFired!==qn){dFired=qn;duelRef.transaction(d=>{if(!d||d.state!=="active"||d.q!==qn||d.rw)return;d.rw="time";return d}).catch(()=>{})}}
 
 /* ---------- Navigation ---------- */
 let view="play";
