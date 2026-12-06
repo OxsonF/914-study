@@ -69,7 +69,7 @@ html[data-skin=whites] .me,html[data-skin=sesame] .me{color:#fff}
 <button data-m="suggest" aria-pressed="false"><span>💡</span>Suggest a question</button>
 <button data-m="study" aria-pressed="false"><span>📌</span>What should I study</button>
 <button data-m="duel" aria-pressed="false"><span>⚔️</span>Challenge a player</button>
-<button data-m="sheet" aria-pressed="false"><span>📋</span>Cheat sheet</button>
+<button data-m="sheet" aria-pressed="false"><span>📚</span>Study &amp; sources</button>
 <button data-m="admin" aria-pressed="false" hidden><span>🛠️</span>Admin</button>
 </nav>
 <div class="dsec">Kitchen theme</div><div class="dskins" id="dskins"></div>
@@ -185,6 +185,9 @@ td b{white-space:nowrap}
 </style>
 <section class="view" id="v-sheet">
 <div id="sheet">
+<div id="docs"></div>
+<div id="qrev"></div>
+<h2 style="margin-top:28px">Quick facts</h2>
 <h3>Field kitchens</h3>
 <table class="stack"><thead><tr><th>Kitchen</th><th>Feeds</th><th>TM</th><th>Setup</th><th>Space / mover</th></tr></thead><tbody>
 <tr><td><b>MKT</b></td><td>Up to 300</td><td>TM 10-7360-206-13</td><td>~30 min, 4 cooks</td><td>30×30 ft, 11 ft overhead</td></tr>
@@ -230,7 +233,7 @@ td b{white-space:nowrap}
 </section>
 <section class="view" id="v-study"><div class="card" id="studybody"></div></section>
 <section class="view" id="v-admin"><div class="card" id="adm"></div></section>
-<p style="color:var(--mute);font-size:13px;margin-top:26px">Board questions use the crew's study list as given. Equipment, ration and temperature facts come from ATP 4-41 (2015), ATTP 4-41 (2010), FM 4-25.12, equipment fact sheets and the FDA Food Code. Check them against current manuals. Wrong answer choices were written for practice.</p>
+<p style="color:var(--mute);font-size:13px;margin-top:26px">Sources for every fact are listed with each question above. Wrong answer choices were written for practice.</p>
 </div>
 <style>
 .overlay{position:fixed;inset:0;z-index:50;background:var(--pat),var(--bg);display:none;align-items:flex-start;justify-content:center;overflow:auto;padding:36px 16px}
@@ -258,6 +261,11 @@ td b{white-space:nowrap}
 #duelov{z-index:45}#duelov>.card{background:transparent;box-shadow:none;padding:0;color:var(--on)}
 .duelhead{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--card);color:var(--ink);border-radius:18px;padding:12px}
 .duelhead div{display:flex;align-items:center;gap:8px;min-width:0}.duelhead b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#docs .hint{color:var(--on);opacity:.75}.src{display:block;margin-top:6px;color:var(--mute);font-size:13px}
+.docs{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}.doc{background:var(--card);color:var(--ink);border-radius:14px;padding:12px 14px;border:1px solid var(--line)}
+.doc b{font:700 19px Oswald,sans-serif;display:block}.doc .t{font-weight:700}.doc .d{color:var(--mute);font-size:13px;margin:2px 0 8px}.doc a{color:var(--acc);font-weight:700;text-decoration:none}.doc.x{opacity:.92}
+.qr{background:var(--card);color:var(--ink);border-radius:12px;padding:10px 12px;margin:8px 0;border:1px solid var(--line)}.qr .q{font-weight:700}.qr ul{margin:4px 0 0 18px;padding:0}.qr .meta{font-size:13px;color:var(--mute);margin-top:4px}
+.qrbar{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.qrbar .inp,.qrbar .sel{flex:1;min-width:150px}
 #duelcard>.ctl .btn.ghost{color:var(--on);border-color:color-mix(in srgb,var(--on) 40%,transparent)}#duelcard .opt.wrong{background:#f5cdc7;border-color:#c0392b;color:#7a1c12}#duelcard .opt.right{background:#d3ecca;border-color:#2e7d32}
 .ds{font:700 34px Oswald,sans-serif;color:var(--acc);min-width:36px;text-align:center}.vs{font:700 16px Oswald,sans-serif;color:var(--sub)}
 </style>
@@ -276,88 +284,114 @@ window.FB_CONFIG = {
 };
 const FB=window.FB_CONFIG;
 const B=[
-["jr","multi","Which are Army Food Service publications?",["AR 30-22","DA Pam 30-22","TB MED 530"],["TC 3-20.40","AR 670-1"]],
-["jr","multi","What must go on a food label?",["Name of food","Quantity","Date and time"],["Cook's rank","Walk-in cooler number"]],
-["jr","one","How many hours to cool food from 70°F to 40°F?",["4 hours"],["2 hours","6 hours","8 hours"]],
-["jr","multi","When must you wash your hands?",["Immediately before you begin food prep","After using the toilet","After coughing, sneezing, or using tobacco","After handling raw food, before handling ready-to-eat food","After changing tasks"],["Only at the end of the shift","Only when hands look dirty"]],
-["jr","one","How many hours to cool food from 140°F to 70°F?",["2 hours"],["1 hour","4 hours","6 hours"]],
-["jr","multi","Which are approved ways to cool food?",["Shallow pans","Smaller or thinner portions","Stirring in an ice bath","Adding ice as an ingredient","Rapid cooling equipment"],["Deep stockpot left on the counter","Covering tightly while still hot"]],
-["jr","multi","Which are major duties of a Culinary Specialist?",["Preparing and serving meals in the field and at home station","Ordering and inspecting food supplies","Setting up serving lines","Operating, maintaining, and cleaning field kitchen equipment","Receiving and storing food items from suppliers"],["Issuing weapons from the arms room","Dispatching unit vehicles"]],
-["jr","one","How much does the MBU weigh fully fueled?",["58 pounds (2-man lift)"],["38 pounds","48 pounds","72 pounds"]],
-["nco","multi","Which are general responsibilities of a 92G NCO?",["Menu planning","Headcount and cash turn-in","Hazard Analysis and Critical Control Point (HACCP)","Inventory management","Subsistence requesting and receiving"],["Range safety officer duties","Unit vehicle dispatching"]],
-["nco","one","How much room is needed to set up the MKT?",["30 ft x 30 ft"],["20 ft x 20 ft","50 ft x 30 ft","18 ft x 18 ft"],"Also 11 feet of overhead clearance."],
-["nco","multi","What does the person in charge check for at cook's mount?",["Visible signs of illness","Infection","Cleanliness"],["Weapons qualification card","Last PT score"],"They also tell the cooks what they are cooking."],
-["nco","one","The MTRCS can support up to how many personnel, for how long?",["800 personnel, 3 days of operational rations"],["300 personnel, 1 day","550 personnel, 2 days","1,000 personnel, 5 days"]],
-["nco","one","Who appoints, trains and equips the Field Sanitation Team?",["The Commander"],["The First Sergeant","The DFAC manager","The battalion surgeon"]],
-["nco","multi","Per AR 30-22, DA Pam 30-22 and TB MED 530, the sanitation training program covers:",["Proper storage and handling of food","Preparation and serving of food","Dangers of cross contamination and how to avoid them","Importance of personal hygiene and sanitation","Installation food protection program requirements"],["Weapons maintenance","Land navigation"]],
-["nco","one","What is DA Form 5457?",["Potable Water Container Inspection"],["Ration request","Equipment maintenance log","Headcount sheet"]],
-["nco","multi","Which live animals are permitted in the DFAC?",["Edible fish","Decorative fish","Patrol dogs (on duty)","Service dogs (for persons with disabilities)"],["Unit mascot dog","DFAC manager's pet cat"]],
-["nco","one","Primary source for a 92G to maintain MOS proficiency?",["The Soldier Training Publication (STP)"],["TB MED 530","AR 30-22","The DFAC SOP"],"STP 10-92G1-SM-TG and STP 10-92G25-SM-TG."],
-["nco","multi","What are the two models of the Food Sanitation Center?",["FSC-90","FSC-2"],["FSC-1","FSC-95"]],
-["eq","one","How many personnel can the MKT feed?",["Up to 300"],["Up to 150","Up to 500","Up to 800"],"ATP 4-41 (2015): about 300. Older ATTP 4-41: 250 with UGR-A, 300 with UGR-H&S."],
-["eq","one","What is the TM for the MKT?",["TM 10-7360-206-13"],["TM 10-7360-226-13&P","TM 10-7360-211-13&P","TM 10-7360-230-13&P"]],
-["eq","one","How long does MKT setup take, and with how many people?",["About 30 minutes, 4 trained specialists"],["About 15 minutes, 2 specialists","About 45 minutes, 5 specialists","About 1 hour, 6 specialists"]],
-["eq","one","How many Soldiers per meal can the CK support?",["About 800"],["About 250","About 300","About 1,200"]],
-["eq","one","What is the TM for the Containerized Kitchen?",["TM 10-7360-226-13&P"],["TM 10-7360-206-13","TM 10-7360-211-13&P","TM 10-7360-230-13&P"]],
-["eq","one","Minimum operating area for the CK?",["50 ft x 30 ft"],["30 ft x 30 ft","18 ft x 18 ft","80 ft x 40 ft"]],
-["eq","one","How long does CK setup take, and with how many people?",["About 45 minutes, 5 trained specialists"],["About 30 minutes, 4 specialists","About 15 minutes, 3 specialists","About 2 hours, 8 specialists"]],
-["eq","multi","Each Containerized Kitchen replaces:",["Two MKTs","One prime mover","One Food Sanitation Center"],["One MTRCS","Two Assault Kitchens"]],
-["eq","multi","What does the CK carry on board?",["10kW generator","6 Modern Burner Units (MBUs)","2 refrigerators","Environmental control unit (ECU)"],["Tray Ration Heater","24VDC power only"]],
-["ak","one","How many hot meals can the Assault Kitchen serve?",["Up to 250 UGR-H&S"],["Up to 100 UGR-H&S","Up to 500 UGR-H&S","Up to 800 UGR-A"]],
-["ak","one","At a static site with UGR-A, the AK can feed about:",["150"],["50","250","300"]],
-["ak","one","What is the TM for the Assault Kitchen?",["TM 10-7360-230-13&P"],["TM 10-7360-206-13","TM 10-7360-226-13&P","TM 10-7360-209-13&P"]],
-["ak","one","How fast can the Assault Kitchen be set up and feeding?",["10–15 minutes"],["30 minutes","45 minutes","1 hour"],"ATP 4-41: as little as 10 minutes with 2 cooks. Fact sheets: 15 minutes or less."],
-["ak","one","How many cooks operate the Assault Kitchen?",["2"],["4","5","6"]],
-["ak","one","What carries and operates the Assault Kitchen?",["HMMWV and Light Tactical Trailer (LTT)"],["5-ton FMTV and CK trailer","LMTV only","PLS truck"]],
-["ak","one","What heats the rations in the Assault Kitchen?",["Tray Ration Heater (TRH)"],["Modern Burner Units (MBUs)","M59 field range","Immersion heater"]],
-["ak","one","How long can the AK heater tank run, on how much fuel?",["Up to 10 hours on 5 gallons"],["4 hours on 5 gallons","10 hours on 15 gallons","24 hours on 10 gallons"]],
-["ak","one","Which kitchen did the Assault Kitchen replace?",["KCLFF (Kitchen, Company Level Field Feeding)"],["MKT","Containerized Kitchen","Food Sanitation Center"]],
-["ak","multi","Which are Assault Kitchen capabilities?",["Heats rations on the move","Food is hot and ready on arrival","Can support multiple unit locations","Company-level feeding"],["Feeds 800 per meal","3 days of onboard refrigerated storage"]],
-["ak","multi","What is part of the Assault Kitchen?",["Tray Ration Heater","Insulated food containers","Beverage dispensers","Worktables","Ice chest"],["6 MBUs","10kW onboard generator"]],
-["ak","one","What electrical power does the Assault Kitchen use?",["24VDC"],["120VAC from a 10kW generator","208VAC shore power","None"]],
-["eq","one","What is the TM for the Food Sanitation Center (FSC-90 and FSC-2)?",["TM 10-7360-211-13&P"],["TM 10-7360-206-13","TM 10-7360-226-13&P","TB MED 530"]],
-["eq","multi","What does the FSC need to operate?",["Water","JP-8 fuel","A generator"],["Propane tanks","Shore power only"]],
-["eq","one","FSC setup and march order times?",["Set up in 1 hour by 4 Soldiers, ready to move in 30 minutes"],["Set up in 30 minutes, move in 15","Set up in 2 hours, move in 1 hour","Set up in 15 minutes, move in 10"]],
-["eq","one","Minimum flat clear area for the FSC?",["18 ft x 18 ft"],["30 ft x 30 ft","50 ft x 30 ft","10 ft x 10 ft"]],
-["eq","one","The FSC supports field kitchens serving up to how many Soldiers on a sustaining basis?",["800"],["150","250","1,500"],"ATP 4-41 (2015) says 800 but also says 400 in another spot; older ATTP 4-41 said 400. Know both."],
-["eq","one","FSC sanitizing sink: what water temperature?",["171°F or higher"],["140°F","160°F","110°F"],"FDA Food Code also requires at least 30 seconds of immersion."],
-["eq","one","FSC wash sink: what water temperature?",["110–120°F, hot soapy water"],["70–80°F","140–150°F","171°F or higher"]],
-["eq","one","Correct order of the FSC sinks?",["Wash, rinse, sanitize"],["Rinse, sanitize, wash","Sanitize, wash, rinse","Wash, sanitize, rinse"]],
-["eq","multi","One FSC is authorized for each:",["MKT","Containerized Kitchen"],["Platoon","Garrison DFAC"]],
-["eq","one","Which kitchen feeds the MOST Soldiers per meal?",["Containerized Kitchen"],["MKT","Assault Kitchen","KCLFF"]],
-["food","one","What is the AFFS feeding standard?",["Three quality meals per day"],["Two hot meals and one MRE","One hot meal per day","Three MREs per day"]],
-["food","one","How many Soldiers does one UGR-H&S or UGR-A module feed?",["50"],["18","25","100"]],
-["food","one","How many Soldiers does one UGR-E module feed?",["18"],["10","25","50"]],
-["food","one","Which ration needs no cooks, field kitchen, or fuel?",["UGR-E"],["UGR-A","UGR-H&S","UGR-Short Order"],"It is self-heating, pull-tab activated."],
-["food","one","Which ration is designed for when refrigeration is restricted or absent?",["UGR-H&S"],["UGR-A","UGR-Short Order","Fresh A-rations"]],
-["food","one","How many boxes make up one UGR module?",["3"],["1","2","5"]],
-["food","one","What is a mandatory supplement to the UGR-A?",["Milk"],["Bread","Ice","Hot sauce"]],
-["food","one","Minimum internal cooking temperature for poultry?",["165°F"],["145°F","155°F","180°F"]],
-["food","one","Minimum internal cooking temperature for ground beef?",["155°F"],["135°F","145°F","165°F"]],
-["food","one","Cold-held food must stay at or below:",["41°F (FDA) / 40°F"],["32°F","45°F","50°F"],"FDA Food Code says 41°F. Your study list uses 40°F."],
-["dist","one","How far must latrines be from the unit food service facility?",["At least 100 yards (90 m)"],["At least 30 yards","At least 50 feet","At least 100 feet"],"Downwind and down gradient (downhill). FM/ATP 4-25.12."],
-["dist","one","How far must latrines be from any unit ground water source?",["At least 100 feet (30 m)"],["At least 30 feet","At least 50 yards","At least 300 yards"]],
-["dist","multi","Where do latrines go in relation to the field kitchen? Select all that apply.",["Downwind (prevailing wind)","Down gradient (downhill)","At least 100 yards away"],["Upwind so odors blow away from the unit","Uphill so waste drains away from the latrine"]],
-["dist","one","Latrines are usually built at least how far from the border of the unit area?",["30 yards (30 m)"],["10 yards","100 yards","300 yards"],"But still within easy reach."],
-["dist","one","How far must a garbage pit be from the field kitchen (ATTP 4-41)?",["At least 90 feet"],["At least 30 feet","At least 50 feet","At least 300 feet"],"ATP 4-41 (2015): 27 m (90 ft) from the dining area. Older field sanitation material says 30 yards."],
-["dist","one","Garbage must not be buried within how far of a water source used for cooking or drinking?",["100 feet (30 m)"],["25 feet","50 feet","100 yards"],"FM 4-25.12. ATP 4-41 (2015) says at least 27 m (about 90 ft)."],
-["dist","one","How close to the kitchen should the FSC be positioned?",["Within 50 feet"],["Within 10 feet","Within 100 feet","Within 100 yards"]],
-["dist","one","How level must a field kitchen site be?",["No more than 6 inches of elevation difference in 10 feet"],["No more than 1 foot in 10 feet","No more than 2 inches in 10 feet","Any slope works with jacks"]],
-["dist","multi","Field food operations should be at least 300 feet (100 yards) from:",["Latrines","Waste storage areas","Disposal areas"],["The motor pool","The TOC"],"And uphill and upwind of them."],
-["dist","one","What size is a soakage pit?",["4 feet square and 4 feet deep"],["2 feet square and 2 feet deep","6 feet square and 3 feet deep","10 feet square and 4 feet deep"],"Filled with rocks, flattened cans, bricks or other non-porous rubble."],
-["dist","one","When is a deep pit latrine closed?",["When filled to within 1 foot of the surface"],["When half full","When filled to within 3 feet","Only when the unit moves"]],
-["dist","multi","What are the 4 types of field waste?",["Human","Liquid","Garbage","Rubbish"],["Fuel","Medical"]],
-["dist","one","Field incinerators must be at least how far from the kitchen and dining areas?",["45 m (150 feet)"],["50 feet","90 feet","300 feet"],"So the odor doesn't bother cooks and diners. ATP 4-41."],
-["dist","multi","Where must an operable fire extinguisher be kept at a field kitchen site?",["Fuel storage","Generator","Kitchen","Sanitation center"],["Latrines","Dining tent entrance only"]],
-["dist","one","How much clearance should a packed MKT have from large obstacles?",["At least 4 feet"],["At least 1 foot","At least 10 feet","At least 30 feet"],"Room to expand the unit and install the ramps."],
-["smoke","one","In the field, no smoking within how far of the fuel storage area or kitchen?",["50 feet"],["10 feet","25 feet","100 feet"],"ATP 4-41. Designate no-smoking areas and enforce them."],
-["smoke","one","Designated outdoor smoking areas must be at least how far from common building entrances and exits?",["50 feet"],["10 feet","25 feet","100 feet"],"AR 600-63, Army Health Promotion."],
-["smoke","one","Where is tobacco use (smoking or smokeless) allowed in DA-occupied workplaces?",["Only in designated smoking areas"],["Anywhere outdoors","In offices with the door closed","In the DFAC break room"],"AR 600-63. Smokeless tobacco counts too."],
-["smoke","one","After using tobacco, what must a food handler do before going back to work?",["Wash their hands"],["Change their apron only","Use hand sanitizer only","Nothing if gloves are worn"]],
-["smoke","multi","Which statements about smoking at a field kitchen site are correct?",["No smoking within 50 feet of fuel storage or the kitchen","No-smoking areas are designated and enforced","Wash hands after using tobacco"],["Smoking is fine at the serving line if the meal is over","Smoking is fine in the FSC tent"]]];
+["jr","multi","Which are Army Food Service publications?",["AR 30-22","DA Pam 30-22","TB MED 530"],["TC 3-20.40","AR 670-1"],null,0,"AR 30-22",""],
+["jr","multi","What must go on a food label?",["Name of food","Quantity","Date and time"],["Cook's name","Serving line number"],null,0,"TB MED 530",""],
+["jr","one","How many hours to cool food from 70°F to 40°F?",["4 hours"],["2 hours","6 hours","8 hours"],null,0,"TB MED 530",""],
+["jr","multi","When must you wash your hands?",["Immediately before you begin food prep","After using the toilet","After coughing, sneezing, or using tobacco","After handling raw food, before handling ready-to-eat food","After changing tasks"],["Only at the end of the shift","Only when hands look dirty"],null,0,"TB MED 530",""],
+["jr","one","How many hours to cool food from 140°F to 70°F?",["2 hours"],["1 hour","4 hours","6 hours"],null,0,"TB MED 530",""],
+["jr","multi","Which are approved ways to cool food?",["Shallow pans","Smaller or thinner portions","Stirring in an ice bath","Adding ice as an ingredient","Rapid cooling equipment"],["Deep stockpot left on the counter","Covering tightly while still hot"],null,0,"TB MED 530",""],
+["jr","multi","Which are major duties of a Culinary Specialist?",["Preparing and serving meals in the field and at home station","Ordering and inspecting food supplies","Setting up serving lines","Operating, maintaining, and cleaning field kitchen equipment","Receiving and storing food items from suppliers"],["Certifying water sources as potable","Inspecting food for wholesomeness at the depot"],null,0,"STP 10-92G",""],
+["jr","one","How much does the MBU weigh fully fueled?",["58 pounds"],["38 pounds","48 pounds","72 pounds"],"Two-person lift when fueled.",0,"ATP 4-41",""],
+["nco","multi","Which are general responsibilities of a 92G NCO?",["Menu planning","Headcount and cash turn-in","Hazard Analysis and Critical Control Point (HACCP)","Inventory management","Subsistence requesting and receiving"],["Certifying water sources as potable","Conducting food establishment inspections"],null,0,"STP 10-92G",""],
+["nco","one","How much room is needed to set up the MKT?",["30 ft x 30 ft"],["20 ft x 20 ft","50 ft x 30 ft","18 ft x 18 ft"],"Also 11 feet of overhead clearance.",0,"ATP 4-41",""],
+["nco","multi","What does the person in charge check for at cook's mount?",["Signs of illness","Cuts, burns or infected wounds","Personal cleanliness and hygiene"],["Training records","Equipment PMCS status"],"They also tell the cooks what they are cooking.",0,"TB MED 530",""],
+["nco","one","The MTRCS can support up to how many personnel, for how long?",["800 personnel, 3 days of operational rations"],["300 personnel, 1 day","550 personnel, 2 days","1,000 personnel, 5 days"],null,0,"ATP 4-41",""],
+["nco","one","Who appoints, trains and equips the Field Sanitation Team?",["The Commander"],["The First Sergeant","The DFAC manager","The battalion surgeon"],null,0,"ATP 4-25.12",""],
+["nco","multi","Per AR 30-22, DA Pam 30-22 and TB MED 530, the sanitation training program covers:",["Proper storage and handling of food","Preparation and serving of food","Dangers of cross contamination and how to avoid them","Importance of personal hygiene and sanitation","Installation food protection program requirements"],["Equipment PMCS procedures","Menu cost accounting"],null,0,"AR 30-22",""],
+["nco","one","What is DA Form 5457?",["Potable Water Container Inspection"],["Ration request","Equipment maintenance log","Headcount sheet"],null,0,"Board study list",""],
+["nco","multi","Which live animals are permitted in the DFAC?",["Edible fish","Decorative fish","Patrol dogs (on duty)","Service dogs (for persons with disabilities)"],["Unit mascot dog","DFAC manager's pet cat"],null,0,"TB MED 530",""],
+["nco","one","Primary source for a 92G to maintain MOS proficiency?",["The Soldier Training Publication (STP)"],["TB MED 530","AR 30-22","The DFAC SOP"],"STP 10-92G1-SM-TG and STP 10-92G25-SM-TG.",0,"STP 10-92G",""],
+["nco","multi","What are the two models of the Food Sanitation Center?",["FSC-90","FSC-2"],["FSC-1","FSC-95"],null,0,"ATP 4-41",""],
+["eq","one","How many personnel can the MKT feed?",["Up to 300"],["Up to 150","Up to 500","Up to 800"],"ATP 4-41 (2015): about 300. Older ATTP 4-41: 250 with UGR-A, 300 with UGR-H&S.",0,"ATP 4-41",""],
+["eq","one","What is the TM for the MKT?",["TM 10-7360-206-13"],["TM 10-7360-226-13&P","TM 10-7360-211-13&P","TM 10-7360-230-13&P"],null,0,"Equipment TMs",""],
+["eq","one","How long does MKT setup take, and with how many people?",["About 30 minutes, 4 specialists"],["About 15 minutes, 2 specialists","About 45 minutes, 5 specialists","About 1 hour, 6 specialists"],null,0,"ATP 4-41",""],
+["eq","one","How many Soldiers per meal can the CK support?",["About 800"],["About 250","About 300","About 1,200"],null,0,"ATP 4-41",""],
+["eq","one","What is the TM for the Containerized Kitchen?",["TM 10-7360-226-13&P"],["TM 10-7360-206-13","TM 10-7360-211-13&P","TM 10-7360-230-13&P"],null,0,"Equipment TMs",""],
+["eq","one","Minimum operating area for the CK?",["50 ft x 30 ft"],["30 ft x 30 ft","18 ft x 18 ft","80 ft x 40 ft"],null,0,"ATP 4-41",""],
+["eq","one","How long does CK setup take, and with how many people?",["About 45 minutes, 5 specialists"],["About 30 minutes, 4 specialists","About 15 minutes, 3 specialists","About 2 hours, 8 specialists"],null,0,"ATP 4-41",""],
+["eq","multi","Each Containerized Kitchen replaces:",["Two MKTs","One prime mover","One Food Sanitation Center"],["One MTRCS","Two Assault Kitchens"],null,0,"ATP 4-41",""],
+["eq","multi","What does the CK carry on board?",["10kW generator","6 Modern Burner Units (MBUs)","2 refrigerators","Environmental control unit (ECU)"],["Tray Ration Heater","Ice machine"],null,0,"ATP 4-41",""],
+["ak","one","How many hot meals can the Assault Kitchen serve?",["Up to 250 UGR-H&S"],["Up to 100 UGR-H&S","Up to 500 UGR-H&S","Up to 800 UGR-A"],null,0,"ATP 4-41",""],
+["ak","one","At a static site with UGR-A, the AK can feed about:",["150"],["50","250","300"],null,0,"ATP 4-41",""],
+["ak","one","What is the TM for the Assault Kitchen?",["TM 10-7360-230-13&P"],["TM 10-7360-206-13","TM 10-7360-226-13&P","TM 10-7360-209-13&P"],null,0,"Equipment TMs",""],
+["ak","one","How fast can the Assault Kitchen be set up and feeding?",["10–15 minutes"],["30 minutes","45 minutes","1 hour"],"ATP 4-41: as little as 10 minutes with 2 cooks. Fact sheets: 15 minutes or less.",0,"ATP 4-41",""],
+["ak","one","How many cooks operate the Assault Kitchen?",["2"],["4","5","6"],null,0,"ATP 4-41",""],
+["ak","one","What carries and operates the Assault Kitchen?",["HMMWV and Light Tactical Trailer (LTT)"],["5-ton FMTV and CK trailer","LMTV only","PLS truck"],null,0,"ATP 4-41",""],
+["ak","one","What heats the rations in the Assault Kitchen?",["Tray Ration Heater (TRH)"],["Modern Burner Units (MBUs)","M59 field range","Immersion heater"],null,0,"ATP 4-41",""],
+["ak","one","How long can the AK heater tank run, on how much fuel?",["10 hours on 5 gallons"],["4 hours on 5 gallons","10 hours on 15 gallons","24 hours on 10 gallons"],null,0,"ATP 4-41",""],
+["ak","one","Which kitchen did the Assault Kitchen replace?",["Kitchen, Company Level Field Feeding (KCLFF)"],["Mobile Kitchen Trailer (MKT)","Containerized Kitchen (CK)","Food Sanitation Center (FSC)"],null,0,"ATP 4-41",""],
+["ak","multi","Which are Assault Kitchen capabilities?",["Heats rations on the move","Food is hot and ready on arrival","Can support multiple unit locations","Company-level feeding"],["Feeds 800 per meal","3 days of onboard refrigerated storage"],null,0,"ATP 4-41",""],
+["ak","multi","What is part of the Assault Kitchen?",["Tray Ration Heater","Insulated food containers","Beverage dispensers","Worktables","Ice chest"],["6 MBUs","10kW onboard generator"],null,0,"ATP 4-41",""],
+["ak","one","What electrical power does the Assault Kitchen use?",["24VDC"],["120VAC from a 10kW generator","208VAC shore power","12VDC"],null,0,"ATP 4-41",""],
+["eq","one","What is the TM for the Food Sanitation Center (FSC-90 and FSC-2)?",["TM 10-7360-211-13&P"],["TM 10-7360-206-13","TM 10-7360-226-13&P","TM 10-7360-230-13&P"],null,0,"Equipment TMs",""],
+["eq","multi","What does the FSC need to operate?",["Water","JP-8 fuel","A generator"],["Propane tanks","Shore power only"],null,0,"ATP 4-41",""],
+["eq","one","FSC setup and march order times (4 Soldiers)?",["Set up in 1 hour, move in 30 minutes"],["Set up in 30 minutes, move in 15","Set up in 2 hours, move in 1 hour","Set up in 15 minutes, move in 10"],null,0,"ATP 4-41",""],
+["eq","one","Minimum flat clear area for the FSC?",["18 ft x 18 ft"],["30 ft x 30 ft","50 ft x 30 ft","10 ft x 10 ft"],null,0,"ATP 4-41",""],
+["eq","one","The FSC supports field kitchens serving up to how many Soldiers on a sustaining basis?",["800"],["150","250","1,500"],"ATP 4-41 (2015) says 800 but also says 400 in another spot; older ATTP 4-41 said 400. Know both.",0,"ATP 4-41",""],
+["eq","one","FSC sanitizing sink: what water temperature?",["171°F or higher"],["140°F or higher","160°F or higher","110°F or higher"],"FDA Food Code also requires at least 30 seconds of immersion.",0,"ATP 4-41",""],
+["eq","one","FSC wash sink: what water temperature?",["110–120°F"],["70–80°F","140–150°F","171°F or higher"],"Hot soapy water.",0,"ATP 4-41",""],
+["eq","one","Correct order of the FSC sinks?",["Wash, rinse, sanitize"],["Rinse, sanitize, wash","Sanitize, wash, rinse","Wash, sanitize, rinse"],null,0,"ATP 4-41",""],
+["eq","multi","One FSC is authorized for each:",["MKT","Containerized Kitchen"],["Platoon","Garrison DFAC"],null,0,"ATP 4-41",""],
+["eq","one","Which kitchen feeds the MOST Soldiers per meal?",["Containerized Kitchen"],["MKT","Assault Kitchen","KCLFF"],null,0,"ATP 4-41",""],
+["food","one","What is the AFFS feeding standard?",["Three quality meals per day"],["Two hot meals and one MRE","One hot meal per day","Three MREs per day"],null,0,"ATP 4-41",""],
+["food","one","How many Soldiers does one UGR-H&S or UGR-A module feed?",["50"],["18","25","100"],null,0,"ATP 4-41",""],
+["food","one","How many Soldiers does one UGR-E module feed?",["18"],["10","25","50"],null,0,"ATP 4-41",""],
+["food","one","Which ration needs no cooks, field kitchen, or fuel?",["UGR-E"],["UGR-A","UGR-H&S","UGR-Short Order"],"It is self-heating, pull-tab activated.",0,"ATP 4-41",""],
+["food","one","Which ration is designed for when refrigeration is restricted or absent?",["UGR-H&S"],["UGR-A","UGR-Short Order","Fresh A-rations"],null,0,"ATP 4-41",""],
+["food","one","How many boxes make up one UGR module?",["3"],["1","2","5"],null,0,"ATP 4-41",""],
+["food","one","What is a mandatory supplement to the UGR-A?",["Milk"],["Bread","Ice","Hot sauce"],null,0,"ATP 4-41",""],
+["food","one","Minimum internal cooking temperature for poultry?",["165°F"],["145°F","155°F","180°F"],null,0,"TB MED 530",""],
+["food","one","Minimum internal cooking temperature for ground beef?",["155°F"],["135°F","145°F","165°F"],null,0,"TB MED 530",""],
+["food","one","Cold-held food must stay at or below:",["41°F"],["32°F","45°F","50°F"],"TB MED 530 uses 41°F (5°C). Some study lists round to 40°F.",0,"TB MED 530",""],
+["dist","one","How far must latrines be from the unit food service facility?",["At least 100 yards"],["At least 30 yards","At least 50 feet","At least 100 feet"],"About 90 m. Downwind and downhill of the kitchen.",0,"ATP 4-25.12",""],
+["dist","one","How far must latrines be from any unit ground water source?",["At least 100 feet"],["At least 30 feet","At least 50 yards","At least 300 yards"],"About 30 m.",0,"ATP 4-25.12",""],
+["dist","multi","Where do latrines go in relation to the field kitchen? Select all that apply.",["Downwind (prevailing wind)","Down gradient (downhill)","At least 100 yards away"],["Upwind so odors blow away from the unit","Uphill so waste drains away from the latrine"],null,0,"ATP 4-25.12",""],
+["dist","one","Latrines are usually built at least how far from the border of the unit area?",["30 yards"],["10 yards","100 yards","300 yards"],"About 30 m, but still within easy reach.",0,"ATP 4-25.12",""],
+["dist","one","How far must a garbage pit be from the field kitchen?",["At least 90 feet"],["At least 30 feet","At least 50 feet","At least 300 feet"],"ATP 4-41 (2015): 27 m (90 ft) from the dining area. Older field sanitation material says 30 yards.",0,"ATP 4-41",""],
+["dist","one","Garbage must not be buried within how far of a water source used for cooking or drinking?",["100 feet"],["25 feet","50 feet","100 yards"],"About 30 m. FM 4-25.12. ATP 4-41 (2015) says at least 27 m (about 90 ft).",0,"ATP 4-25.12",""],
+["dist","one","How close to the kitchen should the FSC be positioned?",["Within 50 feet"],["Within 10 feet","Within 100 feet","Within 100 yards"],null,0,"ATP 4-41",""],
+["dist","one","How level must a field kitchen site be?",["6 inches of difference in 10 feet"],["1 foot in 10 feet","2 inches in 10 feet","3 inches in 10 feet"],null,0,"ATP 4-41",""],
+["dist","multi","Field food operations should be at least 300 feet (100 yards) from:",["Latrines","Waste storage areas","Disposal areas"],["The motor pool","The TOC"],"And uphill and upwind of them.",0,"ATP 4-41",""],
+["dist","one","What size is a soakage pit?",["4 feet square and 4 feet deep"],["2 feet square and 2 feet deep","6 feet square and 3 feet deep","10 feet square and 4 feet deep"],"Filled with rocks, flattened cans, bricks or other non-porous rubble.",0,"ATP 4-25.12",""],
+["dist","one","When is a deep pit latrine closed?",["When filled to within 1 foot of the surface"],["When half full","When filled to within 3 feet","Only when the unit moves"],null,0,"ATP 4-25.12",""],
+["dist","multi","What are the 4 types of field waste?",["Human","Liquid","Garbage","Rubbish"],["Fuel","Medical"],null,0,"ATP 4-25.12",""],
+["dist","one","Field incinerators must be at least how far from the kitchen and dining areas?",["150 feet"],["50 feet","90 feet","300 feet"],"About 45 m. So the odor doesn't bother cooks and diners. ATP 4-41.",0,"ATP 4-41",""],
+["dist","multi","Where must an operable fire extinguisher be kept at a field kitchen site?",["Fuel storage","Generator","Kitchen","Sanitation center"],["Latrines","Dining tent entrance only"],null,0,"ATP 4-41",""],
+["dist","one","How much clearance should a packed MKT have from large obstacles?",["At least 4 feet"],["At least 1 foot","At least 10 feet","At least 30 feet"],"Room to expand the unit and install the ramps.",0,"ATP 4-41",""],
+["smoke","one","In the field, no smoking within how far of the fuel storage area or kitchen?",["50 feet"],["10 feet","25 feet","100 feet"],"ATP 4-41. Designate no-smoking areas and enforce them.",0,"ATP 4-41",""],
+["smoke","one","Designated outdoor smoking areas must be at least how far from common building entrances and exits?",["50 feet"],["10 feet","25 feet","100 feet"],"AR 600-63, Army Health Promotion.",0,"AR 600-63",""],
+["smoke","one","Where is tobacco use (smoking or smokeless) allowed in DA-occupied workplaces?",["Only in designated smoking areas"],["Anywhere outdoors","In offices with the door closed","In the DFAC break room"],"AR 600-63. Smokeless tobacco counts too.",0,"AR 600-63",""],
+["smoke","one","After using tobacco, what must a food handler do before going back to work?",["Wash their hands"],["Change their apron only","Use hand sanitizer only","Nothing if gloves are worn"],null,0,"TB MED 530",""],
+["smoke","multi","Which statements about smoking at a field kitchen site are correct?",["No smoking within 50 feet of fuel storage or the kitchen","No-smoking areas are designated and enforced","Wash hands after using tobacco"],["Smoking is fine at the serving line if the meal is over","Smoking is fine in the FSC tent"],null,0,"ATP 4-41",""],
+["pubs","one","What is the full title of TB MED 530?",["Tri-Service Food Code"],["Occupational and Environmental Health Food Service Sanitation","Army Food Program","Operating Procedures for the Army Food Program"],"The 2002 edition was titled Occupational and Environmental Health Food Service Sanitation.",0,"TB MED 530","Cover"],
+["pubs","one","What is the full title of AR 30-22?",["Army Food Program"],["Operating Procedures for the Army Food Program","Army Field Feeding and Class I Operations","Tri-Service Food Code"],"",0,"AR 30-22","Cover"],
+["pubs","one","What is the full title of DA Pam 30-22?",["Operating Procedures for the Army Food Program"],["Army Food Program","Army Field Feeding and Class I Operations","Unit Field Sanitation Teams"],"",0,"DA Pam 30-22","Cover"],
+["pubs","one","What is the full title of ATP 4-41?",["Army Field Feeding and Class I Operations"],["Army Food Program","Unit Field Sanitation Teams","Operating Procedures for the Army Food Program"],"",0,"ATP 4-41","Cover"],
+["pubs","one","Which publication is the Tri-Service Food Code?",["TB MED 530"],["AR 30-22","DA Pam 30-22","ATP 4-41"],"",0,"TB MED 530","Cover"],
+["pubs","one","Which publication is Army Field Feeding and Class I Operations?",["ATP 4-41"],["ATP 4-25.12","AR 30-22","DA Pam 30-22"],"",0,"ATP 4-41","Cover"],
+["pubs","one","Which publication is Operating Procedures for the Army Food Program?",["DA Pam 30-22"],["AR 30-22","ATP 4-41","TB MED 530"],"",0,"DA Pam 30-22","Cover"],
+["pubs","one","Which publication is the Army Food Program regulation?",["AR 30-22"],["DA Pam 30-22","ATP 4-41","TB MED 530"],"",0,"AR 30-22","Cover"],
+["pubs","one","Which pair is right about Army Food Program policy and procedures?",["AR 30-22 sets policy; DA Pam 30-22 gives procedures"],["DA Pam 30-22 sets policy; AR 30-22 gives procedures","TB MED 530 sets policy; ATP 4-41 gives procedures","ATP 4-41 sets policy; DA Pam 30-22 gives procedures"],"",0,"DA Pam 30-22","Purpose"],
+["pubs","one","ATP 4-41 replaced which publication?",["ATTP 4-41"],["AR 30-21","ATP 4-25.12","TB MED 530"],"",0,"ATP 4-41","Preface"],
+["pubs","one","TB MED 530 is also published as which Navy and Air Force publications?",["NAVMED P-5010-1 and AFMAN 48-147_IP"],["NAVSUP P-486 and AFI 34-239","MCRP 3-40G.1 and AFMAN 34-240","NAVMED P-5010-6 and AFI 48-116"],"",0,"TB MED 530","Cover"],
+["pubs","one","Which publication covers Unit Field Sanitation Teams?",["ATP 4-25.12"],["ATP 4-41","TB MED 530","AR 30-22"],"",0,"ATP 4-25.12","Cover"]
+];
 const BASE=B.length;
 const LBL={jr:"E1–E4",nco:"E5–E7",eq:"Field equipment",ak:"Assault Kitchen",food:"Rations & temps",dist:"Distances & sanitation",smoke:"Smoking & tobacco"},W={jr:1,nco:3,eq:3,ak:3,food:2,dist:3,smoke:2,cust:3};
-LBL.cust="Crew suggestion";
+LBL.cust="Crew suggestion";LBL.pubs="Publications";W.pubs=2;
+const AP="https://armypubs.army.mil/epubs/DR_pubs/DR_a/";
+const DOCS=[
+["TB MED 530","Tri-Service Food Code","1 March 2019",AP+"pdf/web/ARN15052_TB_MED_530_FINAL.pdf",1],
+["AR 30-22","Army Food Program","17 July 2019, Change 1 (30 Sep 2024)",AP+"ARN41937-AR_30-22-001-WEB-3.pdf",1],
+["DA Pam 30-22","Operating Procedures for the Army Food Program","17 July 2019, Change 1 (10 Oct 2024)",AP+"ARN41863-PAM_30-22-001-WEB-1.pdf",1],
+["ATP 4-41","Army Field Feeding and Class I Operations","31 Dec 2015, Change 1 (3 Apr 2025)",AP+"ARN43434-ATP_4-41-001-WEB-3.pdf",1],
+["ATP 4-25.12","Unit Field Sanitation Teams","30 Apr 2014, Change 2 (8 Aug 2025)",AP+"ARN44577-ATP_4-25.12-002-WEB-3.pdf",0],
+["AR 600-63","Army Health Promotion","15 April 2026",AP+"ARN46332-AR_600-63-000-WEB-1.pdf",0,"New edition in 2026. Check the smoking-distance rules against it."],
+["STP 10-92G","Soldier's Manual and Trainer's Guide, MOS 92G","","",0,"Not posted publicly. Get it through the Central Army Registry (CAC)."],
+["Equipment TMs","MKT, CK, AK and FSC technical manuals","","",0,"Limited distribution. Get them from your unit's TM library or ETM (CAC)."],
+["Board study list","The crew's board question list","","",0,"Questions taken from the list the crew studies for the board."]];
+const srcOf=i=>{const r=B[i];if(!r)return"";if(r[0]==="cust")return r[5]?"Crew suggestion · "+r[5]:"Crew suggestion";return r[7]?(r[7]+(r[8]?", "+r[8]:"")):""};
+const srcHtml=i=>{const t=srcOf(i);return t?`<small class="src">📖 Source: ${esc(t)}</small>`:""};
 const ROSTER=["Allen","Avila","Bacon","Curry","Di-Trolio","Dorvilus","Erazo","Fede","Munoz","Paul"],ADMIN="Fede";
 const AV=["🧑‍🍳","🍳","🔪","🥘","🍲","🥩","🍗","🥓","🍔","🌮","🍕","🌶️","🧁","☕","🔥","🦅","🐺","🐻","🦁","🐍","💀","⭐","🎖️","🪖"];
 const SKINS=[["castiron","Cast Iron","#1c1a19","#c94a16"],["copper","Copper Pot","#3b2a22","#b5562a"],["butcher","Butcher Block","#5e3a22","#f8edd6"],["tomato","Mess Hall","#8e1b16","#fff8ee"],["whites","Chef's Whites","#ffffff","#c8102e"],["sesame","Sesame","#efe5d3","#a8321b"]];
@@ -446,7 +480,7 @@ function recordAnswer(ok,diff){studyAnswer();if(diff&&SESS[diff]){SESS[diff][1]+
 
 /* ---------- Presence ---------- */
 let pres=null,conn=null,peerRef=null,curMode="Endless";
-const MODES={study:"What to study",endless:"Endless",cards:"Flashcards",squad:"Squad game",sheet:"Cheat sheet",board:"Leaderboard",suggest:"Suggesting",admin:"Admin"};
+const MODES={study:"What to study",endless:"Endless",cards:"Flashcards",squad:"Squad game",sheet:"Study & sources",board:"Leaderboard",suggest:"Suggesting",admin:"Admin"};
 async function startPresence(){if(!FB||!ME)return;try{const db=await fbReady();stopPresence();pres=db.ref("presence/"+ME);
   conn=db.ref(".info/connected");conn.on("value",s=>{if(s.val()){pres.onDisconnect().remove();pres.set({mode:curMode,av:avOf(ME),since:TS()})}});
   peerRef=db.ref("presence");peerRef.on("value",s=>{PEERS=s.val()||{};renderOnline();if(view==="board")drawBoard()});
@@ -507,7 +541,7 @@ function render(){stats();if(!cur)return finish();const d=cur;
 const ok=d=>d.opts.every((o,k)=>!!o.ok===sel.has(k));
 function fb(d){const g=!timedOut&&ok(d),ans=d.opts.filter(o=>o.ok).map(o=>esc(o.t)).join("; ");let nx="";
   if(mode==="endless"){const s=sched.get(d.id);nx=s?(s.stage===1?"This one comes back in a few questions.":"Coming back later to check it stuck."):""}
-  return `<div class="fb"><b>${g?"Correct!":timedOut?"Time's up.":"Not quite."}</b>${g?"":"Answer: "+ans}${d.note?`<small>${esc(d.note)}</small>`:""}${nx?`<small><i>${nx}</i></small>`:""}</div>`}
+  return `<div class="fb"><b>${g?"Correct!":timedOut?"Time's up.":"Not quite."}</b>${g?"":"Answer: "+ans}${d.note?`<small>${esc(d.note)}</small>`:""}${srcHtml(d.id)}${nx?`<small><i>${nx}</i></small>`:""}</div>`}
 function check(){if(done)return;const d=cur;done=true;qDead=0;const g=!timedOut&&ok(d);recordAnswer(g,d.diff);trackQ(d.id,g);cat[d.lv]=cat[d.lv]||[0,0];cat[d.lv][1]++;
   if(g){right++;streak++;cat[d.lv][0]++}else{streak=0;miss.push(d);const k=key(d.id);H[k]=(H[k]||0)+1;saveH()}
   if(mode==="endless"){const s=sched.get(d.id);
@@ -522,7 +556,7 @@ function finish(){studyStop();const n=Math.max(t,1),p=Math.round(right/n*100);$(
   $("ctl").innerHTML=`<button class="btn" id="again">Start again</button>`;$("again").onclick=start}
 
 /* ---------- Flashcards ---------- */
-const SETS={all:["Everything",()=>true],mine:["My 18 board questions",(q,i)=>i<18],nco:["E5–E7 board questions",q=>q[0]==="nco"],equip:["Kitchens, AK & FSC",q=>q[0]==="eq"||q[0]==="ak"],san:["Distances, sanitation & smoking",q=>q[0]==="dist"||q[0]==="smoke"],food:["Rations & temps",q=>q[0]==="food"],jr:["E1–E4 questions",q=>q[0]==="jr"],cust:["Crew suggestions",q=>q[0]==="cust"]};
+const SETS={all:["Everything",()=>true],mine:["My 18 board questions",(q,i)=>i<18],nco:["E5–E7 board questions",q=>q[0]==="nco"],equip:["Kitchens, AK & FSC",q=>q[0]==="eq"||q[0]==="ak"],san:["Distances, sanitation & smoking",q=>q[0]==="dist"||q[0]==="smoke"],food:["Rations & temps",q=>q[0]==="food"],jr:["E1–E4 questions",q=>q[0]==="jr"],pubs:["Publications & titles",q=>q[0]==="pubs"],tb530:["TB MED 530",q=>q[7]==="TB MED 530"],ar3022:["AR 30-22",q=>q[7]==="AR 30-22"],pam3022:["DA Pam 30-22",q=>q[7]==="DA Pam 30-22"],atp441:["ATP 4-41",q=>q[7]==="ATP 4-41"],cust:["Crew suggestions",q=>q[0]==="cust"]};
 const idsOf=k=>B.map((q,i)=>i).filter(i=>SETS[k][1](B[i],i));
 const optsHtml=k=>Object.keys(SETS).map(x=>`<option value="${x}"${x===k?" selected":""}>${esc(SETS[x][0])}</option>`).join("");
 function fcFill(){const v=$("fcset").value||"all";$("fcset").innerHTML=optsHtml(v)}
@@ -534,7 +568,7 @@ function fr(){const n=fc.length;$("fcstats").innerHTML=`<span>Card ${Math.min(fi
     $("fcctl").innerHTML=(learn.length?`<button class="btn" id="fcl">Study ${learn.length} again</button>`:"")+`<button class="btn ghost" id="fcr">Restart set</button>`;
     if($("fcl")){const l=learn.slice();$("fcl").onclick=()=>cardsStart(shuf(l))}$("fcr").onclick=()=>cardsStart();return}
   const[lv,ty,q,c,w,note]=B[fc[fi]];
-  $("fccard").innerHTML=`<span class="tag">${esc(LBL[lv]||"")}</span>${c.length>1?`<span class="tag all">${c.length} answers</span>`:""}<h2>${esc(cleanQ(q))}</h2>`+(flip?`<div class="fb"><ul>${c.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>${note?`<small>${esc(note)}</small>`:""}</div>`:`<p class="hint">Say it out loud, then tap to flip.</p>`);
+  $("fccard").innerHTML=`<span class="tag">${esc(LBL[lv]||"")}</span>${c.length>1?`<span class="tag all">${c.length} answers</span>`:""}<h2>${esc(cleanQ(q))}</h2>`+(flip?`<div class="fb"><ul>${c.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>${note?`<small>${esc(note)}</small>`:""}${srcHtml(fc[fi])}</div>`:`<p class="hint">Say it out loud, then tap to flip.</p>`);
   $("fccard").onclick=()=>{flip=!flip;fr()};
   $("fcctl").innerHTML=flip?`<button class="btn ghost" id="fcs">Still learning</button><button class="btn ok" id="fck">Know it</button>`:`<button class="btn" id="fcf">Flip card</button>`;
   if(flip){$("fcs").onclick=()=>{recordAnswer(false);trackQ(fc[fi],false);learn.push(fc[fi]);fi++;flip=false;fr()};$("fck").onclick=()=>{recordAnswer(true);trackQ(fc[fi],true);know++;fi++;flip=false;fr()}}else $("fcf").onclick=()=>{flip=true;fr()}}
@@ -561,7 +595,7 @@ function hostSetup(){card.innerHTML=`<span class="tag">Host a game</span><h2>Set
   $("hc").onclick=async()=>{if(busy)return;busy=true;$("hc").disabled=true;try{await createRoom($("hs").value,+$("hn").value,+$("ht").value)}catch(e){serr(e)}busy=false}}
 function pickW(list,n){const pool=list.slice(),out=[];while(out.length<n&&pool.length){let tt=pool.reduce((s,i)=>s+(W[B[i][0]]||1),0),r=Math.random()*tt,k=0;while(k<pool.length-1&&(r-=(W[B[pool[k]][0]]||1))>0)k++;out.push(pool.splice(k,1)[0])}return out}
 async function createRoom(set,n,limit){await sinit();
-  const qs=pickW(idsOf(set),n).map(i=>{const[lv,ty,q,c,w]=B[i];const o=shuf([...c.map(x=>({t:x,ok:1})),...w.map(x=>({t:x,ok:0}))]);return{q,ty,lv,o:o.map(x=>x.t),ok:o.map((x,k)=>x.ok?k:-1).filter(k=>k>=0)}});
+  const qs=pickW(idsOf(set),n).map(i=>{const[lv,ty,q,c,w]=B[i];const o=shuf([...c.map(x=>({t:x,ok:1})),...w.map(x=>({t:x,ok:0}))]);return{q,ty,lv,src:srcOf(i),o:o.map(x=>x.t),ok:o.map((x,k)=>x.ok?k:-1).filter(k=>k>=0)}});
   if(!qs.length)throw new Error("No questions in that set yet.");
   const Lt="ABCDEFGHJKLMNPQRSTUVWXYZ";let c="";for(let tries=0;tries<20;tries++){c=Array.from({length:4},()=>Lt[Math.floor(Math.random()*Lt.length)]).join("");if(!(await db.ref("rooms/"+c+"/state").once("value")).exists())break}
   await db.ref("rooms/"+c).set({state:"lobby",q:0,limit,n:qs.length,questions:qs,host:ME||"",created:TS()});
@@ -614,7 +648,7 @@ function playRender(){const p=(R.players||{})[pid]||{},n=players().length;
     sctl.innerHTML=Q.ty==="multi"?`<button class="btn" id="ps"${mySel.size?"":" disabled"}>Lock in answer</button>`:"";if($("ps"))$("ps").onclick=ssend;playTick();return}
   const r=ranked(),rank=r.findIndex(x=>x.id===pid)+1;
   if(R.state==="reveal"){const Lr=p.last&&p.last.q===R.q?p.last:{ok:false,pts:0,ans:false};if(Lr.ans&&recQ!==code+R.q){recQ=code+R.q;recordAnswer(Lr.ok)}
-    card.innerHTML=`<div class="done"><span class="tag">Question ${R.q+1} of ${R.n}</span><div class="big2" style="color:${Lr.ok?"var(--ok)":"var(--acc)"}">${Lr.ok?"Correct!":Lr.ans?"Wrong":"Time's up"}</div><h2>+${Lr.pts} points</h2><p>${p.streak>1?`🔥 ${p.streak} in a row · `:""}You're #${rank} of ${n} with ${p.score||0}</p></div><div class="fb"><b>Answer</b>${Q.ok.map(k=>esc(Q.o[k])).join("; ")}</div>`;sctl.innerHTML="";return}
+    card.innerHTML=`<div class="done"><span class="tag">Question ${R.q+1} of ${R.n}</span><div class="big2" style="color:${Lr.ok?"var(--ok)":"var(--acc)"}">${Lr.ok?"Correct!":Lr.ans?"Wrong":"Time's up"}</div><h2>+${Lr.pts} points</h2><p>${p.streak>1?`🔥 ${p.streak} in a row · `:""}You're #${rank} of ${n} with ${p.score||0}</p></div><div class="fb"><b>Answer</b>${Q.ok.map(k=>esc(Q.o[k])).join("; ")}${Q.src?`<small class="src">📖 Source: ${esc(Q.src)}</small>`:""}</div>`;sctl.innerHTML="";return}
   if(R.state==="final"){card.innerHTML=`<div class="done"><span class="tag">Game over</span><div class="big">#${rank}</div><h2>${rank===1?"You won!":rank<=3?"Podium finish!":"Good drill."}</h2><p>${p.score||0} points · ${p.right||0}/${R.n} correct</p></div><ol class="lb">${r.slice(0,5).map(x=>`<li class="${x.id===pid?"mine":""}"><span>${pav(x)}${esc(x.name)}</span><span>${x.score||0}</span></li>`).join("")}</ol>`;
     sctl.innerHTML=`<button class="btn" id="bk">Done</button>`;$("bk").onclick=squadStart}}
 function ssend(){if(!mySel.size)return;room.child(`answers/${R.q}/${pid}`).set({sel:[...mySel],t:TS()})}
@@ -705,7 +739,7 @@ function drawDuel(){if(!DU){dc.innerHTML="<p>Challenge ended.</p><div class='ctl
   if(DU.state==="done"){const won=DU.win===me;dc.innerHTML=head+`<div class="done"><div class="big">${won?"🏆":"🍳"}</div><h2>${won?"You won!":esc(opn)+" wins."}</h2><p>${ms} to ${os}</p></div><div class="ctl"><button class="btn" id="dre">Rematch</button><button class="btn ghost" id="dclose2">Close</button></div>`;$("dclose2").onclick=closeDuel;$("dre").onclick=()=>{closeDuel();challenge(opn)};return}
   const qn=DU.q,Q=DU.qs[qn%DU.qs.length],lock=DU.lock||{},res=DU.rw;
   let body=`<span class="tag">Question ${qn+1}</span>${DU.qt?'<div class="tbar"><i id="dqb" style="width:100%"></i></div>':""}<h2>${esc(Q.q)}</h2>`+Q.o.map((o,k)=>{let c="opt";if(res&&k===Q.ok)c+=" right";if(myWrong&&myWrong.q===qn&&myWrong.k===k)c+=" wrong";return `<button class="${c}" data-k="${k}"${(res||lock[me])?" disabled":""}><span class="box"></span><span>${esc(o)}</span></button>`}).join("");
-  if(res)body+=`<div class="fb"><b>${res==="time"?"Time's up.":res==="none"?"You both missed it.":res===me?"You got it! +1":esc(opn)+" got it first."}</b>Answer: ${esc(Q.o[Q.ok])}</div>`;
+  if(res)body+=`<div class="fb"><b>${res==="time"?"Time's up.":res==="none"?"You both missed it.":res===me?"You got it! +1":esc(opn)+" got it first."}</b>Answer: ${esc(Q.o[Q.ok])}${srcHtml(Q.i)}</div>`;
   else if(lock[me])body+=`<div class="fb"><b>Locked out.</b>Wrong answer. Waiting on ${esc(opn)}…</div>`;
   else if(lock[op])body+=`<div class="fb"><b>${esc(opn)} missed it.</b>Your shot.</div>`;
   dc.innerHTML=head+`<div class="card ticket" style="margin-top:8px">${body}</div><div class="ctl"><button class="btn ghost" id="dleave">Leave challenge</button></div>`;
@@ -720,6 +754,19 @@ function duelTick(){const b=$("dqb");if(!DU||DU.state!=="active"||!DU.qt)return;
   if(b){b.style.width=(DU.rw?0:Math.max(0,Math.min(1,rem/(DT*1000)))*100)+"%";b.style.background=rem<3000?"#c0392b":""}
   if(!DU.rw&&rem<=0&&dFired!==qn){dFired=qn;duelRef.transaction(d=>{if(!d||d.state!=="active"||d.q!==qn||d.rw)return;d.rw="time";return d}).catch(()=>{})}}
 
+/* ---------- Study & sources ---------- */
+function docCard(d){return `<div class="doc${d[4]?"":" x"}"><b>${esc(d[0])}</b><div class="t">${esc(d[1])}</div><div class="d">${esc(d[2]||"")}${d[5]?(d[2]?" · ":"")+esc(d[5]):""}</div>${d[3]?`<a href="${d[3]}" target="_blank" rel="noopener">Open PDF ↗</a>`:""}</div>`}
+function drawDocs(){$("docs").innerHTML=`<h2>Core documents</h2><p class="hint">The four manuals this study guide is built on.</p><div class="docs">${DOCS.filter(d=>d[4]).map(docCard).join("")}</div><h3>Extra sources</h3><div class="docs">${DOCS.filter(d=>!d[4]).map(docCard).join("")}</div>`;drawQrev()}
+let qrF="all",qrS="";
+function drawQrev(){const el=$("qrev");const docs=[...new Set(B.map((r,i)=>r[0]==="cust"?"Crew suggestion":(r[7]||"")))].filter(Boolean);
+  const sorted=docs.sort((a,b)=>{const ia=DOCS.findIndex(d=>d[0]===a),ib=DOCS.findIndex(d=>d[0]===b);return(ia<0?99:ia)-(ib<0?99:ib)});
+  if(!el.dataset.ok){el.dataset.ok=1;el.innerHTML=`<h2 style="margin-top:24px">Review every question</h2><div class="qrbar"><input class="inp" id="qrs" placeholder="Search questions or answers"><select class="sel" id="qrf"></select></div><p class="hint" id="qrn"></p><div id="qrl"></div>`;
+    $("qrs").oninput=e=>{qrS=e.target.value.toLowerCase();drawQrev()};$("qrf").onchange=e=>{qrF=e.target.value;drawQrev()}}
+  $("qrf").innerHTML=`<option value="all">All sources</option>`+sorted.map(d=>`<option value="${esc(d)}"${d===qrF?" selected":""}>${esc(d)}</option>`).join("");
+  const ids=B.map((_,i)=>i).filter(i=>{const r=B[i],sd=r[0]==="cust"?"Crew suggestion":r[7];if(qrF!=="all"&&sd!==qrF)return false;if(!qrS)return true;return (r[2]+" "+r[3].join(" ")+" "+(r[5]||"")).toLowerCase().includes(qrS)});
+  $("qrn").textContent=`${ids.length} question${ids.length===1?"":"s"}`;
+  $("qrl").innerHTML=ids.map(i=>{const r=B[i];return `<div class="qr"><div class="q">${esc(cleanQ(r[2]))}</div><ul>${r[3].map(x=>`<li>${esc(x)}</li>`).join("")}</ul>${r[5]?`<div class="meta">${esc(r[5])}</div>`:""}<div class="meta">📖 ${esc(srcOf(i)||"No source listed")} · ${esc(LBL[r[0]]||"")}</div></div>`}).join("")}
+
 /* ---------- Navigation ---------- */
 let view="play";
 const VIEW={study:"study",endless:"play",mine:"play",15:"play",25:"play",cards:"cards",squad:"squad",board:"board",suggest:"suggest",sheet:"sheet",admin:"admin"};
@@ -728,7 +775,7 @@ document.querySelectorAll("#nav button").forEach(b=>b.onclick=()=>{const m=b.dat
   const v=VIEW[m];document.querySelectorAll(".view").forEach(s=>s.classList.toggle("on",s.id==="v-"+v));
   if(!STUDY.has(v)||v!==view)studyStop();view=v;curMode=MODES[m]||"";if(pres)pres.update({mode:curMode});
   if(v==="play"){mode=m==="endless"||m==="mine"?"endless":"fixed";ALLOW=m==="mine"?B.map((_,i)=>i).filter(i=>i<18):(DRILL||[]);N=+m||15;start()}
-  if(v==="cards")cardsStart();if(v==="squad")squadStart();if(v==="board")drawBoard();if(v==="suggest")drawSugList();if(v==="admin")drawAdmin();if(v==="study")drawStudy()});
+  if(v==="cards")cardsStart();if(v==="squad")squadStart();if(v==="board")drawBoard();if(v==="suggest")drawSugList();if(v==="admin")drawAdmin();if(v==="study")drawStudy();if(v==="sheet")drawDocs()});
 
 start();drawClock();paintMe();listen();
 if(ME)startPresence();else pickScreen();
