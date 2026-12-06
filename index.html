@@ -266,6 +266,8 @@ td b{white-space:nowrap}
 .doc b{font:700 19px Oswald,sans-serif;display:block}.doc .t{font-weight:700}.doc .d{color:var(--mute);font-size:13px;margin:2px 0 8px}.doc a{color:var(--acc);font-weight:700;text-decoration:none}.doc.x{opacity:.92}
 .qr{background:var(--card);color:var(--ink);border-radius:12px;padding:10px 12px;margin:8px 0;border:1px solid var(--line)}.qr .q{font-weight:700}.qr ul{margin:4px 0 0 18px;padding:0}.qr .meta{font-size:13px;color:var(--mute);margin-top:4px}
 .qrbar{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.qrbar .inp,.qrbar .sel{flex:1;min-width:150px}
+.chq{text-align:center}.chq .av{font-size:44px;width:auto;height:auto;background:none}.chq h2{margin:4px 0 14px}
+.chbtn{display:flex;flex-direction:column;align-items:center;gap:2px;width:100%;padding:16px;font-size:24px;font-family:Oswald,sans-serif}.chbtn .sw{font-size:34px;line-height:1}.chbtn small{font:600 13px "Source Sans 3",sans-serif;opacity:.85;letter-spacing:.02em}
 #duelcard>.ctl .btn.ghost{color:var(--on);border-color:color-mix(in srgb,var(--on) 40%,transparent)}#duelcard .opt.wrong{background:#f5cdc7;border-color:#c0392b;color:#7a1c12}#duelcard .opt.right{background:#d3ecca;border-color:#2e7d32}
 .ds{font:700 34px Oswald,sans-serif;color:var(--acc);min-width:36px;text-align:center}.vs{font:700 16px Oswald,sans-serif;color:var(--sub)}
 </style>
@@ -722,6 +724,8 @@ const duelov=$("duelov"),dc=$("duelcard");
 function duelQs(){return shuf(B.map((_,i)=>i)).slice(0,DQ).map(i=>{const[lv,ty,q,c,w]=B[i];const o=shuf([{t:c[0],ok:1},...shuf(w).slice(0,3).map(x=>({t:x,ok:0}))]);return{i,q:cleanQ(q),o:o.map(x=>x.t),ok:o.findIndex(x=>x.ok)}})}
 async function challenge(n){menu.classList.remove("on");if(!ME||n===ME||!FB)return;try{const db=await fbReady();const id=db.ref("duels").push().key;await db.ref("duels/"+id).set({a:ME,b:n,av:avOf(ME),bv:avOf(n),state:"invite",q:0,qs:duelQs(),sa:0,sb:0,created:TS()});openDuel(id)}catch(e){}}
 function challengeMenu(only){const o=Object.keys(PEERS).filter(n=>n!==ME&&(!only||n===only));
+  if(only&&o.length){mc.innerHTML=`<div class="chq"><span class="av">${esc(avOf(only))}</span><h2>${esc(only)}</h2><button class="btn chbtn" id="chgo"><span class="sw">⚔️</span>Challenge<small>Question relay · first to ${WIN} wins</small></button></div><div class="ctl"><button class="btn ghost" id="mx2">Cancel</button></div>`;
+    $("chgo").onclick=()=>challenge(only);$("mx2").onclick=()=>menu.classList.remove("on");menu.classList.add("on");return}
   mc.innerHTML=`<span class="tag">1v1 challenge</span><h2>${o.length?"Challenge a crew member":"Nobody to challenge yet"}</h2><p class="hint">Same question for both of you. First right answer scores a point. A wrong answer locks you out of that question. If you both miss, it moves on. First to ${WIN} wins.</p>`+
    (o.length?`<div class="names">${o.map(n=>`<button data-c="${esc(n)}"><span class="av s">${esc(avOf(n))}</span>${esc(n)}</button>`).join("")}</div>`:`<p>Challenges need someone else online. The online list at the top shows who's on.</p>`)+`<div class="ctl"><button class="btn ghost" id="mx2">Close</button></div>`;
   mc.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>challenge(b.dataset.c));$("mx2").onclick=()=>menu.classList.remove("on");menu.classList.add("on")}
