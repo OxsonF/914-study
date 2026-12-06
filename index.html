@@ -67,6 +67,8 @@ html[data-skin=whites] .me,html[data-skin=sesame] .me{color:#fff}
 <button data-m="squad" aria-pressed="false"><span>🎮</span>Squad game</button>
 <button data-m="board" aria-pressed="false"><span>🏆</span>Leaderboard</button>
 <button data-m="suggest" aria-pressed="false"><span>💡</span>Suggest a question</button>
+<button data-m="study" aria-pressed="false"><span>📌</span>What should I study</button>
+<button data-m="duel" aria-pressed="false"><span>⚔️</span>Challenge a player</button>
 <button data-m="sheet" aria-pressed="false"><span>📋</span>Cheat sheet</button>
 <button data-m="admin" aria-pressed="false" hidden><span>🛠️</span>Admin</button>
 </nav>
@@ -226,6 +228,7 @@ td b{white-space:nowrap}
 </div>
 
 </section>
+<section class="view" id="v-study"><div class="card" id="studybody"></div></section>
 <section class="view" id="v-admin"><div class="card" id="adm"></div></section>
 <p style="color:var(--mute);font-size:13px;margin-top:26px">Board questions use the crew's study list as given. Equipment, ration and temperature facts come from ATP 4-41 (2015), ATTP 4-41 (2010), FM 4-25.12, equipment fact sheets and the FDA Food Code. Check them against current manuals. Wrong answer choices were written for practice.</p>
 </div>
@@ -251,9 +254,15 @@ td b{white-space:nowrap}
 .adm-row small{color:var(--sub);font-weight:400;display:block}
 .sug{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:10px 0;background:#fffdf8}
 .sug ul{margin:4px 0 4px 18px;padding:0}
+#online button.p{border:0;cursor:pointer;font:inherit}#online .chx{font-size:13px}
+#duelov{z-index:45}#duelov>.card{background:transparent;box-shadow:none;padding:0;color:var(--on)}
+.duelhead{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--card);color:var(--ink);border-radius:18px;padding:12px}
+.duelhead div{display:flex;align-items:center;gap:8px;min-width:0}.duelhead b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ds{font:700 34px Oswald,sans-serif;color:var(--acc);min-width:36px;text-align:center}.vs{font:700 16px Oswald,sans-serif;color:var(--sub)}
 </style>
 <div class="overlay" id="who"><div class="card" id="whocard"></div></div>
 <div class="sheetbg" id="menu"><div class="card" id="menucard"></div></div>
+<div class="overlay" id="duelov"><div class="card" id="duelcard"></div></div>
 <script>{
 window.FB_CONFIG = {
   apiKey: "AIzaSyDHZktVAc5w6L0peiCAXVB72nt-TAh76Ko",
@@ -436,13 +445,14 @@ function recordAnswer(ok,diff){studyAnswer();if(diff&&SESS[diff]){SESS[diff][1]+
 
 /* ---------- Presence ---------- */
 let pres=null,conn=null,peerRef=null,curMode="Endless";
-const MODES={endless:"Endless",cards:"Flashcards",squad:"Squad game",sheet:"Cheat sheet",board:"Leaderboard",suggest:"Suggesting",admin:"Admin"};
+const MODES={study:"What to study",endless:"Endless",cards:"Flashcards",squad:"Squad game",sheet:"Cheat sheet",board:"Leaderboard",suggest:"Suggesting",admin:"Admin"};
 async function startPresence(){if(!FB||!ME)return;try{const db=await fbReady();stopPresence();pres=db.ref("presence/"+ME);
   conn=db.ref(".info/connected");conn.on("value",s=>{if(s.val()){pres.onDisconnect().remove();pres.set({mode:curMode,av:avOf(ME),since:TS()})}});
-  peerRef=db.ref("presence");peerRef.on("value",s=>{PEERS=s.val()||{};renderOnline();if(view==="board")drawBoard()})}catch(e){}}
-function stopPresence(){if(pres){pres.remove();pres.onDisconnect().cancel()}if(conn)conn.off();if(peerRef)peerRef.off();pres=conn=peerRef=null;PEERS={}}
+  peerRef=db.ref("presence");peerRef.on("value",s=>{PEERS=s.val()||{};renderOnline();if(view==="board")drawBoard()});
+  listenInvites();if(missRef)missRef.off();missRef=db.ref("misses/"+ME);missRef.on("value",s=>{MISS=s.val()||{};if(view==="study")drawStudy()})}catch(e){}}
+function stopPresence(){if(invRef)invRef.off();if(missRef)missRef.off();invRef=missRef=null;MISS={};if(pres){pres.remove();pres.onDisconnect().cancel()}if(conn)conn.off();if(peerRef)peerRef.off();pres=conn=peerRef=null;PEERS={}}
 function renderOnline(){const el=$("online");if(!ME){el.innerHTML="";return}const o=Object.entries(PEERS).filter(([n])=>n!==ME);
-  el.innerHTML=o.length?`<span class="dot"></span><span style="flex:none">Online now</span>`+o.map(([n,p])=>`<span class="p"><span class="av s">${esc(avOf(n))}</span>${esc(n)} <small>${esc(p&&p.mode||"")}</small></span>`).join(""):`<span style="flex:none">Nobody else from the crew is online right now.</span>`}
+  el.innerHTML=o.length?`<span class="dot"></span><span style="flex:none">Online now</span>`+o.map(([n,p])=>`<button class="p" data-ch="${esc(n)}" title="Challenge ${esc(n)}"><span class="av s">${esc(avOf(n))}</span>${esc(n)} <small>${esc(p&&p.mode||"")}</small> <span class="chx">⚔️</span></button>`).join(""):`<span style="flex:none">Nobody else from the crew is online right now.</span>`;el.querySelectorAll("[data-ch]").forEach(b=>b.onclick=()=>challengeMenu(b.dataset.ch))}
 
 /* ---------- Shared listeners ---------- */
 async function listen(){if(!FB)return;try{const db=await fbReady();
@@ -497,7 +507,7 @@ const ok=d=>d.opts.every((o,k)=>!!o.ok===sel.has(k));
 function fb(d){const g=!timedOut&&ok(d),ans=d.opts.filter(o=>o.ok).map(o=>esc(o.t)).join("; ");let nx="";
   if(mode==="endless"){const s=sched.get(d.id);nx=s?(s.stage===1?"This one comes back in a few questions.":"Coming back later to check it stuck."):""}
   return `<div class="fb"><b>${g?"Correct!":timedOut?"Time's up.":"Not quite."}</b>${g?"":"Answer: "+ans}${d.note?`<small>${esc(d.note)}</small>`:""}${nx?`<small><i>${nx}</i></small>`:""}</div>`}
-function check(){if(done)return;const d=cur;done=true;qDead=0;const g=!timedOut&&ok(d);recordAnswer(g,d.diff);cat[d.lv]=cat[d.lv]||[0,0];cat[d.lv][1]++;
+function check(){if(done)return;const d=cur;done=true;qDead=0;const g=!timedOut&&ok(d);recordAnswer(g,d.diff);trackQ(d.id,g);cat[d.lv]=cat[d.lv]||[0,0];cat[d.lv][1]++;
   if(g){right++;streak++;cat[d.lv][0]++}else{streak=0;miss.push(d);const k=key(d.id);H[k]=(H[k]||0)+1;saveH()}
   if(mode==="endless"){const s=sched.get(d.id);
     if(!g)sched.set(d.id,{due:t+3,stage:1});else if(s&&s.stage===1)sched.set(d.id,{due:t+10,stage:2});else if(s&&s.stage===2)sched.set(d.id,{due:t+25,stage:3});else if(s)sched.delete(d.id);
@@ -526,7 +536,7 @@ function fr(){const n=fc.length;$("fcstats").innerHTML=`<span>Card ${Math.min(fi
   $("fccard").innerHTML=`<span class="tag">${esc(LBL[lv]||"")}</span>${c.length>1?`<span class="tag all">${c.length} answers</span>`:""}<h2>${esc(cleanQ(q))}</h2>`+(flip?`<div class="fb"><ul>${c.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>${note?`<small>${esc(note)}</small>`:""}</div>`:`<p class="hint">Say it out loud, then tap to flip.</p>`);
   $("fccard").onclick=()=>{flip=!flip;fr()};
   $("fcctl").innerHTML=flip?`<button class="btn ghost" id="fcs">Still learning</button><button class="btn ok" id="fck">Know it</button>`:`<button class="btn" id="fcf">Flip card</button>`;
-  if(flip){$("fcs").onclick=()=>{recordAnswer(false);learn.push(fc[fi]);fi++;flip=false;fr()};$("fck").onclick=()=>{recordAnswer(true);know++;fi++;flip=false;fr()}}else $("fcf").onclick=()=>{flip=true;fr()}}
+  if(flip){$("fcs").onclick=()=>{recordAnswer(false);trackQ(fc[fi],false);learn.push(fc[fi]);fi++;flip=false;fr()};$("fck").onclick=()=>{recordAnswer(true);trackQ(fc[fi],true);know++;fi++;flip=false;fr()}}else $("fcf").onclick=()=>{flip=true;fr()}}
 
 /* ---------- Squad game ---------- */
 const COL=["#d62839","#e08a00","#7b4fb8","#c2185b","#8d5a3b","#ef6c00","#55524a","#a0522d"],SH=["▲","◆","●","■","★","⬟","✚","⬢"];
@@ -650,15 +660,71 @@ function drawAdmin(){const el=$("adm");if(!isAdmin()){el.innerHTML="<p>Admin onl
     sug.forEach(([k,x],i)=>{$("ap"+i).onclick=async()=>{const c=lines($("ac"+i).value),w=lines($("aw"+i).value);if(!c.length)return;await db.ref("custom").push({lv:x.lv||"nco",q:x.q,c,w,note:x.note||"",by:x.by||"",at:TS()});await db.ref("suggestions/"+k).remove()};twoStep($("ad"+i),"Delete",()=>db.ref("suggestions/"+k).remove())});
     cust.forEach(([k],i)=>twoStep($("cr"+i),"Remove",()=>db.ref("custom/"+k).remove()))})}
 
+/* ---------- What to study ---------- */
+const hsh=s=>{let h=5381;for(const ch of String(s))h=((h<<5)+h+ch.codePointAt(0))|0;return "q"+(h>>>0).toString(36)};
+const qk=i=>B[i][6]||hsh(B[i][2]);
+let MISS={},missRef=null,DRILL=null;
+function trackQ(i,good){if(!ME||!FB||!B[i])return;fbReady().then(db=>db.ref(`misses/${ME}/${qk(i)}`).update(good?{right:INC(1)}:{miss:INC(1),last:TS()})).catch(()=>{})}
+function weakList(){const idx=new Map(B.map((q,i)=>[qk(i),i]));return Object.entries(MISS).map(([k,v])=>({i:idx.get(k),m:v.miss||0,r:v.right||0})).filter(x=>x.i!==undefined&&x.m>0&&x.m*2>=x.r).sort((a,b)=>(b.m/(b.m+b.r)-a.m/(a.m+a.r))||(b.m-a.m))}
+function drawStudy(){const el=$("studybody");if(!ME){el.innerHTML="<p>Sign in first.</p>";return}
+  const idx=new Map(B.map((q,i)=>[qk(i),i])),cat={};
+  Object.entries(MISS).forEach(([k,v])=>{const i=idx.get(k);if(i===undefined)return;const lv=B[i][0];cat[lv]=cat[lv]||[0,0];cat[lv][0]+=v.right||0;cat[lv][1]+=(v.right||0)+(v.miss||0)});
+  const cats=Object.entries(cat).filter(([,v])=>v[1]>=3).map(([k,v])=>[k,Math.round(v[0]/v[1]*100),v[1]]).sort((a,b)=>a[1]-b[1]);
+  const w=weakList().slice(0,25);
+  el.innerHTML=`<span class="tag">${esc(ME)}</span><h2>What you should study</h2>`+
+   (cats.length?`<h3>Weakest topics</h3><div class="brk">${cats.slice(0,4).map(([k,p,n])=>`<div>${esc(LBL[k]||k)}<br><b style="font-size:22px">${p}%</b> <small class="hint">of ${n} answers</small></div>`).join("")}</div>`:"")+
+   (w.length?`<h3>Questions you keep missing (${w.length})</h3><div class="ctl" style="margin:0 0 6px"><button class="btn" id="drillw">Drill these</button><button class="btn ghost" id="cardw">Flashcards of these</button></div>`+
+     w.map(x=>`<div class="sug"><b>${esc(cleanQ(B[x.i][2]))}</b><div class="hint">Missed ${x.m} of ${x.m+x.r} · ${esc(LBL[B[x.i][0]]||"")}</div><div style="margin-top:4px">✔ ${B[x.i][3].map(esc).join("; ")}</div></div>`).join("")
+     :`<p class="hint">Nothing yet. Answer questions in Endless study, flashcards or challenges, and the ones you keep missing show up here with their answers.</p>`);
+  if($("drillw"))$("drillw").onclick=()=>{DRILL=w.map(x=>x.i);showPlay("Drilling weak spots")};
+  if($("cardw"))$("cardw").onclick=()=>{const l=w.map(x=>x.i);setView("cards","Flashcards");cardsStart(shuf(l))}}
+function setView(v,label){document.querySelectorAll(".view").forEach(s=>s.classList.toggle("on",s.id==="v-"+v));document.querySelectorAll("#nav button").forEach(x=>x.setAttribute("aria-pressed",VIEW[x.dataset.m]===v&&x.dataset.m!=="mine"));if(v!==view)studyStop();view=v;if(label)$("where").textContent=label}
+function showPlay(label){setView("play",label);mode="endless";ALLOW=DRILL||[];start()}
+
+/* ---------- 1v1 challenge ---------- */
+const WIN=15,DQ=80;let duelRef=null,DU=null,duelId=null,invRef=null,advQ=-1,shownInv="";
+const duelov=$("duelov"),dc=$("duelcard");
+function duelQs(){return shuf(B.map((_,i)=>i)).slice(0,DQ).map(i=>{const[lv,ty,q,c,w]=B[i];const o=shuf([{t:c[0],ok:1},...shuf(w).slice(0,3).map(x=>({t:x,ok:0}))]);return{i,q:cleanQ(q),o:o.map(x=>x.t),ok:o.findIndex(x=>x.ok)}})}
+async function challenge(n){menu.classList.remove("on");if(!ME||n===ME||!FB)return;try{const db=await fbReady();const id=db.ref("duels").push().key;await db.ref("duels/"+id).set({a:ME,b:n,av:avOf(ME),bv:avOf(n),state:"invite",q:0,qs:duelQs(),sa:0,sb:0,created:TS()});openDuel(id)}catch(e){}}
+function challengeMenu(only){const o=Object.keys(PEERS).filter(n=>n!==ME&&(!only||n===only));
+  mc.innerHTML=`<span class="tag">1v1 challenge</span><h2>${o.length?"Challenge a crew member":"Nobody to challenge yet"}</h2><p class="hint">Same question for both of you. First right answer scores a point. A wrong answer locks you out of that question. If you both miss, it moves on. First to ${WIN} wins.</p>`+
+   (o.length?`<div class="names">${o.map(n=>`<button data-c="${esc(n)}"><span class="av s">${esc(avOf(n))}</span>${esc(n)}</button>`).join("")}</div>`:`<p>Challenges need someone else online. The online list at the top shows who's on.</p>`)+`<div class="ctl"><button class="btn ghost" id="mx2">Close</button></div>`;
+  mc.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>challenge(b.dataset.c));$("mx2").onclick=()=>menu.classList.remove("on");menu.classList.add("on")}
+function listenInvites(){if(!FB||!ME)return;fbReady().then(db=>{if(invRef)invRef.off();invRef=db.ref("duels").orderByChild("b").equalTo(ME);invRef.on("value",s=>{s.forEach(c=>{const d=c.val();if(d&&d.state==="invite"&&c.key!==duelId&&c.key!==shownInv&&Date.now()-(d.created||0)<120000)showInvite(c.key,d)})})}).catch(()=>{})}
+function showInvite(id,d){shownInv=id;mc.innerHTML=`<span class="tag">Challenge!</span><h2>${esc(d.av||"")} ${esc(d.a)} challenged you</h2><p>1v1, first to ${WIN} points. First right answer takes each question.</p><div class="ctl"><button class="btn" id="acc">Accept</button><button class="btn ghost" id="dec">Decline</button></div>`;
+  $("acc").onclick=async()=>{menu.classList.remove("on");const db=await fbReady();await db.ref("duels/"+id).update({state:"active",start:TS()});openDuel(id)};
+  $("dec").onclick=async()=>{menu.classList.remove("on");const db=await fbReady();db.ref("duels/"+id).update({state:"declined"})};menu.classList.add("on")}
+async function openDuel(id){const db=await fbReady();if(duelRef)duelRef.off();duelId=id;advQ=-1;duelRef=db.ref("duels/"+id);duelov.classList.add("on");studyStart();if(pres)pres.update({mode:"In a challenge"});duelRef.on("value",s=>{DU=s.val();drawDuel()})}
+function closeDuel(){if(duelRef)duelRef.off();duelRef=null;DU=null;duelId=null;duelov.classList.remove("on");if(pres)pres.update({mode:curMode})}
+function drawDuel(){if(!DU){dc.innerHTML="<p>Challenge ended.</p><div class='ctl'><button class='btn' id='dclose2'>Close</button></div>";$("dclose2").onclick=closeDuel;return}
+  const me=DU.a===ME?"a":"b",op=me==="a"?"b":"a",opn=DU[op],myv=me==="a"?DU.av:DU.bv,opv=me==="a"?DU.bv:DU.av,ms=DU["s"+me]||0,os=DU["s"+op]||0;
+  const head=`<div class="duelhead"><div><span class="av">${esc(myv||"🧑‍🍳")}</span><b>${esc(ME)}</b><span class="ds">${ms}</span></div><span class="vs">vs</span><div><span class="ds">${os}</span><b>${esc(opn)}</b><span class="av">${esc(opv||"🧑‍🍳")}</span></div></div><p class="hint" style="text-align:center">First to ${WIN}</p>`;
+  if(DU.state==="invite"){dc.innerHTML=head+`<h2 style="text-align:center">Waiting for ${esc(opn)} to accept…</h2><div class="ctl"><button class="btn ghost" id="dcan">Cancel challenge</button></div>`;$("dcan").onclick=()=>{duelRef.update({state:"cancelled"});closeDuel()};return}
+  if(DU.state==="declined"||DU.state==="cancelled"||DU.state==="left"){dc.innerHTML=head+`<h2 style="text-align:center">${DU.state==="declined"?esc(opn)+" declined.":DU.state==="left"?(DU.leaver===ME?"You left the challenge.":esc(DU.leaver||opn)+" left the challenge."):"Challenge cancelled."}</h2><div class="ctl"><button class="btn" id="dclose2">Close</button></div>`;$("dclose2").onclick=closeDuel;return}
+  if(DU.state==="done"){const won=DU.win===me;dc.innerHTML=head+`<div class="done"><div class="big">${won?"🏆":"🍳"}</div><h2>${won?"You won!":esc(opn)+" wins."}</h2><p>${ms} to ${os}</p></div><div class="ctl"><button class="btn" id="dre">Rematch</button><button class="btn ghost" id="dclose2">Close</button></div>`;$("dclose2").onclick=closeDuel;$("dre").onclick=()=>{closeDuel();challenge(opn)};return}
+  const qn=DU.q,Q=DU.qs[qn%DU.qs.length],lock=DU.lock||{},res=DU.rw;
+  let body=`<span class="tag">Question ${qn+1}</span><h2>${esc(Q.q)}</h2>`+Q.o.map((o,k)=>{let c="opt";if(res&&k===Q.ok)c+=" right";return `<button class="${c}" data-k="${k}"${(res||lock[me])?" disabled":""}><span class="box"></span><span>${esc(o)}</span></button>`}).join("");
+  if(res)body+=`<div class="fb"><b>${res==="none"?"You both missed it.":res===me?"You got it! +1":esc(opn)+" got it first."}</b>Answer: ${esc(Q.o[Q.ok])}</div>`;
+  else if(lock[me])body+=`<div class="fb"><b>Locked out.</b>Wrong answer. Waiting on ${esc(opn)}…</div>`;
+  else if(lock[op])body+=`<div class="fb"><b>${esc(opn)} missed it.</b>Your shot.</div>`;
+  dc.innerHTML=head+`<div class="card ticket" style="margin-top:8px">${body}</div><div class="ctl"><button class="btn ghost" id="dleave">Leave challenge</button></div>`;
+  dc.querySelectorAll(".opt").forEach(b=>b.onclick=()=>duelAnswer(+b.dataset.k,qn,me,Q));
+  $("dleave").onclick=()=>{duelRef.update({state:"left",leaver:ME});closeDuel()};
+  if(res&&advQ!==qn){advQ=qn;setTimeout(()=>{if(!duelRef)return;duelRef.transaction(d=>{if(!d||d.state!=="active"||d.q!==qn||!d.rw)return;d.q=qn+1;d.rw=null;d.lock=null;return d})},2500)}}
+function duelAnswer(k,qn,me,Q){const good=k===Q.ok;let applied=false;
+  duelRef.transaction(d=>{applied=false;if(!d||d.state!=="active"||d.q!==qn||d.rw||(d.lock&&d.lock[me]))return;applied=true;
+    if(good){d["s"+me]=(d["s"+me]||0)+1;d.rw=me;if(d["s"+me]>=WIN){d.state="done";d.win=me}}else{d.lock=d.lock||{};d.lock[me]=true;if(d.lock.a&&d.lock.b)d.rw="none"}return d})
+  .then(r=>{if(r.committed&&applied){recordAnswer(good);trackQ(Q.i,good)}}).catch(()=>{})}
+
 /* ---------- Navigation ---------- */
 let view="play";
-const VIEW={endless:"play",mine:"play",15:"play",25:"play",cards:"cards",squad:"squad",board:"board",suggest:"suggest",sheet:"sheet",admin:"admin"};
+const VIEW={study:"study",endless:"play",mine:"play",15:"play",25:"play",cards:"cards",squad:"squad",board:"board",suggest:"suggest",sheet:"sheet",admin:"admin"};
 const STUDY=new Set(["play","cards","squad"]);
-document.querySelectorAll("#nav button").forEach(b=>b.onclick=()=>{const m=b.dataset.m;closeDrawer();$("where").textContent=(b.lastChild.textContent||"").trim();document.querySelectorAll("#nav button").forEach(x=>x.setAttribute("aria-pressed",x===b));
+document.querySelectorAll("#nav button").forEach(b=>b.onclick=()=>{const m=b.dataset.m;closeDrawer();if(m==="duel"){challengeMenu();return}if(m==="endless")DRILL=null;$("where").textContent=(b.lastChild.textContent||"").trim();document.querySelectorAll("#nav button").forEach(x=>x.setAttribute("aria-pressed",x===b));
   const v=VIEW[m];document.querySelectorAll(".view").forEach(s=>s.classList.toggle("on",s.id==="v-"+v));
   if(!STUDY.has(v)||v!==view)studyStop();view=v;curMode=MODES[m]||"";if(pres)pres.update({mode:curMode});
-  if(v==="play"){mode=m==="endless"||m==="mine"?"endless":"fixed";ALLOW=m==="mine"?B.map((_,i)=>i).filter(i=>i<18):[];N=+m||15;start()}
-  if(v==="cards")cardsStart();if(v==="squad")squadStart();if(v==="board")drawBoard();if(v==="suggest")drawSugList();if(v==="admin")drawAdmin()});
+  if(v==="play"){mode=m==="endless"||m==="mine"?"endless":"fixed";ALLOW=m==="mine"?B.map((_,i)=>i).filter(i=>i<18):(DRILL||[]);N=+m||15;start()}
+  if(v==="cards")cardsStart();if(v==="squad")squadStart();if(v==="board")drawBoard();if(v==="suggest")drawSugList();if(v==="admin")drawAdmin();if(v==="study")drawStudy()});
 
 start();drawClock();paintMe();listen();
 if(ME)startPresence();else pickScreen();
