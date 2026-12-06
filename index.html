@@ -1,15 +1,17 @@
 <!DOCTYPE html>
-<html lang="en" data-skin="field"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en" data-skin="castiron"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Connolly Crew 92G</title>
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
-<script>try{document.documentElement.dataset.skin=localStorage.getItem("92gSkin")||"field"}catch(e){}</script>
+<script>try{var k=localStorage.getItem("92gSkin");document.documentElement.dataset.skin=(["castiron","whites","butcher","tomato","copper","sesame"].indexOf(k)>=0)?k:"castiron"}catch(e){}</script>
 <style>
 /* VOICE: squad study hub, brisk and fun. IDEA: a field-kitchen ticket rail; cards are order tickets.
    PICTURE: the live question card. COLOUR/TYPE: six cook-themed skins; Oswald + Source Sans 3.
    LAYOUT: app bar, online strip, scrolling nav, one view at a time, card large with controls under it. */
 html[data-skin=field]{--bg:#3d4a2e;--bg2:#2f3a23;--on:#f4ecdb;--mute:#c9d2b6;--card:#efe4cb;--ink:#1d1a14;--sub:#5a4d33;--line:#c9b68c;--acc:#b3261e;--acc2:#8a5a00;--ok:#2f6b2a;--chip:#28331d;--pat:radial-gradient(rgba(255,255,255,.05) 1px,transparent 1.5px) 0 0/22px 22px}
 html[data-skin=castiron]{--bg:#1c1a19;--bg2:#2a2624;--on:#f3ede4;--mute:#b9ada0;--card:#f1e9dc;--ink:#1c1916;--sub:#6b5a48;--line:#d2c2ab;--acc:#c94a16;--acc2:#7a4a1e;--ok:#2f6b2a;--chip:#34302c;--pat:radial-gradient(120% 60% at 50% -10%,rgba(255,120,40,.22),transparent 60%)}
-html[data-skin=whites]{--bg:#eef1f5;--bg2:#dfe5ee;--on:#14213d;--mute:#56606f;--card:#fff;--ink:#14213d;--sub:#56606f;--line:#d5dbe4;--acc:#c8102e;--acc2:#14213d;--ok:#1f7a3a;--chip:#14213d;--pat:linear-gradient(rgba(20,33,61,.04) 1px,transparent 1px) 0 0/100% 28px}
+html[data-skin=whites]{--bg:#f3f2ef;--bg2:#e6e3dd;--on:#1f1d1a;--mute:#5f5a52;--card:#fff;--ink:#1f1d1a;--sub:#5f5a52;--line:#e0dbd2;--acc:#c8102e;--acc2:#3a3631;--ok:#1f7a3a;--chip:#2b2825;--pat:linear-gradient(rgba(0,0,0,.035) 1px,transparent 1px) 0 0/100% 28px}
+html[data-skin=copper]{--bg:#3b2a22;--bg2:#4a352b;--on:#fbefe3;--mute:#dcc3ad;--card:#f7e9da;--ink:#2a1a12;--sub:#6e5140;--line:#e0c6ab;--acc:#b5562a;--acc2:#7a3e1d;--ok:#2f6b2a;--chip:#2a1d17;--pat:radial-gradient(80% 50% at 0 0,rgba(214,120,60,.22),transparent 60%)}
+html[data-skin=sesame]{--bg:#efe5d3;--bg2:#e3d6bf;--on:#2b2118;--mute:#6b5a48;--card:#fffaf1;--ink:#2b2118;--sub:#6b5a48;--line:#e6d7bc;--acc:#a8321b;--acc2:#5a3b22;--ok:#2f6b2a;--chip:#3a2b1f;--pat:radial-gradient(rgba(90,59,34,.08) 1.2px,transparent 1.6px) 0 0/18px 18px}
 html[data-skin=butcher]{--bg:#5e3a22;--bg2:#4c2e1a;--on:#fbf1dd;--mute:#e3cdb0;--card:#f8edd6;--ink:#2a1a0e;--sub:#6e4f33;--line:#d9c29d;--acc:#2f5d50;--acc2:#8a3b12;--ok:#2f6b2a;--chip:#3f2716;--pat:repeating-linear-gradient(90deg,rgba(0,0,0,.07) 0 2px,transparent 2px 46px)}
 html[data-skin=tomato]{--bg:#8e1b16;--bg2:#741510;--on:#fff4e6;--mute:#f3cfc4;--card:#fff8ee;--ink:#2a1210;--sub:#7a4a3e;--line:#ecd3c2;--acc:#1f5f3a;--acc2:#8e1b16;--ok:#1f6f3f;--chip:#5f120e;--pat:repeating-conic-gradient(rgba(255,255,255,.06) 0 25%,transparent 0 50%) 0 0/56px 56px}
 html[data-skin=garnish]{--bg:#25432b;--bg2:#1c3521;--on:#fdf8e8;--mute:#cfe0c8;--card:#fffbea;--ink:#1d2a1b;--sub:#5d6b4f;--line:#e5dcae;--acc:#b0490c;--acc2:#2f6b2a;--ok:#2f6b2a;--chip:#18301c;--pat:radial-gradient(60% 40% at 100% 0,rgba(242,200,60,.18),transparent 70%)}
@@ -25,27 +27,52 @@ button{font:inherit;cursor:pointer;color:inherit}button:focus-visible,input:focu
 .crest{flex:none;width:48px;height:48px;border-radius:14px;background:var(--card);display:grid;place-items:center;box-shadow:0 4px 0 rgba(0,0,0,.25)}
 .top h1{font-size:clamp(24px,5.5vw,34px);line-height:1;margin:0}.top p{margin:2px 0 0;color:var(--mute);font-size:14px}
 .me{margin-left:auto;display:flex;align-items:center;gap:8px;min-height:44px;padding:4px 12px 4px 4px;border-radius:30px;border:0;background:var(--chip);color:#fff;font-weight:700}
-html[data-skin=whites] .me{color:#fff}
+html[data-skin=whites] .me,html[data-skin=sesame] .me{color:#fff}
 .av{display:inline-grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--card);font-size:20px;line-height:1;flex:none}
 .av.s{width:26px;height:26px;font-size:15px}
 #online{display:flex;gap:8px;overflow-x:auto;padding:2px 0 8px;font-size:14px;color:var(--mute);align-items:center;scrollbar-width:none}
 #online .p{flex:none;display:flex;align-items:center;gap:6px;background:var(--bg2);border-radius:20px;padding:3px 10px 3px 3px;color:var(--on);font-weight:600}
 #online .p small{color:var(--mute);font-weight:400}
 .dot{width:8px;height:8px;border-radius:50%;background:#6fd35f;display:inline-block;flex:none}
-.nav{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 10px;scrollbar-width:none;scroll-snap-type:x proximity}
-.nav button{flex:none;min-height:42px;padding:0 14px;border-radius:22px;border:2px solid color-mix(in srgb,var(--on) 35%,transparent);background:transparent;font-size:16px;scroll-snap-align:start}
-.nav button[aria-pressed=true]{background:var(--card);color:var(--ink);border-color:var(--card)}
-.nav button.adm{border-style:dashed}
+.crest{border:0;cursor:pointer;padding:0;transition:transform .15s}.crest:hover{transform:rotate(-6deg) scale(1.05)}
+#scrim{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.45);opacity:0;pointer-events:none;transition:opacity .2s}#scrim.on{opacity:1;pointer-events:auto}
+#drawer{position:fixed;top:0;bottom:0;left:0;z-index:31;width:min(300px,86vw);background:var(--bg2);color:var(--on);transform:translateX(-105%);transition:transform .22s ease;display:flex;flex-direction:column;overflow-y:auto;box-shadow:8px 0 30px rgba(0,0,0,.35);padding:14px 12px 20px}
+#drawer.on{transform:none}
+.dhead{display:flex;align-items:center;gap:10px;padding:4px 4px 14px;border-bottom:1px solid color-mix(in srgb,var(--on) 18%,transparent);margin-bottom:10px}
+.dhead b{display:block;font:700 20px Oswald,sans-serif}.dhead small{color:var(--mute)}
+.dx{margin-left:auto;width:40px;height:40px;border-radius:50%;border:0;background:transparent;color:var(--on);font-size:18px}
+#nav{display:flex;flex-direction:column;gap:4px}
+#nav button{display:flex;align-items:center;gap:12px;min-height:48px;padding:0 12px;border-radius:12px;border:0;background:transparent;color:var(--on);font:600 17px "Source Sans 3",sans-serif;text-align:left}
+#nav button span{width:26px;text-align:center;font-size:19px}
+#nav button:hover{background:color-mix(in srgb,var(--on) 8%,transparent)}
+#nav button[aria-pressed=true]{background:var(--card);color:var(--ink)}
+.dsec{margin:18px 6px 8px;font-size:13px;color:var(--mute);font-weight:700}
+.dskins{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.dskins button{display:flex;align-items:center;gap:8px;min-height:44px;padding:6px 8px;border-radius:10px;border:2px solid transparent;background:color-mix(in srgb,var(--on) 6%,transparent);color:var(--on);font-weight:600;font-size:14px;text-align:left}
+.dskins button[aria-pressed=true]{border-color:var(--acc)}
+.dfoot{margin-top:auto;padding-top:16px;display:flex;gap:8px}.dfoot button{flex:1;min-height:44px;border-radius:10px;border:2px solid color-mix(in srgb,var(--on) 25%,transparent);background:transparent;color:var(--on);font-weight:600}
 </style>
 <header class="top">
-<div class="crest" aria-hidden="true"><svg width="34" height="34" viewBox="0 0 34 34"><path d="M9 20c-4 0-6-3-6-6s3-6 6-5c1-4 4-6 8-6s7 2 8 6c3-1 6 2 6 5s-2 6-6 6v7H9z" fill="#fff" stroke="#1d1a14" stroke-width="2" stroke-linejoin="round"/><path d="M9 24h16" stroke="#1d1a14" stroke-width="2"/><path d="M13 27v-4M17 27v-5M21 27v-4" stroke="#b3261e" stroke-width="2" stroke-linecap="round"/></svg></div>
-<div><h1>Connolly Crew</h1><p>92G board drill · 914th QM</p></div>
+<button class="crest" id="menubtn" aria-label="Open menu" aria-expanded="false"><svg width="34" height="34" viewBox="0 0 34 34"><path d="M9 20c-4 0-6-3-6-6s3-6 6-5c1-4 4-6 8-6s7 2 8 6c3-1 6 2 6 5s-2 6-6 6v7H9z" fill="#fff" stroke="#1d1a14" stroke-width="2" stroke-linejoin="round"/><path d="M9 24h16" stroke="#1d1a14" stroke-width="2"/><path d="M13 27v-4M17 27v-5M21 27v-4" stroke="#b3261e" stroke-width="2" stroke-linecap="round"/></svg></button>
+<div><h1>Connolly Crew</h1><p><span id="where">Endless</span> · 92G board drill</p></div>
 <button class="me" id="mebtn" aria-label="Profile and themes"><span class="av" id="meav">🧑‍🍳</span><span id="mename">Sign in</span></button>
 </header>
 <div id="online"></div>
-<nav class="nav" id="nav">
-<button data-m="endless" aria-pressed="true">Endless</button><button data-m="mine" aria-pressed="false">My 18</button><button data-m="15" aria-pressed="false">Quick 15</button><button data-m="25" aria-pressed="false">Board 25</button><button data-m="cards" aria-pressed="false">Flashcards</button><button data-m="squad" aria-pressed="false">Squad game</button><button data-m="board" aria-pressed="false">Leaderboard</button><button data-m="suggest" aria-pressed="false">Suggest</button><button data-m="sheet" aria-pressed="false">Cheat sheet</button><button data-m="admin" aria-pressed="false" class="adm" hidden>Admin</button>
+<div id="scrim"></div>
+<aside id="drawer" aria-label="Menu">
+<div class="dhead"><span class="av" id="dav">🧑‍🍳</span><div><b id="dname">Sign in</b><small id="dsub">Connolly Crew</small></div><button class="dx" id="dclose" aria-label="Close menu">✕</button></div>
+<nav id="nav">
+<button data-m="endless" aria-pressed="true"><span>🔁</span>Endless study</button>
+<button data-m="cards" aria-pressed="false"><span>🃏</span>Flashcards</button>
+<button data-m="squad" aria-pressed="false"><span>🎮</span>Squad game</button>
+<button data-m="board" aria-pressed="false"><span>🏆</span>Leaderboard</button>
+<button data-m="suggest" aria-pressed="false"><span>💡</span>Suggest a question</button>
+<button data-m="sheet" aria-pressed="false"><span>📋</span>Cheat sheet</button>
+<button data-m="admin" aria-pressed="false" hidden><span>🛠️</span>Admin</button>
 </nav>
+<div class="dsec">Kitchen theme</div><div class="dskins" id="dskins"></div>
+<div class="dfoot"><button id="davbtn">Change icon</button><button id="dout">Switch user</button></div>
+</aside>
 <style>
 .view{display:none}.view.on{display:block;animation:in .2s ease}
 @keyframes in{from{opacity:0;transform:translateY(6px)}}
@@ -68,7 +95,7 @@ html[data-skin=whites] .me{color:#fff}
 .btn:active{transform:translateY(2px);box-shadow:0 2px 0 rgba(0,0,0,.2)}.btn:disabled{opacity:.45;cursor:default}
 .btn.ghost{background:transparent;color:var(--on);border:2px solid color-mix(in srgb,var(--on) 40%,transparent);box-shadow:none}
 .card .btn.ghost{color:var(--ink);border-color:var(--line)}
-.btn.ok{background:var(--ok)}.btn.blue{background:#1368ce}.btn.sm{min-height:40px;font-size:15px;flex:0 0 auto;padding:0 14px}
+.btn.ok{background:var(--ok)}.btn.blue{background:var(--acc2)}.btn.sm{min-height:40px;font-size:15px;flex:0 0 auto;padding:0 14px}
 .stats{display:flex;justify-content:space-between;gap:6px 12px;flex-wrap:wrap;font-weight:600;color:var(--mute);margin:0 0 8px;font-size:15px}
 .bar{height:8px;border-radius:4px;background:color-mix(in srgb,var(--on) 18%,transparent);overflow:hidden;margin-bottom:14px}.bar i{display:block;height:100%;background:#ffd27a;transition:width .3s}
 .clockbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--bg2);border-radius:14px;padding:8px 10px 8px 14px;margin-bottom:12px}
@@ -107,7 +134,7 @@ label{font-weight:600;font-size:15px}
 .code{font-size:clamp(56px,16vw,96px);letter-spacing:.12em;line-height:1;margin:6px 0}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.chips span{background:var(--chip);color:#fff;border-radius:20px;padding:4px 12px 4px 4px;font-weight:600;display:flex;align-items:center;gap:6px}
 .lb{list-style:none;padding:0;margin:8px 0}.lb li{display:flex;justify-content:space-between;align-items:center;gap:10px;background:color-mix(in srgb,var(--card) 60%,#fff);border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin:6px 0;font-weight:600}
-.lb li.me{background:#ffe7a3}.lb li span:first-child{display:flex;align-items:center;gap:8px}
+.lb li.mine{background:#ffe7a3}.lb li span:first-child{display:flex;align-items:center;gap:8px}
 .pod{display:flex;align-items:flex-end;justify-content:center;gap:8px;margin:14px 0}.pod div{background:var(--chip);color:#fff;border-radius:12px 12px 0 0;padding:8px;width:31%;text-align:center;font-weight:700;overflow-wrap:anywhere}
 .big2{font-family:Oswald,Impact,sans-serif;font-size:clamp(40px,11vw,64px);line-height:1}
 </style>
@@ -115,7 +142,7 @@ label{font-weight:600;font-size:15px}
 <style>
 .lbt{width:100%;border-collapse:collapse;font-size:16px}
 .lbt th,.lbt td{padding:10px 8px;text-align:left;border-bottom:1px solid var(--line);vertical-align:middle}.lbt th{font-size:13px;color:var(--sub);text-transform:none}
-.lbt td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}.lbt tr.me td{background:#ffe7a3}
+.lbt td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}.lbt tr.mine td{background:#ffe7a3}
 .lbt .nm{display:flex;align-items:center;gap:8px;font-weight:700}
 .medal{font:700 18px Oswald,sans-serif;width:28px}
 .seg{display:flex;gap:6px;margin-bottom:12px}.seg button{flex:1;min-height:42px;border-radius:10px;border:2px solid color-mix(in srgb,var(--on) 35%,transparent);background:transparent;font-weight:700}.seg button[aria-pressed=true]{background:var(--card);color:var(--ink);border-color:var(--card)}
@@ -314,7 +341,7 @@ const LBL={jr:"E1–E4",nco:"E5–E7",eq:"Field equipment",ak:"Assault Kitchen",
 LBL.cust="Crew suggestion";
 const ROSTER=["Allen","Avila","Bacon","Curry","Di-Trolio","Dorvilus","Erazo","Fede","Munoz","Paul"],ADMIN="Fede";
 const AV=["🧑‍🍳","🍳","🔪","🥘","🍲","🥩","🍗","🥓","🍔","🌮","🍕","🌶️","🧁","☕","🔥","🦅","🐺","🐻","🦁","🐍","💀","⭐","🎖️","🪖"];
-const SKINS=[["field","Field Kitchen","#3d4a2e","#efe4cb"],["castiron","Cast Iron","#1c1a19","#c94a16"],["whites","Chef's Whites","#ffffff","#c8102e"],["butcher","Butcher Block","#5e3a22","#f8edd6"],["tomato","Mess Hall","#8e1b16","#fff8ee"],["garnish","Basil & Lemon","#25432b","#f2c83c"]];
+const SKINS=[["castiron","Cast Iron","#1c1a19","#c94a16"],["copper","Copper Pot","#3b2a22","#b5562a"],["butcher","Butcher Block","#5e3a22","#f8edd6"],["tomato","Mess Hall","#8e1b16","#fff8ee"],["whites","Chef's Whites","#ffffff","#c8102e"],["sesame","Sesame","#efe5d3","#a8321b"]];
 const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const shuf=a=>{a=a.slice();for(let k=a.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[a[k],a[j]]=[a[j],a[k]]}return a};
 const LS={get:(k,d)=>{try{const v=localStorage.getItem(k);return v===null?d:v}catch(e){return d}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},del:k=>{try{localStorage.removeItem(k)}catch(e){}}};
@@ -371,6 +398,16 @@ function openMenu(){if(!ME){pickScreen();return}const cur=document.documentEleme
   menu.classList.add("on")}
 $("mebtn").onclick=openMenu;menu.onclick=e=>{if(e.target===menu)menu.classList.remove("on")};
 
+/* ---------- Drawer ---------- */
+const drawer=$("drawer"),scrim=$("scrim");
+function drawSkins(){const cur=document.documentElement.dataset.skin;$("dskins").innerHTML=SKINS.map(([k,n,a,b])=>`<button data-k="${k}" aria-pressed="${k===cur}"><span class="sw" style="background:linear-gradient(135deg,${a} 50%,${b} 50%)"></span>${esc(n)}</button>`).join("");
+  $("dskins").querySelectorAll("button").forEach(b=>b.onclick=()=>{document.documentElement.dataset.skin=b.dataset.k;LS.set("92gSkin",b.dataset.k);drawSkins()})}
+function openDrawer(){drawSkins();$("dav").textContent=ME?avOf(ME):"👤";$("dname").textContent=ME||"Sign in";$("dsub").textContent=ME?(isAdmin()?"Admin · Connolly Crew":"Connolly Crew"):"Tap Switch user to sign in";drawer.classList.add("on");scrim.classList.add("on");$("menubtn").setAttribute("aria-expanded","true")}
+function closeDrawer(){drawer.classList.remove("on");scrim.classList.remove("on");$("menubtn").setAttribute("aria-expanded","false")}
+$("menubtn").onclick=openDrawer;$("dclose").onclick=closeDrawer;scrim.onclick=closeDrawer;
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeDrawer()});
+$("davbtn").onclick=()=>{closeDrawer();if(ME)avatarScreen(false);else pickScreen()};$("dout").onclick=()=>{closeDrawer();logout()};
+
 /* ---------- Study clock ---------- */
 const S={on:false,seg:0,last:0,sess:0,pend:0};
 function studyStart(){if(S.on||!ME)return;S.on=true;S.seg=S.last=Date.now();drawClock()}
@@ -390,7 +427,7 @@ function recordAnswer(ok){studyAnswer();if(!ME||!FB)return;fbReady().then(db=>db
 
 /* ---------- Presence ---------- */
 let pres=null,conn=null,peerRef=null,curMode="Endless";
-const MODES={endless:"Endless",mine:"My 18",15:"Quick 15",25:"Board 25",cards:"Flashcards",squad:"Squad game",sheet:"Cheat sheet",board:"Leaderboard",suggest:"Suggesting",admin:"Admin"};
+const MODES={endless:"Endless",cards:"Flashcards",squad:"Squad game",sheet:"Cheat sheet",board:"Leaderboard",suggest:"Suggesting",admin:"Admin"};
 async function startPresence(){if(!FB||!ME)return;try{const db=await fbReady();stopPresence();pres=db.ref("presence/"+ME);
   conn=db.ref(".info/connected");conn.on("value",s=>{if(s.val()){pres.onDisconnect().remove();pres.set({mode:curMode,av:avOf(ME),since:TS()})}});
   peerRef=db.ref("presence");peerRef.on("value",s=>{PEERS=s.val()||{};renderOnline();if(view==="board")drawBoard()})}catch(e){}}
@@ -474,7 +511,7 @@ function fr(){const n=fc.length;$("fcstats").innerHTML=`<span>Card ${Math.min(fi
   if(flip){$("fcs").onclick=()=>{recordAnswer(false);learn.push(fc[fi]);fi++;flip=false;fr()};$("fck").onclick=()=>{recordAnswer(true);know++;fi++;flip=false;fr()}}else $("fcf").onclick=()=>{flip=true;fr()}}
 
 /* ---------- Squad game ---------- */
-const COL=["#e21b3c","#1368ce","#c98a00","#26890c","#864cbf","#0a8f8f","#c7417b","#55524a"],SH=["▲","◆","●","■","★","⬟","✚","⬢"];
+const COL=["#d62839","#e08a00","#7b4fb8","#c2185b","#8d5a3b","#ef6c00","#55524a","#a0522d"],SH=["▲","◆","●","■","★","⬟","✚","⬢"];
 const card=$("sqcard"),sctl=$("sqctl");let db=null,off=0,room=null,R=null,code="",role="",tick=null,mySel=new Set(),selQ=-1,busy=false,recQ="";
 let pid=LS.get("92gPid","");if(!pid){pid="p"+Math.random().toString(36).slice(2,10);LS.set("92gPid",pid)}
 const now=()=>Date.now()+off,sameSet=(a,b)=>a.length===b.length&&a.every(x=>b.includes(x));
@@ -549,7 +586,7 @@ function playRender(){const p=(R.players||{})[pid]||{},n=players().length;
   const r=ranked(),rank=r.findIndex(x=>x.id===pid)+1;
   if(R.state==="reveal"){const Lr=p.last&&p.last.q===R.q?p.last:{ok:false,pts:0,ans:false};if(Lr.ans&&recQ!==code+R.q){recQ=code+R.q;recordAnswer(Lr.ok)}
     card.innerHTML=`<div class="done"><span class="tag">Question ${R.q+1} of ${R.n}</span><div class="big2" style="color:${Lr.ok?"var(--ok)":"var(--acc)"}">${Lr.ok?"Correct!":Lr.ans?"Wrong":"Time's up"}</div><h2>+${Lr.pts} points</h2><p>${p.streak>1?`🔥 ${p.streak} in a row · `:""}You're #${rank} of ${n} with ${p.score||0}</p></div><div class="fb"><b>Answer</b>${Q.ok.map(k=>esc(Q.o[k])).join("; ")}</div>`;sctl.innerHTML="";return}
-  if(R.state==="final"){card.innerHTML=`<div class="done"><span class="tag">Game over</span><div class="big">#${rank}</div><h2>${rank===1?"You won!":rank<=3?"Podium finish!":"Good drill."}</h2><p>${p.score||0} points · ${p.right||0}/${R.n} correct</p></div><ol class="lb">${r.slice(0,5).map(x=>`<li class="${x.id===pid?"me":""}"><span>${pav(x)}${esc(x.name)}</span><span>${x.score||0}</span></li>`).join("")}</ol>`;
+  if(R.state==="final"){card.innerHTML=`<div class="done"><span class="tag">Game over</span><div class="big">#${rank}</div><h2>${rank===1?"You won!":rank<=3?"Podium finish!":"Good drill."}</h2><p>${p.score||0} points · ${p.right||0}/${R.n} correct</p></div><ol class="lb">${r.slice(0,5).map(x=>`<li class="${x.id===pid?"mine":""}"><span>${pav(x)}${esc(x.name)}</span><span>${x.score||0}</span></li>`).join("")}</ol>`;
     sctl.innerHTML=`<button class="btn" id="bk">Done</button>`;$("bk").onclick=squadStart}}
 function ssend(){if(!mySel.size)return;room.child(`answers/${R.q}/${pid}`).set({sel:[...mySel],t:TS()})}
 function playTick(){if(!R||R.state!=="question"||typeof R.qStart!=="number"||!$("tb"))return;const lim=R.limit*1000,rem=Math.max(0,lim-(now()-R.qStart));$("tb").style.width=(rem/lim*100)+"%"}
@@ -560,7 +597,7 @@ async function allTime(){card.innerHTML=`<span class="tag">Squad game wins</span
 /* ---------- Leaderboard ---------- */
 let sortBy="correct";
 function drawBoard(){const rows=ROSTER.map(n=>({n,...(STATS[n]||{})})).sort((a,b)=>(b[sortBy]||0)-(a[sortBy]||0)||(b.correct||0)-(a.correct||0));
-  $("lbbody").innerHTML=`<span class="tag">Connolly Crew</span><h2>${sortBy==="correct"?"Most correct answers":"Most time studying"}</h2><table class="lbt"><thead><tr><th></th><th>Soldier</th><th class="n">Correct</th><th class="n acc">Accuracy</th><th class="n">Time</th></tr></thead><tbody>${rows.map((r,i)=>`<tr class="${r.n===ME?"me":""}"><td class="medal">${["🥇","🥈","🥉"][i]||i+1}</td><td><span class="nm"><span class="av s">${esc(avOf(r.n))}</span>${esc(r.n)}${PEERS[r.n]?'<span class="dot" title="Online"></span>':""}</span></td><td class="n">${r.correct||0}</td><td class="n acc">${r.answered?Math.round((r.correct||0)/r.answered*100):0}%</td><td class="n">${fmtHM(r.seconds)}</td></tr>`).join("")}</tbody></table><p class="hint">Every answer counts: Endless, My 18, the tests, flashcards and squad games. Study time runs from your first answer (or Start) and pauses after a minute without an answer.</p>`}
+  $("lbbody").innerHTML=`<span class="tag">Connolly Crew</span><h2>${sortBy==="correct"?"Most correct answers":"Most time studying"}</h2><table class="lbt"><thead><tr><th></th><th>Soldier</th><th class="n">Correct</th><th class="n acc">Accuracy</th><th class="n">Time</th></tr></thead><tbody>${rows.map((r,i)=>`<tr class="${r.n===ME?"mine":""}"><td class="medal">${["🥇","🥈","🥉"][i]||i+1}</td><td><span class="nm"><span class="av s">${esc(avOf(r.n))}</span>${esc(r.n)}${PEERS[r.n]?'<span class="dot" title="Online"></span>':""}</span></td><td class="n">${r.correct||0}</td><td class="n acc">${r.answered?Math.round((r.correct||0)/r.answered*100):0}%</td><td class="n">${fmtHM(r.seconds)}</td></tr>`).join("")}</tbody></table><p class="hint">Every answer counts: Endless study, flashcards and squad games. Study time runs from your first answer (or Start) and pauses after a minute without an answer.</p>`}
 document.querySelectorAll("#lbsort button").forEach(b=>b.onclick=()=>{sortBy=b.dataset.s;document.querySelectorAll("#lbsort button").forEach(x=>x.setAttribute("aria-pressed",x===b));drawBoard()});
 
 /* ---------- Suggestions ---------- */
@@ -597,7 +634,7 @@ function drawAdmin(){const el=$("adm");if(!isAdmin()){el.innerHTML="<p>Admin onl
 let view="play";
 const VIEW={endless:"play",mine:"play",15:"play",25:"play",cards:"cards",squad:"squad",board:"board",suggest:"suggest",sheet:"sheet",admin:"admin"};
 const STUDY=new Set(["play","cards","squad"]);
-document.querySelectorAll("#nav button").forEach(b=>b.onclick=()=>{const m=b.dataset.m;document.querySelectorAll("#nav button").forEach(x=>x.setAttribute("aria-pressed",x===b));
+document.querySelectorAll("#nav button").forEach(b=>b.onclick=()=>{const m=b.dataset.m;closeDrawer();$("where").textContent=(b.lastChild.textContent||"").trim();document.querySelectorAll("#nav button").forEach(x=>x.setAttribute("aria-pressed",x===b));
   const v=VIEW[m];document.querySelectorAll(".view").forEach(s=>s.classList.toggle("on",s.id==="v-"+v));
   if(!STUDY.has(v)||v!==view)studyStop();view=v;curMode=MODES[m]||"";if(pres)pres.update({mode:curMode});
   if(v==="play"){mode=m==="endless"||m==="mine"?"endless":"fixed";ALLOW=m==="mine"?B.map((_,i)=>i).filter(i=>i<18):[];N=+m||15;start()}
