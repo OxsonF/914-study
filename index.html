@@ -113,10 +113,20 @@ html[data-skin=whites] .me,html[data-skin=sesame] .me{color:#fff}
 textarea{min-height:84px;resize:vertical}
 label{font-weight:600;font-size:15px}
 .hint{color:var(--sub);font-size:14px}
+.dnote{margin:-4px 2px 10px;color:var(--mute);font-size:14px}
+.sbtn{width:100%;background:transparent;border:0;padding:4px 2px;cursor:pointer;text-align:left}.sbtn::after{content:"▾ tap for Easy / Medium / Hard";font-weight:400;font-size:12px;opacity:.8;flex-basis:100%}
+.sbtn[aria-expanded=true]::after{content:"▴ hide"}
+.dpanel{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 12px}
+.dpanel div{background:var(--bg2);border-radius:12px;padding:10px;text-align:center}.dpanel b{display:block;font:700 26px Oswald,sans-serif}.dpanel small{color:var(--mute);display:block}
+.dbar{height:6px;border-radius:3px;background:color-mix(in srgb,var(--on) 15%,transparent);margin-top:6px;overflow:hidden}.dbar i{display:block;height:100%;background:var(--acc)}
+.lbt tr.xp td{background:color-mix(in srgb,var(--line) 35%,var(--card));font-size:14px}
+.lbt tbody tr.row{cursor:pointer}
 </style>
 <section class="view on" id="v-play">
+<div class="seg" id="diffseg"><button data-d="easy" aria-pressed="false">Easy</button><button data-d="medium" aria-pressed="true">Medium</button><button data-d="hard" aria-pressed="false">Hard</button></div>
+<p class="dnote" id="dnote"></p>
 <div class="clockbar"><span class="clk">00:00</span><span class="cst">Paused</span><label class="qt" id="qtw">Question timer <select id="qtsel"><option value="0">Off</option><option value="30">30 s</option><option value="20">20 s</option><option value="10">10 s</option></select></label><button class="btn sm startb">Start</button></div>
-<div class="stats" id="stats"></div><div class="bar" id="barw"><i id="prog"></i></div>
+<button class="stats sbtn" id="stats" aria-expanded="false"></button><div class="dpanel" id="dpanel" hidden></div><div class="bar" id="barw"><i id="prog"></i></div>
 <div class="card ticket" id="card" aria-live="polite"></div><div class="ctl" id="ctl"></div>
 </section>
 <section class="view" id="v-cards">
@@ -304,7 +314,6 @@ const B=[
 ["eq","one","FSC wash sink: what water temperature?",["110–120°F, hot soapy water"],["70–80°F","140–150°F","171°F or higher"]],
 ["eq","one","Correct order of the FSC sinks?",["Wash, rinse, sanitize"],["Rinse, sanitize, wash","Sanitize, wash, rinse","Wash, sanitize, rinse"]],
 ["eq","multi","One FSC is authorized for each:",["MKT","Containerized Kitchen"],["Platoon","Garrison DFAC"]],
-["eq","multi","Match each TM to its equipment. Select every correct pairing.",["TM 10-7360-206-13 = MKT","TM 10-7360-226-13&P = CK","TM 10-7360-230-13&P = Assault Kitchen","TM 10-7360-211-13&P = FSC"],["TM 10-7360-226-13&P = Assault Kitchen","TM 10-7360-206-13 = FSC"]],
 ["eq","one","Which kitchen feeds the MOST Soldiers per meal?",["Containerized Kitchen"],["MKT","Assault Kitchen","KCLFF"]],
 ["food","one","What is the AFFS feeding standard?",["Three quality meals per day"],["Two hot meals and one MRE","One hot meal per day","Three MREs per day"]],
 ["food","one","How many Soldiers does one UGR-H&S or UGR-A module feed?",["50"],["18","25","100"]],
@@ -385,7 +394,7 @@ function avatarScreen(first){who.classList.add("on");let pick=avOf(ME);
 function login(name,isNew){ME=name;LS.set("92gMe",name);who.classList.remove("on");paintMe();startPresence();
   if(isNew||!(USERS[name]&&USERS[name].avatar))avatarScreen(true)}
 function logout(){studyStop();stopPresence();ME="";LS.del("92gMe");paintMe();pickScreen()}
-function paintMe(){$("mename").textContent=ME||"Sign in";$("meav").textContent=ME?avOf(ME):"👤";document.querySelector('[data-m=admin]').hidden=!isAdmin();renderOnline()}
+function paintMe(){$("mename").textContent=ME||"Sign in";$("meav").textContent=ME?avOf(ME):"👤";document.querySelector('[data-m=admin]').hidden=!isAdmin();document.querySelector('[data-m=board]').hidden=!isAdmin();renderOnline()}
 
 /* ---------- Profile menu & themes ---------- */
 const menu=$("menu"),mc=$("menucard");
@@ -423,7 +432,7 @@ document.querySelectorAll(".startb").forEach(b=>b.onclick=studyStart);
 setInterval(()=>{if(S.on&&Date.now()-S.last>60000)studyStop(S.last+60000);drawClock()},1000);
 setInterval(()=>{checkpoint();flush()},60000);
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")studyStop()});
-function recordAnswer(ok){studyAnswer();if(!ME||!FB)return;fbReady().then(db=>db.ref("stats/"+ME).update({answered:INC(1),correct:INC(ok?1:0),last:TS()})).catch(()=>{})}
+function recordAnswer(ok,diff){studyAnswer();if(diff&&SESS[diff]){SESS[diff][1]++;if(ok)SESS[diff][0]++}if(!ME||!FB)return;const u={answered:INC(1),correct:INC(ok?1:0),last:TS()};if(diff){u[`byDiff/${diff}/answered`]=INC(1);u[`byDiff/${diff}/correct`]=INC(ok?1:0)}fbReady().then(db=>db.ref("stats/"+ME).update(u)).catch(()=>{})}
 
 /* ---------- Presence ---------- */
 let pres=null,conn=null,peerRef=null,curMode="Endless";
@@ -449,24 +458,33 @@ const key=i=>B[i][6]||i,saveH=()=>LS.set("92gMiss",JSON.stringify(H)),saveL=()=>
 const wt=id=>(W[B[id][0]]||1)*(1+Math.min(H[key(id)]||0,3))*(L[key(id)]?0.15:1);
 let ALLOW=[],mode="endless",N=15,cur=null,sel=new Set(),done=false,t=0,right=0,streak=0,sched=new Map(),recent=[],miss=[],cat={},fixed=[],qtLimit=+LS.get("92gQT","0"),qDead=0,timedOut=false;
 $("qtsel").value=String(qtLimit);$("qtsel").onchange=e=>{qtLimit=+e.target.value;LS.set("92gQT",qtLimit);if(cur&&!done)armQ()};
-function mk(id,re){const[lv,ty,q,c,w,note]=B[id];return{id,lv,ty,q,note,re,opts:shuf([...c.map(x=>({t:x,ok:1})),...w.map(x=>({t:x,ok:0}))])}}
+const DIFF_TXT={easy:"Easy: one right answer, 3 choices, no clock.",medium:"Medium: every question type, up to 4 choices.",hard:"Hard: every choice shown and a 15-second clock on each question."};
+let DIFF=LS.get("92gDiff","medium");if(!DIFF_TXT[DIFF])DIFF="medium";const SESS={easy:[0,0],medium:[0,0],hard:[0,0]};
+const cleanQ=q=>String(q).replace(/\s*Select (all that apply|every correct pairing)\.?/i,"").trim();
+function mk(id,re){const[lv,ty,q,c,w,note]=B[id];let cs=c.slice(),ws=shuf(w);
+  if(DIFF==="easy"){cs=[c[0]];ws=ws.slice(0,2)}else if(DIFF==="medium"){ws=ws.slice(0,ty==="multi"?2:3)}
+  return{id,lv,ty:cs.length>1?"multi":"one",q:cleanQ(q),note,re,diff:DIFF,opts:shuf([...cs.map(x=>({t:x,ok:1})),...ws.map(x=>({t:x,ok:0}))])}}
+function paintDiff(){document.querySelectorAll("#diffseg button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.d===DIFF));$("dnote").textContent=DIFF_TXT[DIFF];$("qtw").style.display=DIFF==="hard"?"none":""}
+document.querySelectorAll("#diffseg button").forEach(b=>b.onclick=()=>{DIFF=b.dataset.d;LS.set("92gDiff",DIFF);paintDiff();start()});
+function drawDP(){const my=(ME&&STATS[ME]&&STATS[ME].byDiff)||{};$("dpanel").innerHTML=["easy","medium","hard"].map(k=>{const[sc,sa]=SESS[k],a=(my[k]&&my[k].answered)||0,c=(my[k]&&my[k].correct)||0,p=a?Math.round(c/a*100):0;return `<div><small>${k[0].toUpperCase()+k.slice(1)}</small><b>${sa?Math.round(sc/sa*100)+"%":"–"}</b><small>today ${sc}/${sa}</small><small>all-time ${p}% (${c}/${a})</small><div class="dbar"><i style="width:${p}%"></i></div></div>`}).join("")}
+$("stats").onclick=()=>{const p=$("dpanel"),o=p.hidden;p.hidden=!o;$("stats").setAttribute("aria-expanded",o);if(o)drawDP()};
 function wpick(ids){let tot=ids.reduce((s,i)=>s+wt(i),0),r=Math.random()*tot;for(const i of ids){if((r-=wt(i))<=0)return i}return ids[ids.length-1]}
 function nextEndless(){const due=[...sched].filter(([,s])=>s.due<=t).sort((a,b)=>a[1].due-b[1].due);
   if(due.length&&B[due[0][0]]){const[id,s]=due[0];return mk(id,s.stage)}
-  const all=ALLOW.length?ALLOW:B.map((_,i)=>i),rc=recent.slice(-Math.min(6,all.length-2));
+  const all=(ALLOW.length?ALLOW:B.map((_,i)=>i)).filter(()=>true),rc=recent.slice(-Math.min(6,all.length-2));
   let pool=all.filter(i=>!rc.includes(i)&&!sched.has(i));if(!pool.length)pool=all.filter(i=>!rc.includes(i));if(!pool.length)pool=all;
   return mk(wpick(pool),0)}
 function start(){t=0;right=0;streak=0;sched=new Map();recent=[];miss=[];cat={};
   if(mode!=="endless"){const ids=B.map((_,i)=>i);fixed=[];while(fixed.length<Math.min(N,ids.length)){const p=wpick(ids);ids.splice(ids.indexOf(p),1);fixed.push(p)}}load()}
 function load(){sel=new Set();done=false;timedOut=false;cur=mode==="endless"?nextEndless():(t<fixed.length?mk(fixed[t],0):null);render();armQ()}
-function armQ(){qDead=(mode==="endless"&&qtLimit&&cur&&!done)?Date.now()+qtLimit*1000:0;tickQ()}
-function tickQ(){const b=$("qbi");if(!b)return;if(!qDead){b.parentNode.style.display="none";return}b.parentNode.style.display="";const rem=Math.max(0,qDead-Date.now());b.style.width=(rem/(qtLimit*1000)*100)+"%";if(rem<=0&&!done){timedOut=true;check()}}
+const qLim=()=>DIFF==="hard"?15:qtLimit;
+function armQ(){qDead=(mode==="endless"&&qLim()&&cur&&!done)?Date.now()+qLim()*1000:0;tickQ()}
+function tickQ(){const b=$("qbi");if(!b)return;if(!qDead){b.parentNode.style.display="none";return}b.parentNode.style.display="";const rem=Math.max(0,qDead-Date.now());b.style.width=(rem/(qLim()*1000)*100)+"%";if(rem<=0&&!done){timedOut=true;check()}}
 setInterval(tickQ,200);
-$("qtw").style.display="";
 function stats(){const ans=t,pct=ans?Math.round(right/ans*100):0;
   if(mode==="endless"){$("barw").style.display="none";$("stats").innerHTML=`<span>Answered ${ans} · ${pct}%</span><span>Streak ${streak}${streak>=3?" 🔥":""} · Review queue ${sched.size}</span>`}
   else{$("barw").style.display="";$("prog").style.width=(t/fixed.length*100)+"%";$("stats").innerHTML=`<span>Question ${Math.min(t+1,fixed.length)} of ${fixed.length}</span><span>Score ${right}/${t}</span>`}
-  $("qtw").style.display=mode==="endless"?"":"none"}
+  paintDiff();if(!$("dpanel").hidden)drawDP()}
 function render(){stats();if(!cur)return finish();const d=cur;
   $("card").className="card ticket"+(d.ty==="multi"?" multi":"");
   $("card").innerHTML=`<div class="qbar" style="display:none"><i id="qbi"></i></div><span class="tag">${esc(LBL[d.lv]||"")}</span>${d.re?`<span class="tag re">${d.re===1?"Re-ask: you missed this":"Check-back"}</span>`:""}${d.ty==="multi"?'<span class="tag all">Select all that apply</span>':""}<h2>${esc(d.q)}</h2>`+
@@ -479,7 +497,7 @@ const ok=d=>d.opts.every((o,k)=>!!o.ok===sel.has(k));
 function fb(d){const g=!timedOut&&ok(d),ans=d.opts.filter(o=>o.ok).map(o=>esc(o.t)).join("; ");let nx="";
   if(mode==="endless"){const s=sched.get(d.id);nx=s?(s.stage===1?"This one comes back in a few questions.":"Coming back later to check it stuck."):""}
   return `<div class="fb"><b>${g?"Correct!":timedOut?"Time's up.":"Not quite."}</b>${g?"":"Answer: "+ans}${d.note?`<small>${esc(d.note)}</small>`:""}${nx?`<small><i>${nx}</i></small>`:""}</div>`}
-function check(){if(done)return;const d=cur;done=true;qDead=0;const g=!timedOut&&ok(d);recordAnswer(g);cat[d.lv]=cat[d.lv]||[0,0];cat[d.lv][1]++;
+function check(){if(done)return;const d=cur;done=true;qDead=0;const g=!timedOut&&ok(d);recordAnswer(g,d.diff);cat[d.lv]=cat[d.lv]||[0,0];cat[d.lv][1]++;
   if(g){right++;streak++;cat[d.lv][0]++}else{streak=0;miss.push(d);const k=key(d.id);H[k]=(H[k]||0)+1;saveH()}
   if(mode==="endless"){const s=sched.get(d.id);
     if(!g)sched.set(d.id,{due:t+3,stage:1});else if(s&&s.stage===1)sched.set(d.id,{due:t+10,stage:2});else if(s&&s.stage===2)sched.set(d.id,{due:t+25,stage:3});else if(s)sched.delete(d.id);
@@ -505,7 +523,7 @@ function fr(){const n=fc.length;$("fcstats").innerHTML=`<span>Card ${Math.min(fi
     $("fcctl").innerHTML=(learn.length?`<button class="btn" id="fcl">Study ${learn.length} again</button>`:"")+`<button class="btn ghost" id="fcr">Restart set</button>`;
     if($("fcl")){const l=learn.slice();$("fcl").onclick=()=>cardsStart(shuf(l))}$("fcr").onclick=()=>cardsStart();return}
   const[lv,ty,q,c,w,note]=B[fc[fi]];
-  $("fccard").innerHTML=`<span class="tag">${esc(LBL[lv]||"")}</span><h2>${esc(q)}</h2>`+(flip?`<div class="fb"><ul>${c.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>${note?`<small>${esc(note)}</small>`:""}</div>`:`<p class="hint">Say it out loud, then tap to flip.</p>`);
+  $("fccard").innerHTML=`<span class="tag">${esc(LBL[lv]||"")}</span>${c.length>1?`<span class="tag all">${c.length} answers</span>`:""}<h2>${esc(cleanQ(q))}</h2>`+(flip?`<div class="fb"><ul>${c.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>${note?`<small>${esc(note)}</small>`:""}</div>`:`<p class="hint">Say it out loud, then tap to flip.</p>`);
   $("fccard").onclick=()=>{flip=!flip;fr()};
   $("fcctl").innerHTML=flip?`<button class="btn ghost" id="fcs">Still learning</button><button class="btn ok" id="fck">Know it</button>`:`<button class="btn" id="fcf">Flip card</button>`;
   if(flip){$("fcs").onclick=()=>{recordAnswer(false);learn.push(fc[fi]);fi++;flip=false;fr()};$("fck").onclick=()=>{recordAnswer(true);know++;fi++;flip=false;fr()}}else $("fcf").onclick=()=>{flip=true;fr()}}
@@ -521,8 +539,8 @@ function squadStart(){leave();shome()}
 function shome(){card.className="card ticket";
   if(!FB){card.innerHTML=`<span class="tag">Squad game</span><h2>Almost ready</h2><p>Squad game turns on once the game is hosted with its Firebase key.</p>`;sctl.innerHTML="";return}
   card.innerHTML=`<span class="tag">Squad game</span><h2>Kahoot-style board drill</h2><p>One phone hosts and shows the questions. Everyone else joins with the room code. Fast right answers score more, and streaks add bonus points.</p>`;
-  sctl.innerHTML=`<button class="btn" id="sh">Host a game</button><button class="btn blue" id="sj">Join a game</button><button class="btn ghost" id="sl">Squad game wins</button>`;
-  $("sh").onclick=hostSetup;$("sj").onclick=joinForm;$("sl").onclick=allTime}
+  sctl.innerHTML=`<button class="btn" id="sh">Host a game</button><button class="btn blue" id="sj">Join a game</button>${isAdmin()?'<button class="btn ghost" id="sl">Squad game wins</button>':""}`;
+  $("sh").onclick=hostSetup;$("sj").onclick=joinForm;if($("sl"))$("sl").onclick=allTime}
 function serr(e){card.innerHTML=`<span class="tag">Squad game</span><h2>Couldn't connect</h2><p>Check your signal and try again.</p><small>${esc(e&&e.message||e)}</small>`;sctl.innerHTML=`<button class="btn" id="bk">Back</button>`;$("bk").onclick=squadStart}
 function hostSetup(){card.innerHTML=`<span class="tag">Host a game</span><h2>Set up the round</h2>
   <label>Questions from<select class="sel" id="hs">${optsHtml("all")}</select></label>
@@ -596,8 +614,10 @@ async function allTime(){card.innerHTML=`<span class="tag">Squad game wins</span
 
 /* ---------- Leaderboard ---------- */
 let sortBy="correct";
-function drawBoard(){const rows=ROSTER.map(n=>({n,...(STATS[n]||{})})).sort((a,b)=>(b[sortBy]||0)-(a[sortBy]||0)||(b.correct||0)-(a.correct||0));
-  $("lbbody").innerHTML=`<span class="tag">Connolly Crew</span><h2>${sortBy==="correct"?"Most correct answers":"Most time studying"}</h2><table class="lbt"><thead><tr><th></th><th>Soldier</th><th class="n">Correct</th><th class="n acc">Accuracy</th><th class="n">Time</th></tr></thead><tbody>${rows.map((r,i)=>`<tr class="${r.n===ME?"mine":""}"><td class="medal">${["🥇","🥈","🥉"][i]||i+1}</td><td><span class="nm"><span class="av s">${esc(avOf(r.n))}</span>${esc(r.n)}${PEERS[r.n]?'<span class="dot" title="Online"></span>':""}</span></td><td class="n">${r.correct||0}</td><td class="n acc">${r.answered?Math.round((r.correct||0)/r.answered*100):0}%</td><td class="n">${fmtHM(r.seconds)}</td></tr>`).join("")}</tbody></table><p class="hint">Every answer counts: Endless study, flashcards and squad games. Study time runs from your first answer (or Start) and pauses after a minute without an answer.</p>`}
+const XP=new Set();
+const dpct=(r,k)=>{const d=r.byDiff&&r.byDiff[k];return d&&d.answered?`${Math.round((d.correct||0)/d.answered*100)}% <small>(${d.correct||0}/${d.answered})</small>`:"–"};
+function drawBoard(){if(!isAdmin()){$("lbbody").innerHTML=`<span class="tag">Leaderboard</span><h2>Admin only</h2><p class="hint">Fede keeps the crew leaderboard.</p>`;return}const rows=ROSTER.map(n=>({n,...(STATS[n]||{})})).sort((a,b)=>(b[sortBy]||0)-(a[sortBy]||0)||(b.correct||0)-(a.correct||0));
+  $("lbbody").innerHTML=`<span class="tag">Connolly Crew</span><h2>${sortBy==="correct"?"Most correct answers":"Most time studying"}</h2><table class="lbt"><thead><tr><th></th><th>Soldier</th><th class="n">Correct</th><th class="n acc">Accuracy</th><th class="n">Time</th></tr></thead><tbody>${rows.map((r,i)=>`<tr class="row ${r.n===ME?"mine":""}" data-n="${esc(r.n)}" aria-expanded="${XP.has(r.n)}"><td class="medal">${["🥇","🥈","🥉"][i]||i+1}</td><td><span class="nm"><span class="av s">${esc(avOf(r.n))}</span>${esc(r.n)}${PEERS[r.n]?'<span class="dot" title="Online"></span>':""}</span></td><td class="n">${r.correct||0}</td><td class="n acc">${r.answered?Math.round((r.correct||0)/r.answered*100):0}%</td><td class="n">${fmtHM(r.seconds)}</td></tr>`+(XP.has(r.n)?`<tr class="xp"><td></td><td colspan="4">Easy ${dpct(r,"easy")} · Medium ${dpct(r,"medium")} · Hard ${dpct(r,"hard")}</td></tr>`:"")).join("")}</tbody></table><p class="hint">Tap a soldier to see their Easy, Medium and Hard accuracy. Every answer counts: Endless study, flashcards and squad games. Study time runs from your first answer (or Start) and pauses after a minute without an answer.</p>`;$("lbbody").querySelectorAll("tr.row").forEach(tr=>tr.onclick=()=>{const n=tr.dataset.n;XP.has(n)?XP.delete(n):XP.add(n);drawBoard()})}
 document.querySelectorAll("#lbsort button").forEach(b=>b.onclick=()=>{sortBy=b.dataset.s;document.querySelectorAll("#lbsort button").forEach(x=>x.setAttribute("aria-pressed",x===b));drawBoard()});
 
 /* ---------- Suggestions ---------- */
