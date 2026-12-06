@@ -1,79 +1,150 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>92G Board Drill</title>
+<html lang="en" data-skin="field"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Connolly Crew 92G</title>
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<script>try{document.documentElement.dataset.skin=localStorage.getItem("92gSkin")||"field"}catch(e){}</script>
 <style>
-/* VOICE: brisk board-prep, encouraging. IDEA: a promotion-board question card on a mess-hall ticket rail.
-   PICTURE: the live question card. COLOUR/TYPE: OD green field, coyote tan card, red accent; Oswald + Source Sans.
-   LAYOUT: modest title, mode tabs, the card big, controls under it; cheat sheet as tables. */
-:root{color-scheme:light dark;--bg:light-dark(#3d4a2e,#1b2014);--card:light-dark(#ece0c6,#d3c19a);--ink:#1d1a14;--hi:#f4ecdb;--acc:#b3261e;--ok:#2f6b2a;--mute:light-dark(#d3dac4,#a9b296)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+/* VOICE: squad study hub, brisk and fun. IDEA: a field-kitchen ticket rail; cards are order tickets.
+   PICTURE: the live question card. COLOUR/TYPE: six cook-themed skins; Oswald + Source Sans 3.
+   LAYOUT: app bar, online strip, scrolling nav, one view at a time, card large with controls under it. */
+html[data-skin=field]{--bg:#3d4a2e;--bg2:#2f3a23;--on:#f4ecdb;--mute:#c9d2b6;--card:#efe4cb;--ink:#1d1a14;--sub:#5a4d33;--line:#c9b68c;--acc:#b3261e;--acc2:#8a5a00;--ok:#2f6b2a;--chip:#28331d;--pat:radial-gradient(rgba(255,255,255,.05) 1px,transparent 1.5px) 0 0/22px 22px}
+html[data-skin=castiron]{--bg:#1c1a19;--bg2:#2a2624;--on:#f3ede4;--mute:#b9ada0;--card:#f1e9dc;--ink:#1c1916;--sub:#6b5a48;--line:#d2c2ab;--acc:#c94a16;--acc2:#7a4a1e;--ok:#2f6b2a;--chip:#34302c;--pat:radial-gradient(120% 60% at 50% -10%,rgba(255,120,40,.22),transparent 60%)}
+html[data-skin=whites]{--bg:#eef1f5;--bg2:#dfe5ee;--on:#14213d;--mute:#56606f;--card:#fff;--ink:#14213d;--sub:#56606f;--line:#d5dbe4;--acc:#c8102e;--acc2:#14213d;--ok:#1f7a3a;--chip:#14213d;--pat:linear-gradient(rgba(20,33,61,.04) 1px,transparent 1px) 0 0/100% 28px}
+html[data-skin=butcher]{--bg:#5e3a22;--bg2:#4c2e1a;--on:#fbf1dd;--mute:#e3cdb0;--card:#f8edd6;--ink:#2a1a0e;--sub:#6e4f33;--line:#d9c29d;--acc:#2f5d50;--acc2:#8a3b12;--ok:#2f6b2a;--chip:#3f2716;--pat:repeating-linear-gradient(90deg,rgba(0,0,0,.07) 0 2px,transparent 2px 46px)}
+html[data-skin=tomato]{--bg:#8e1b16;--bg2:#741510;--on:#fff4e6;--mute:#f3cfc4;--card:#fff8ee;--ink:#2a1210;--sub:#7a4a3e;--line:#ecd3c2;--acc:#1f5f3a;--acc2:#8e1b16;--ok:#1f6f3f;--chip:#5f120e;--pat:repeating-conic-gradient(rgba(255,255,255,.06) 0 25%,transparent 0 50%) 0 0/56px 56px}
+html[data-skin=garnish]{--bg:#25432b;--bg2:#1c3521;--on:#fdf8e8;--mute:#cfe0c8;--card:#fffbea;--ink:#1d2a1b;--sub:#5d6b4f;--line:#e5dcae;--acc:#b0490c;--acc2:#2f6b2a;--ok:#2f6b2a;--chip:#18301c;--pat:radial-gradient(60% 40% at 100% 0,rgba(242,200,60,.18),transparent 70%)}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--hi);font:17px/1.5 "Source Sans 3",system-ui,sans-serif;overflow-x:clip;min-height:100vh}
-h1,h2,h3,.btn,.tab,.big{font-family:Oswald,Impact,sans-serif;letter-spacing:.02em}
-button{font:inherit;cursor:pointer}button:focus-visible{outline:3px solid #ffd27a;outline-offset:2px}
+body{margin:0;background:var(--pat),var(--bg);background-attachment:fixed;color:var(--on);font:17px/1.5 "Source Sans 3",system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+h1,h2,h3,.btn,.nav button,.big,.code,.oz{font-family:Oswald,Impact,sans-serif;letter-spacing:.02em}
+button{font:inherit;cursor:pointer;color:inherit}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #ffd27a;outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-.wrap{max-width:760px;margin:0 auto;padding:20px max(4vw,14px) 40px}
+.wrap{max-width:780px;margin:0 auto;padding:14px max(4vw,14px) 48px}
 </style></head><body><div class="wrap">
 <style>
-header h1{font-size:clamp(30px,6vw,44px);line-height:1.05;margin:0 0 4px}
-header p{margin:0 0 14px;color:var(--mute)}
-.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
-.tab{min-height:44px;padding:0 12px;border-radius:8px;border:2px solid var(--card);background:transparent;color:var(--hi);font-size:16px;flex:1 1 100px}
-.tab[aria-pressed=true]{background:var(--card);color:var(--ink)}
-.stats{display:flex;justify-content:space-between;gap:6px 12px;flex-wrap:wrap;font-weight:600;color:var(--mute);margin-bottom:8px;font-size:15px}
-.bar{height:8px;border-radius:4px;background:rgba(255,255,255,.15);overflow:hidden;margin-bottom:14px}.bar i{display:block;height:100%;background:#ffd27a;transition:width .3s}
+.top{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.crest{flex:none;width:48px;height:48px;border-radius:14px;background:var(--card);display:grid;place-items:center;box-shadow:0 4px 0 rgba(0,0,0,.25)}
+.top h1{font-size:clamp(24px,5.5vw,34px);line-height:1;margin:0}.top p{margin:2px 0 0;color:var(--mute);font-size:14px}
+.me{margin-left:auto;display:flex;align-items:center;gap:8px;min-height:44px;padding:4px 12px 4px 4px;border-radius:30px;border:0;background:var(--chip);color:#fff;font-weight:700}
+html[data-skin=whites] .me{color:#fff}
+.av{display:inline-grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--card);font-size:20px;line-height:1;flex:none}
+.av.s{width:26px;height:26px;font-size:15px}
+#online{display:flex;gap:8px;overflow-x:auto;padding:2px 0 8px;font-size:14px;color:var(--mute);align-items:center;scrollbar-width:none}
+#online .p{flex:none;display:flex;align-items:center;gap:6px;background:var(--bg2);border-radius:20px;padding:3px 10px 3px 3px;color:var(--on);font-weight:600}
+#online .p small{color:var(--mute);font-weight:400}
+.dot{width:8px;height:8px;border-radius:50%;background:#6fd35f;display:inline-block;flex:none}
+.nav{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 10px;scrollbar-width:none;scroll-snap-type:x proximity}
+.nav button{flex:none;min-height:42px;padding:0 14px;border-radius:22px;border:2px solid color-mix(in srgb,var(--on) 35%,transparent);background:transparent;font-size:16px;scroll-snap-align:start}
+.nav button[aria-pressed=true]{background:var(--card);color:var(--ink);border-color:var(--card)}
+.nav button.adm{border-style:dashed}
 </style>
-<header><h1>92G Promotion Board Drill</h1><p>Connolly Crew study hub. Study solo, flip flashcards, or run a live squad game.</p></header><style>
-#who{position:fixed;inset:0;z-index:50;background:var(--bg);display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:40px 16px}
-#who .card{width:100%;max-width:520px}
-.names{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
-.names button{min-height:64px;border-radius:12px;border:0;background:#3d4a2e;color:#f4ecdb;font:700 22px Oswald,Impact,sans-serif;letter-spacing:.03em}
-.pin{width:100%;min-height:56px;font-size:28px;letter-spacing:.5em;text-align:center;border-radius:10px;border:2px solid #8f7d58;margin:8px 0;background:#fffaf0;color:var(--ink)}
-#online{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font-size:15px;font-weight:600;color:var(--mute);margin:-4px 0 12px}
-#online .dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#7bd36b;margin-right:4px}
-#online button{background:none;border:0;color:var(--hi);text-decoration:underline;font-size:14px;min-height:32px;padding:0}
-#lbv{display:none}
-.lbt{width:100%;border-collapse:collapse;background:var(--card);color:var(--ink);border-radius:10px;overflow:hidden;font-size:16px}
-.lbt th,.lbt td{padding:10px;text-align:left;border-bottom:1px solid #b9a77f}.lbt th{background:#d9c89f;font-size:14px}
-.lbt td.n{text-align:right;white-space:nowrap}.lbt tr.me{background:#ffe7a3}
-</style>
+<header class="top">
+<div class="crest" aria-hidden="true"><svg width="34" height="34" viewBox="0 0 34 34"><path d="M9 20c-4 0-6-3-6-6s3-6 6-5c1-4 4-6 8-6s7 2 8 6c3-1 6 2 6 5s-2 6-6 6v7H9z" fill="#fff" stroke="#1d1a14" stroke-width="2" stroke-linejoin="round"/><path d="M9 24h16" stroke="#1d1a14" stroke-width="2"/><path d="M13 27v-4M17 27v-5M21 27v-4" stroke="#b3261e" stroke-width="2" stroke-linecap="round"/></svg></div>
+<div><h1>Connolly Crew</h1><p>92G board drill · 914th QM</p></div>
+<button class="me" id="mebtn" aria-label="Profile and themes"><span class="av" id="meav">🧑‍🍳</span><span id="mename">Sign in</span></button>
+</header>
 <div id="online"></div>
-<div id="who"><div class="card" id="whocard"></div></div>
-
-<div class="tabs" id="modes"><button class="tab" data-m="endless" aria-pressed="true">Endless</button><button class="tab" data-m="mine" aria-pressed="false">My 18 questions</button><button class="tab" data-m="15" aria-pressed="false">Quick 15</button><button class="tab" data-m="25" aria-pressed="false">Board 25</button><button class="tab" data-m="cards" aria-pressed="false">Flashcards</button><button class="tab" data-m="squad" aria-pressed="false">Squad game</button><button class="tab" data-m="board" aria-pressed="false">Leaderboard</button><button class="tab" data-m="sheet" aria-pressed="false">Cheat sheet</button></div>
-<div id="play">
-<div class="stats" id="stats"></div>
-<div class="bar" id="barw"><i id="prog"></i></div>
+<nav class="nav" id="nav">
+<button data-m="endless" aria-pressed="true">Endless</button><button data-m="mine" aria-pressed="false">My 18</button><button data-m="15" aria-pressed="false">Quick 15</button><button data-m="25" aria-pressed="false">Board 25</button><button data-m="cards" aria-pressed="false">Flashcards</button><button data-m="squad" aria-pressed="false">Squad game</button><button data-m="board" aria-pressed="false">Leaderboard</button><button data-m="suggest" aria-pressed="false">Suggest</button><button data-m="sheet" aria-pressed="false">Cheat sheet</button><button data-m="admin" aria-pressed="false" class="adm" hidden>Admin</button>
+</nav>
 <style>
-.card{background:var(--card);color:var(--ink);border-radius:14px;padding:20px clamp(16px,4vw,28px);box-shadow:0 10px 0 rgba(0,0,0,.25),0 18px 30px rgba(0,0,0,.3);min-height:320px;border-top:10px solid var(--acc)}
-.tag{display:inline-block;font-size:13px;font-weight:700;padding:2px 8px;border-radius:20px;background:#3d4a2e;color:#f4ecdb;margin:0 6px 8px 0}.tag.all{background:var(--acc)}.tag.re{background:#8a5a00}
-.card h2{font-size:clamp(21px,4.4vw,28px);line-height:1.15;margin:4px 0 12px;text-wrap:balance}
-.opt{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;min-height:48px;margin:8px 0;padding:10px 12px;border-radius:10px;border:2px solid #8f7d58;background:#f8f1e1;color:var(--ink);font-size:17px}
-.opt .box{flex:none;width:22px;height:22px;margin-top:2px;border:2px solid #5a4d33;border-radius:50%;display:grid;place-items:center;font-size:14px;font-weight:700}
-.multi .opt .box{border-radius:5px}
-.opt.sel{border-color:#3d4a2e;background:#e3e8d4}.opt.sel .box{background:#3d4a2e;color:#fff}.opt.sel .box::after{content:"✓"}
-.opt.right{background:#cfe8c7;border-color:var(--ok)}.opt.wrong{background:#f3c9c4;border-color:var(--acc)}.opt.missed{border-style:dashed;border-color:var(--ok)}
-.fb{margin-top:10px;padding-top:10px;border-top:2px dashed #8f7d58;animation:in .25s ease}.fb b{display:block;font-size:18px}
-.fb small{display:block;color:#4a3f2a;margin-top:4px;font-size:15px}
+.view{display:none}.view.on{display:block;animation:in .2s ease}
 @keyframes in{from{opacity:0;transform:translateY(6px)}}
+.card{background:var(--card);color:var(--ink);border-radius:18px;padding:20px clamp(16px,4vw,28px);box-shadow:0 10px 0 rgba(0,0,0,.18),0 18px 34px rgba(0,0,0,.22);position:relative}
+.card.ticket{border-top:10px solid var(--acc);min-height:300px}
+.card.ticket::before{content:"";position:absolute;left:0;right:0;top:-10px;height:10px;background:radial-gradient(circle at 8px 10px,var(--bg) 4px,transparent 4.5px) 0 0/16px 10px}
+.tag{display:inline-block;font-size:13px;font-weight:700;padding:3px 10px;border-radius:20px;background:var(--chip);color:#fff;margin:0 6px 8px 0}.tag.all{background:var(--acc)}.tag.re{background:var(--acc2)}
+.card h2{font-size:clamp(21px,4.4vw,28px);line-height:1.15;margin:4px 0 12px;text-wrap:balance}
+.card h3{margin:18px 0 8px;font-size:20px}
+.card p{margin:6px 0}
+.opt{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;min-height:50px;margin:8px 0;padding:11px 12px;border-radius:12px;border:2px solid var(--line);background:color-mix(in srgb,var(--card) 70%,#fff);color:var(--ink);font-size:17px;transition:transform .08s}
+.opt:active{transform:scale(.99)}
+.opt .box{flex:none;width:22px;height:22px;margin-top:2px;border:2px solid var(--sub);border-radius:50%;display:grid;place-items:center;font-size:14px;font-weight:700}
+.multi .opt .box{border-radius:6px}
+.opt.sel{border-color:var(--chip);background:color-mix(in srgb,var(--chip) 12%,var(--card))}.opt.sel .box{background:var(--chip);border-color:var(--chip);color:#fff}.opt.sel .box::after{content:"✓"}
+.opt.right{background:#d3ecca;border-color:var(--ok)}.opt.wrong{background:#f5cdc7;border-color:var(--acc)}.opt.missed{border-style:dashed;border-color:var(--ok)}
+.fb{margin-top:12px;padding-top:12px;border-top:2px dashed var(--line);animation:in .25s ease}.fb b{display:block;font-size:18px}.fb small{display:block;color:var(--sub);margin-top:4px;font-size:15px}
 .ctl{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
-.btn{min-height:48px;padding:0 18px;border-radius:10px;border:0;font-size:18px;flex:1 1 140px;background:var(--acc);color:#fff}.btn:disabled{opacity:.45;cursor:default}
-.btn.ghost{background:transparent;color:var(--hi);border:2px solid var(--mute)}
+.btn{min-height:50px;padding:0 18px;border-radius:12px;border:0;font-size:18px;flex:1 1 140px;background:var(--acc);color:#fff;box-shadow:0 4px 0 rgba(0,0,0,.2)}
+.btn:active{transform:translateY(2px);box-shadow:0 2px 0 rgba(0,0,0,.2)}.btn:disabled{opacity:.45;cursor:default}
+.btn.ghost{background:transparent;color:var(--on);border:2px solid color-mix(in srgb,var(--on) 40%,transparent);box-shadow:none}
+.card .btn.ghost{color:var(--ink);border-color:var(--line)}
+.btn.ok{background:var(--ok)}.btn.blue{background:#1368ce}.btn.sm{min-height:40px;font-size:15px;flex:0 0 auto;padding:0 14px}
+.stats{display:flex;justify-content:space-between;gap:6px 12px;flex-wrap:wrap;font-weight:600;color:var(--mute);margin:0 0 8px;font-size:15px}
+.bar{height:8px;border-radius:4px;background:color-mix(in srgb,var(--on) 18%,transparent);overflow:hidden;margin-bottom:14px}.bar i{display:block;height:100%;background:#ffd27a;transition:width .3s}
+.clockbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--bg2);border-radius:14px;padding:8px 10px 8px 14px;margin-bottom:12px}
+.clk{font:700 24px Oswald,sans-serif;font-variant-numeric:tabular-nums;min-width:72px}
+.cst{color:var(--mute);font-size:14px;flex:1 1 140px}
+.qt{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--mute)}
+.qt select{min-height:36px;border-radius:8px;border:0;background:var(--card);color:var(--ink);font-size:15px;padding:0 6px}
+.qbar{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin:0 0 10px}.qbar i{display:block;height:100%;background:var(--acc);transition:width .25s linear}
 .done{text-align:center}.big{font-size:clamp(52px,13vw,76px);line-height:1}
-.brk{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:14px 0;text-align:left}.brk div{background:#f8f1e1;border-radius:8px;padding:8px 10px;font-weight:600}
+.brk{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:14px 0;text-align:left}.brk div{background:color-mix(in srgb,var(--card) 60%,#fff);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-weight:600}
 .rev{text-align:left;margin-top:12px}.rev li{margin:8px 0}
+.sel{min-height:46px;font-size:16px;border-radius:10px;padding:0 10px;background:var(--card);color:var(--ink);border:0;width:100%;margin-bottom:12px}
+.card .sel,.card .inp,.card textarea{border:2px solid var(--line);background:#fffdf8}
+.inp,textarea{width:100%;min-height:48px;font-size:17px;border-radius:10px;padding:8px 12px;margin:4px 0 12px;color:var(--ink);font-family:inherit}
+textarea{min-height:84px;resize:vertical}
+label{font-weight:600;font-size:15px}
+.hint{color:var(--sub);font-size:14px}
 </style>
-<div class="card" id="card" aria-live="polite"></div>
-<div class="ctl" id="ctl"></div>
-</div>
+<section class="view on" id="v-play">
+<div class="clockbar"><span class="clk">00:00</span><span class="cst">Paused</span><label class="qt" id="qtw">Question timer <select id="qtsel"><option value="0">Off</option><option value="30">30 s</option><option value="20">20 s</option><option value="10">10 s</option></select></label><button class="btn sm startb">Start</button></div>
+<div class="stats" id="stats"></div><div class="bar" id="barw"><i id="prog"></i></div>
+<div class="card ticket" id="card" aria-live="polite"></div><div class="ctl" id="ctl"></div>
+</section>
+<section class="view" id="v-cards">
+<div class="clockbar"><span class="clk">00:00</span><span class="cst">Paused</span><button class="btn sm startb">Start</button></div>
+<select class="sel" id="fcset" aria-label="Card set"></select>
+<div class="stats" id="fcstats"></div>
+<div class="card ticket" id="fccard" aria-live="polite" style="cursor:pointer"></div><div class="ctl" id="fcctl"></div>
+</section>
 <style>
-#sheet{display:none}#sheet h3{font-size:22px;margin:22px 0 8px}
-table{width:100%;border-collapse:collapse;background:var(--card);color:var(--ink);border-radius:10px;overflow:hidden;font-size:15px}
-th,td{padding:8px 10px;text-align:left;border-bottom:1px solid #b9a77f;vertical-align:top}th{background:#d9c89f}
-td b{white-space:nowrap}
-@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px}.stack td{display:flow-root;border:0;padding:3px 10px;padding-inline-start:8.5em}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;font-weight:700}.stack td:empty{display:none}}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
+.tile{min-height:78px;border:0;border-radius:14px;color:#fff;font-size:17px;font-weight:700;text-align:left;padding:10px 12px;display:flex;gap:8px;align-items:center;box-shadow:0 5px 0 rgba(0,0,0,.25)}
+.tile .s{font-size:22px;flex:none}.tile.on{outline:4px solid #fff;outline-offset:-7px}.tile.dim{opacity:.35}.tile.good{outline:4px solid #ffd27a;outline-offset:-7px}
+@media(max-width:420px){.tiles{grid-template-columns:minmax(0,1fr)}}
+.tbar{height:10px;border-radius:5px;background:var(--line);overflow:hidden;margin:6px 0 4px}.tbar i{display:block;height:100%;background:var(--acc)}
+.code{font-size:clamp(56px,16vw,96px);letter-spacing:.12em;line-height:1;margin:6px 0}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.chips span{background:var(--chip);color:#fff;border-radius:20px;padding:4px 12px 4px 4px;font-weight:600;display:flex;align-items:center;gap:6px}
+.lb{list-style:none;padding:0;margin:8px 0}.lb li{display:flex;justify-content:space-between;align-items:center;gap:10px;background:color-mix(in srgb,var(--card) 60%,#fff);border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin:6px 0;font-weight:600}
+.lb li.me{background:#ffe7a3}.lb li span:first-child{display:flex;align-items:center;gap:8px}
+.pod{display:flex;align-items:flex-end;justify-content:center;gap:8px;margin:14px 0}.pod div{background:var(--chip);color:#fff;border-radius:12px 12px 0 0;padding:8px;width:31%;text-align:center;font-weight:700;overflow-wrap:anywhere}
+.big2{font-family:Oswald,Impact,sans-serif;font-size:clamp(40px,11vw,64px);line-height:1}
 </style>
+<section class="view" id="v-squad"><div class="card ticket" id="sqcard" aria-live="polite"></div><div class="ctl" id="sqctl"></div></section>
+<style>
+.lbt{width:100%;border-collapse:collapse;font-size:16px}
+.lbt th,.lbt td{padding:10px 8px;text-align:left;border-bottom:1px solid var(--line);vertical-align:middle}.lbt th{font-size:13px;color:var(--sub);text-transform:none}
+.lbt td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}.lbt tr.me td{background:#ffe7a3}
+.lbt .nm{display:flex;align-items:center;gap:8px;font-weight:700}
+.medal{font:700 18px Oswald,sans-serif;width:28px}
+.seg{display:flex;gap:6px;margin-bottom:12px}.seg button{flex:1;min-height:42px;border-radius:10px;border:2px solid color-mix(in srgb,var(--on) 35%,transparent);background:transparent;font-weight:700}.seg button[aria-pressed=true]{background:var(--card);color:var(--ink);border-color:var(--card)}
+@media(max-width:520px){.lbt .acc{display:none}}
+</style>
+<section class="view" id="v-board">
+<div class="seg" id="lbsort"><button data-s="correct" aria-pressed="true">Most correct</button><button data-s="seconds" aria-pressed="false">Most time studying</button></div>
+<div class="card" id="lbbody"></div>
+</section>
+<section class="view" id="v-suggest">
+<div class="card"><span class="tag">Suggest a question</span><h2>Think the board will ask something we're missing?</h2>
+<p class="hint">Fede reviews suggestions and adds the good ones to the game for everyone.</p>
+<label>Question<textarea id="sq-q" maxlength="300" placeholder="e.g. What is the minimum internal temp for reheated leftovers?"></textarea></label>
+<label>Correct answer(s), one per line<textarea id="sq-c" maxlength="400"></textarea></label>
+<label>Wrong answer choices, one per line (optional)<textarea id="sq-w" maxlength="400"></textarea></label>
+<label>Category<select class="sel" id="sq-lv"></select></label>
+<label>Source or note (optional)<input class="inp" id="sq-n" maxlength="160" placeholder="e.g. TB MED 530, ch. 3"></label>
+<div id="sq-m" style="font-weight:700;min-height:24px"></div>
+<div class="ctl"><button class="btn" id="sq-go">Send suggestion</button></div></div>
+<div class="card" style="margin-top:18px" id="sq-list"></div>
+</section>
+<style>#sheet h3{font-size:22px;margin:22px 0 8px}
+table{border-collapse:collapse}
+#v-sheet table{width:100%;background:var(--card);color:var(--ink);border-radius:12px;overflow:hidden;font-size:15px}
+#v-sheet th,#v-sheet td{padding:8px 10px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}#v-sheet th{background:color-mix(in srgb,var(--line) 60%,var(--card))}
+td b{white-space:nowrap}
+@media(max-width:600px){#v-sheet table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px}.stack td{display:flow-root;border:0;padding:3px 10px;padding-inline-start:8.5em}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;font-weight:700}.stack td:empty{display:none}}
+</style>
+<section class="view" id="v-sheet">
 <div id="sheet">
 <h3>Field kitchens</h3>
 <table class="stack"><thead><tr><th>Kitchen</th><th>Feeds</th><th>TM</th><th>Setup</th><th>Space / mover</th></tr></thead><tbody>
@@ -116,38 +187,47 @@ td b{white-space:nowrap}
 <tr><td><b>Danger zone</b></td><td>FDA Food Code: 41–135°F. Your study list uses 40°F and 140°F, so go with TB MED 530 for the board.</td></tr>
 <tr><td><b>MBU</b></td><td>58 lb fully fueled, 2-person lift</td></tr></tbody></table>
 </div>
+
+</section>
+<section class="view" id="v-admin"><div class="card" id="adm"></div></section>
+<p style="color:var(--mute);font-size:13px;margin-top:26px">Board questions use the crew's study list as given. Equipment, ration and temperature facts come from ATP 4-41 (2015), ATTP 4-41 (2010), FM 4-25.12, equipment fact sheets and the FDA Food Code. Check them against current manuals. Wrong answer choices were written for practice.</p>
+</div>
 <style>
-#cardsv,#squad{display:none}
-.sel{min-height:44px;font-size:16px;border-radius:8px;padding:0 10px;background:var(--hi);color:var(--ink);border:0;width:100%;margin-bottom:12px}
-.fcard{cursor:pointer}.fcard .hint{color:#5a4d33;font-size:14px;margin-top:8px}
-.fcard ul{margin:0;padding-left:1.2em}.fcard li{margin:3px 0}
-.inp{width:100%;min-height:48px;font-size:18px;border-radius:10px;border:2px solid #8f7d58;padding:0 12px;margin:6px 0 12px;background:#fffaf0;color:var(--ink)}
-.code{font-family:Oswald,Impact,sans-serif;font-size:clamp(56px,16vw,96px);letter-spacing:.12em;line-height:1;margin:6px 0}
-.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.chips span{background:#3d4a2e;color:#f4ecdb;border-radius:20px;padding:4px 12px;font-weight:600}
-.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
-.tile{min-height:78px;border:0;border-radius:12px;color:#fff;font-size:17px;font-weight:700;text-align:left;padding:10px 12px;display:flex;gap:8px;align-items:center;box-shadow:0 5px 0 rgba(0,0,0,.25)}
-.tile .s{font-size:22px;flex:none}.tile.on{outline:4px solid #fff;outline-offset:-7px}.tile.dim{opacity:.35}.tile.good{outline:4px solid #ffd27a;outline-offset:-7px}
-@media(max-width:420px){.tiles{grid-template-columns:minmax(0,1fr)}}
-.tbar{height:10px;border-radius:5px;background:#cdbb92;overflow:hidden;margin:6px 0 4px}.tbar i{display:block;height:100%;background:var(--acc)}
-.lb{list-style:none;padding:0;margin:8px 0}.lb li{display:flex;justify-content:space-between;gap:10px;background:#f8f1e1;border-radius:8px;padding:8px 12px;margin:6px 0;font-weight:600}
-.lb li.me{background:#ffd27a}
-.pod{display:flex;align-items:flex-end;justify-content:center;gap:8px;margin:14px 0}.pod div{background:#3d4a2e;color:#f4ecdb;border-radius:10px 10px 0 0;padding:8px;width:31%;text-align:center;font-weight:700;overflow-wrap:anywhere}
-.big2{font-family:Oswald,Impact,sans-serif;font-size:clamp(40px,11vw,64px);line-height:1}
+.overlay{position:fixed;inset:0;z-index:50;background:var(--pat),var(--bg);display:none;align-items:flex-start;justify-content:center;overflow:auto;padding:36px 16px}
+.overlay.on{display:flex}.overlay .card{width:100%;max-width:540px}
+.sheetbg{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.45);display:none;align-items:flex-end;justify-content:center}
+.sheetbg.on{display:flex}.sheetbg .card{width:100%;max-width:620px;border-radius:20px 20px 0 0;max-height:88vh;overflow:auto}
+.names{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+.names button{min-height:60px;border-radius:14px;border:0;background:var(--chip);color:#fff;font:700 20px Oswald,Impact,sans-serif;letter-spacing:.03em;display:flex;align-items:center;gap:10px;padding:0 12px}
+.names .av{background:rgba(255,255,255,.9)}
+.pin{width:100%;min-height:58px;font-size:28px;letter-spacing:.5em;text-align:center;border-radius:12px;border:2px solid var(--line);margin:8px 0;background:#fffdf8;color:var(--ink)}
+.avs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin:10px 0}
+.avs button{aspect-ratio:1;border-radius:14px;border:2px solid var(--line);background:#fffdf8;font-size:28px;line-height:1;display:grid;place-items:center}
+.avs button[aria-pressed=true]{border-color:var(--acc);background:#ffe7a3;transform:scale(1.05)}
+@media(max-width:400px){.avs{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.skins{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:10px 0}
+.skins button{border-radius:12px;border:2px solid var(--line);background:#fffdf8;padding:8px;text-align:left;font-weight:700;color:var(--ink);display:flex;align-items:center;gap:8px;min-height:52px}
+.skins button[aria-pressed=true]{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}
+.sw{flex:none;width:30px;height:30px;border-radius:8px;border:1px solid rgba(0,0,0,.2)}
+.adm-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--line)}
+.adm-row .who{display:flex;align-items:center;gap:8px;font-weight:700;flex:1 1 160px}
+.adm-row small{color:var(--sub);font-weight:400;display:block}
+.sug{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:10px 0;background:#fffdf8}
+.sug ul{margin:4px 0 4px 18px;padding:0}
 </style>
-<div id="cardsv">
-<select class="sel" id="fcset" aria-label="Card set"></select>
-<div class="stats" id="fcstats"></div>
-<div class="card fcard" id="fccard" aria-live="polite"></div>
-<div class="ctl" id="fcctl"></div>
-</div>
-<div id="squad"><div class="card" id="sqcard" aria-live="polite"></div><div class="ctl" id="sqctl"></div></div>
-<div id="lbv">
-<div class="tabs" id="lbsort"><button class="tab" data-s="correct" aria-pressed="true">Most correct</button><button class="tab" data-s="seconds" aria-pressed="false">Most time studying</button></div>
-<div id="lbbody"></div>
-</div>
-<p style="color:var(--mute);font-size:14px;margin-top:22px">Board questions use your study list as given. Equipment, ration and temperature facts come from ATP 4-41 (2015), ATTP 4-41 (2010), equipment fact sheets and the FDA Food Code. Check them against current manuals. Wrong answer choices were written for practice.</p>
-</div>
+<div class="overlay" id="who"><div class="card" id="whocard"></div></div>
+<div class="sheetbg" id="menu"><div class="card" id="menucard"></div></div>
 <script>{
+window.FB_CONFIG = {
+  apiKey: "AIzaSyDHZktVAc5w6L0peiCAXVB72nt-TAh76Ko",
+  authDomain: "study-bb2a7.firebaseapp.com",
+  databaseURL: "https://study-bb2a7-default-rtdb.firebaseio.com",
+  projectId: "study-bb2a7",
+  storageBucket: "study-bb2a7.firebasestorage.app",
+  messagingSenderId: "231326280509",
+  appId: "1:231326280509:web:ae9c6be87dd395c446f354"
+};
+const FB=window.FB_CONFIG;
 const B=[
 ["jr","multi","Which are Army Food Service publications?",["AR 30-22","DA Pam 30-22","TB MED 530"],["TC 3-20.40","AR 670-1"]],
 ["jr","multi","What must go on a food label?",["Name of food","Quantity","Date and time"],["Cook's rank","Walk-in cooler number"]],
@@ -229,245 +309,302 @@ const B=[
 ["smoke","one","Where is tobacco use (smoking or smokeless) allowed in DA-occupied workplaces?",["Only in designated smoking areas"],["Anywhere outdoors","In offices with the door closed","In the DFAC break room"],"AR 600-63. Smokeless tobacco counts too."],
 ["smoke","one","After using tobacco, what must a food handler do before going back to work?",["Wash their hands"],["Change their apron only","Use hand sanitizer only","Nothing if gloves are worn"]],
 ["smoke","multi","Which statements about smoking at a field kitchen site are correct?",["No smoking within 50 feet of fuel storage or the kitchen","No-smoking areas are designated and enforced","Wash hands after using tobacco"],["Smoking is fine at the serving line if the meal is over","Smoking is fine in the FSC tent"]]];
-const LBL={jr:"E1–E4",nco:"E5–E7",eq:"Field equipment",ak:"Assault Kitchen",food:"Rations & temps",dist:"Distances & field sanitation",smoke:"Smoking & tobacco"},W={jr:1,nco:3,eq:3,ak:3,food:2,dist:3,smoke:2};window.QB=B;window.QW=W;window.QL=LBL;
+const BASE=B.length;
+const LBL={jr:"E1–E4",nco:"E5–E7",eq:"Field equipment",ak:"Assault Kitchen",food:"Rations & temps",dist:"Distances & sanitation",smoke:"Smoking & tobacco"},W={jr:1,nco:3,eq:3,ak:3,food:2,dist:3,smoke:2,cust:3};
+LBL.cust="Crew suggestion";
+const ROSTER=["Allen","Avila","Bacon","Curry","Di-Trolio","Dorvilus","Erazo","Fede","Munoz","Paul"],ADMIN="Fede";
+const AV=["🧑‍🍳","🍳","🔪","🥘","🍲","🥩","🍗","🥓","🍔","🌮","🍕","🌶️","🧁","☕","🔥","🦅","🐺","🐻","🦁","🐍","💀","⭐","🎖️","🪖"];
+const SKINS=[["field","Field Kitchen","#3d4a2e","#efe4cb"],["castiron","Cast Iron","#1c1a19","#c94a16"],["whites","Chef's Whites","#ffffff","#c8102e"],["butcher","Butcher Block","#5e3a22","#f8edd6"],["tomato","Mess Hall","#8e1b16","#fff8ee"],["garnish","Basil & Lemon","#25432b","#f2c83c"]];
 const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const shuf=a=>{a=a.slice();for(let k=a.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[a[k],a[j]]=[a[j],a[k]]}return a};
-let H={};try{H=JSON.parse(localStorage.getItem("92gMiss")||"{}")}catch(e){}
-const saveH=()=>{try{localStorage.setItem("92gMiss",JSON.stringify(H))}catch(e){}};
-let L={};try{L=JSON.parse(localStorage.getItem("92gLess")||"{}")}catch(e){}
-const saveL=()=>{try{localStorage.setItem("92gLess",JSON.stringify(L))}catch(e){}};
-const wt=id=>W[B[id][0]]*(1+Math.min(H[id]||0,3))*(L[id]?0.15:1);
-let ALLOW=[],mode="endless",N=15,cur=null,sel=new Set(),done=false,t=0,right=0,streak=0,sched=new Map(),recent=[],miss=[],cat={},fixed=[];
+const LS={get:(k,d)=>{try{const v=localStorage.getItem(k);return v===null?d:v}catch(e){return d}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},del:k=>{try{localStorage.removeItem(k)}catch(e){}}};
+const fmtClock=s=>{s=Math.floor(s);const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return(h?h+":"+String(m).padStart(2,"0"):String(m).padStart(2,"0"))+":"+String(x).padStart(2,"0")};
+const fmtHM=s=>{s=Math.round(s||0);const h=Math.floor(s/3600),m=Math.floor(s%3600/60);return h?`${h}h ${m}m`:`${m}m`};
+
+/* ---------- Firebase ---------- */
+let fbp=null;
+function loadJs(src){return new Promise((ok,no)=>{const s=document.createElement("script");s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
+const fbReady=()=>fbp||(fbp=(async()=>{const v="10.12.2";if(!window.firebase)await loadJs(`https://cdn.jsdelivr.net/npm/firebase@${v}/firebase-app-compat.js`);if(!firebase.database)await loadJs(`https://cdn.jsdelivr.net/npm/firebase@${v}/firebase-database-compat.js`);if(!firebase.apps.length)firebase.initializeApp(FB);return firebase.database()})());
+const TS=()=>firebase.database.ServerValue.TIMESTAMP,INC=n=>firebase.database.ServerValue.increment(n);
+
+/* ---------- Identity ---------- */
+let ME=LS.get("92gMe","");if(!ROSTER.includes(ME))ME="";
+let USERS={},STATS={},PEERS={},SUGS={},CUST={};
+const avOf=n=>(USERS[n]&&USERS[n].avatar)||"🧑‍🍳";
+const isAdmin=()=>ME===ADMIN;
+async function hash(name,pin){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(name+":"+pin+":914crew"));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
+const who=$("who"),wc=$("whocard");
+function pickScreen(msg){who.classList.add("on");
+  wc.innerHTML=`<span class="tag">Connolly Crew</span><h2>Who are you?</h2><p>Pick your name to start. Your answers and study time count toward the crew leaderboard.</p>${msg?`<p style="color:var(--acc);font-weight:700">${esc(msg)}</p>`:""}<div class="names">${ROSTER.map(n=>`<button data-n="${esc(n)}"><span class="av s">${esc(avOf(n))}</span>${esc(n)}</button>`).join("")}</div>`;
+  wc.querySelectorAll(".names button").forEach(b=>b.onclick=()=>pinScreen(b.dataset.n))}
+async function pinScreen(name){if(!FB){login(name);return}
+  wc.innerHTML=`<span class="tag">${esc(name)}</span><h2>Checking…</h2>`;let stored=null;
+  try{const db=await fbReady();stored=(await db.ref("users/"+name+"/pin").once("value")).val()}catch(e){pickScreen("Couldn't connect. Check your signal and try again.");return}
+  const isNew=!stored;
+  wc.innerHTML=`<span class="tag">${esc(name)}</span><h2>${isNew?"Create your 4-digit PIN":"Enter your PIN"}</h2>${isNew?`<p class="hint">You'll use this PIN to sign in on any phone. Don't reuse a PIN from anything important.</p>`:""}
+   <input class="pin" id="p1" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" aria-label="PIN">${isNew?'<input class="pin" id="p2" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" aria-label="Confirm PIN" placeholder="again">':""}
+   <div id="pm" style="color:var(--acc);font-weight:700;min-height:24px"></div><div class="ctl"><button class="btn" id="pgo">${isNew?"Save PIN":"Sign in"}</button><button class="btn ghost" id="pbk">Back</button></div>`;
+  $("p1").focus();$("pbk").onclick=()=>pickScreen();
+  const go=async()=>{const a=$("p1").value.trim();if(!/^\d{4}$/.test(a)){$("pm").textContent="PIN must be 4 digits.";return}
+    if(isNew){if($("p2").value.trim()!==a){$("pm").textContent="PINs don't match.";return}
+      try{const db=await fbReady();await db.ref("users/"+name).update({pin:await hash(name,a),created:TS()});login(name,true)}catch(e){$("pm").textContent="Someone already set a PIN for this name. Go back and try again."}}
+    else{if(await hash(name,a)===stored)login(name);else{$("pm").textContent="Wrong PIN.";$("p1").value="";$("p1").focus()}}};
+  $("pgo").onclick=go;wc.querySelectorAll(".pin").forEach(i=>i.onkeydown=e=>{if(e.key==="Enter")go()})}
+function avatarScreen(first){who.classList.add("on");let pick=avOf(ME);
+  const draw=()=>{wc.innerHTML=`<span class="tag">${esc(ME)}</span><h2>${first?"Pick your icon":"Change your icon"}</h2><p class="hint">It shows next to your name on the leaderboard, in squad games and in the online list.</p><div class="avs">${AV.map(a=>`<button data-a="${a}" aria-pressed="${a===pick}" aria-label="Icon ${a}">${a}</button>`).join("")}</div><div class="ctl"><button class="btn" id="avgo">${first?"Let's go":"Save icon"}</button>${first?"":'<button class="btn ghost" id="avbk">Cancel</button>'}</div>`;
+    wc.querySelectorAll(".avs button").forEach(b=>b.onclick=()=>{pick=b.dataset.a;draw()});
+    $("avgo").onclick=async()=>{USERS[ME]=USERS[ME]||{};USERS[ME].avatar=pick;if(FB)try{const db=await fbReady();await db.ref("users/"+ME+"/avatar").set(pick);if(pres)pres.update({av:pick})}catch(e){}who.classList.remove("on");paintMe();renderOnline()};
+    if($("avbk"))$("avbk").onclick=()=>who.classList.remove("on")};draw()}
+function login(name,isNew){ME=name;LS.set("92gMe",name);who.classList.remove("on");paintMe();startPresence();
+  if(isNew||!(USERS[name]&&USERS[name].avatar))avatarScreen(true)}
+function logout(){studyStop();stopPresence();ME="";LS.del("92gMe");paintMe();pickScreen()}
+function paintMe(){$("mename").textContent=ME||"Sign in";$("meav").textContent=ME?avOf(ME):"👤";document.querySelector('[data-m=admin]').hidden=!isAdmin();renderOnline()}
+
+/* ---------- Profile menu & themes ---------- */
+const menu=$("menu"),mc=$("menucard");
+function openMenu(){if(!ME){pickScreen();return}const cur=document.documentElement.dataset.skin;
+  mc.innerHTML=`<div style="display:flex;align-items:center;gap:12px"><span class="av" style="width:52px;height:52px;font-size:30px;border:2px solid var(--line)">${esc(avOf(ME))}</span><div><h2 style="margin:0">${esc(ME)}</h2><span class="hint">${isAdmin()?"Admin · ":""}${STATS[ME]?`${STATS[ME].correct||0} correct · ${fmtHM(STATS[ME].seconds)} studied`:"No stats yet"}</span></div></div>
+  <h3>Kitchen theme</h3><div class="skins">${SKINS.map(([k,n,a,b])=>`<button data-k="${k}" aria-pressed="${k===cur}"><span class="sw" style="background:linear-gradient(135deg,${a} 50%,${b} 50%)"></span>${esc(n)}</button>`).join("")}</div>
+  <div class="ctl"><button class="btn ok" id="mav">Change icon</button><button class="btn ghost" id="mout">Switch user</button><button class="btn ghost" id="mx">Close</button></div>`;
+  mc.querySelectorAll(".skins button").forEach(b=>b.onclick=()=>{document.documentElement.dataset.skin=b.dataset.k;LS.set("92gSkin",b.dataset.k);openMenu()});
+  $("mav").onclick=()=>{menu.classList.remove("on");avatarScreen(false)};$("mout").onclick=()=>{menu.classList.remove("on");logout()};$("mx").onclick=()=>menu.classList.remove("on");
+  menu.classList.add("on")}
+$("mebtn").onclick=openMenu;menu.onclick=e=>{if(e.target===menu)menu.classList.remove("on")};
+
+/* ---------- Study clock ---------- */
+const S={on:false,seg:0,last:0,sess:0,pend:0};
+function studyStart(){if(S.on||!ME)return;S.on=true;S.seg=S.last=Date.now();drawClock()}
+function studyAnswer(){if(!S.on)studyStart();S.last=Date.now()}
+function studyStop(at){if(!S.on)return;at=Math.min(at||Date.now(),Date.now());const s=Math.max(0,(at-S.seg)/1000);S.sess+=s;S.pend+=s;S.on=false;flush();drawClock()}
+function checkpoint(){if(!S.on)return;const n=Date.now();S.sess+=(n-S.seg)/1000;S.pend+=(n-S.seg)/1000;S.seg=n}
+async function flush(){if(!ME||!FB||S.pend<1)return;const s=Math.round(S.pend);S.pend-=s;try{const db=await fbReady();await db.ref("stats/"+ME).update({seconds:INC(s)})}catch(e){S.pend+=s}}
+function drawClock(){const t=S.sess+(S.on?(Date.now()-S.seg)/1000:0),idle=S.on?Math.max(0,60-Math.floor((Date.now()-S.last)/1000)):0;
+  document.querySelectorAll(".clk").forEach(e=>e.textContent=fmtClock(t));
+  document.querySelectorAll(".cst").forEach(e=>e.textContent=S.on?(idle<=20?`Studying · pauses in ${idle}s without an answer`:"Studying"):"Paused · answer a question or press Start");
+  document.querySelectorAll(".startb").forEach(b=>b.hidden=S.on)}
+document.querySelectorAll(".startb").forEach(b=>b.onclick=studyStart);
+setInterval(()=>{if(S.on&&Date.now()-S.last>60000)studyStop(S.last+60000);drawClock()},1000);
+setInterval(()=>{checkpoint();flush()},60000);
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")studyStop()});
+function recordAnswer(ok){studyAnswer();if(!ME||!FB)return;fbReady().then(db=>db.ref("stats/"+ME).update({answered:INC(1),correct:INC(ok?1:0),last:TS()})).catch(()=>{})}
+
+/* ---------- Presence ---------- */
+let pres=null,conn=null,peerRef=null,curMode="Endless";
+const MODES={endless:"Endless",mine:"My 18",15:"Quick 15",25:"Board 25",cards:"Flashcards",squad:"Squad game",sheet:"Cheat sheet",board:"Leaderboard",suggest:"Suggesting",admin:"Admin"};
+async function startPresence(){if(!FB||!ME)return;try{const db=await fbReady();stopPresence();pres=db.ref("presence/"+ME);
+  conn=db.ref(".info/connected");conn.on("value",s=>{if(s.val()){pres.onDisconnect().remove();pres.set({mode:curMode,av:avOf(ME),since:TS()})}});
+  peerRef=db.ref("presence");peerRef.on("value",s=>{PEERS=s.val()||{};renderOnline();if(view==="board")drawBoard()})}catch(e){}}
+function stopPresence(){if(pres){pres.remove();pres.onDisconnect().cancel()}if(conn)conn.off();if(peerRef)peerRef.off();pres=conn=peerRef=null;PEERS={}}
+function renderOnline(){const el=$("online");if(!ME){el.innerHTML="";return}const o=Object.entries(PEERS).filter(([n])=>n!==ME);
+  el.innerHTML=o.length?`<span class="dot"></span><span style="flex:none">Online now</span>`+o.map(([n,p])=>`<span class="p"><span class="av s">${esc(avOf(n))}</span>${esc(n)} <small>${esc(p&&p.mode||"")}</small></span>`).join(""):`<span style="flex:none">Nobody else from the crew is online right now.</span>`}
+
+/* ---------- Shared listeners ---------- */
+async function listen(){if(!FB)return;try{const db=await fbReady();
+  db.ref("users").on("value",s=>{const v=s.val()||{};USERS={};for(const n in v)USERS[n]={avatar:v[n].avatar,hasPin:!!v[n].pin};paintMe();if(who.classList.contains("on")&&wc.querySelector(".names"))pickScreen();if(view==="admin")drawAdmin();if(view==="board")drawBoard()});
+  db.ref("stats").on("value",s=>{STATS=s.val()||{};if(view==="board")drawBoard();if(view==="admin")drawAdmin()});
+  db.ref("suggestions").on("value",s=>{SUGS=s.val()||{};if(view==="suggest")drawSugList();if(view==="admin")drawAdmin()});
+  db.ref("custom").on("value",s=>{CUST=s.val()||{};B.length=BASE;for(const k in CUST){const c=CUST[k];if(c&&c.q&&c.c)B.push(["cust",c.c.length>1?"multi":"one",c.q,c.c,c.w||[],c.note||"",k])}fcFill();if(view==="admin")drawAdmin()})}catch(e){}}
+
+/* ---------- Solo quiz ---------- */
+let H={};try{H=JSON.parse(LS.get("92gMiss","{}"))}catch(e){}
+let L={};try{L=JSON.parse(LS.get("92gLess","{}"))}catch(e){}
+const key=i=>B[i][6]||i,saveH=()=>LS.set("92gMiss",JSON.stringify(H)),saveL=()=>LS.set("92gLess",JSON.stringify(L));
+const wt=id=>(W[B[id][0]]||1)*(1+Math.min(H[key(id)]||0,3))*(L[key(id)]?0.15:1);
+let ALLOW=[],mode="endless",N=15,cur=null,sel=new Set(),done=false,t=0,right=0,streak=0,sched=new Map(),recent=[],miss=[],cat={},fixed=[],qtLimit=+LS.get("92gQT","0"),qDead=0,timedOut=false;
+$("qtsel").value=String(qtLimit);$("qtsel").onchange=e=>{qtLimit=+e.target.value;LS.set("92gQT",qtLimit);if(cur&&!done)armQ()};
 function mk(id,re){const[lv,ty,q,c,w,note]=B[id];return{id,lv,ty,q,note,re,opts:shuf([...c.map(x=>({t:x,ok:1})),...w.map(x=>({t:x,ok:0}))])}}
 function wpick(ids){let tot=ids.reduce((s,i)=>s+wt(i),0),r=Math.random()*tot;for(const i of ids){if((r-=wt(i))<=0)return i}return ids[ids.length-1]}
 function nextEndless(){const due=[...sched].filter(([,s])=>s.due<=t).sort((a,b)=>a[1].due-b[1].due);
-  if(due.length){const[id,s]=due[0];return mk(id,s.stage)}
+  if(due.length&&B[due[0][0]]){const[id,s]=due[0];return mk(id,s.stage)}
   const all=ALLOW.length?ALLOW:B.map((_,i)=>i),rc=recent.slice(-Math.min(6,all.length-2));
   let pool=all.filter(i=>!rc.includes(i)&&!sched.has(i));if(!pool.length)pool=all.filter(i=>!rc.includes(i));if(!pool.length)pool=all;
   return mk(wpick(pool),0)}
 function start(){t=0;right=0;streak=0;sched=new Map();recent=[];miss=[];cat={};
-  if(mode!=="endless"){const ids=B.map((_,i)=>i);fixed=[];while(fixed.length<Math.min(N,ids.length)){const p=wpick(ids);ids.splice(ids.indexOf(p),1);fixed.push(p)}}
-  load()}
-function load(){sel=new Set();done=false;if(mode==="endless")cur=nextEndless();else cur=t<fixed.length?mk(fixed[t],0):null;render()}
+  if(mode!=="endless"){const ids=B.map((_,i)=>i);fixed=[];while(fixed.length<Math.min(N,ids.length)){const p=wpick(ids);ids.splice(ids.indexOf(p),1);fixed.push(p)}}load()}
+function load(){sel=new Set();done=false;timedOut=false;cur=mode==="endless"?nextEndless():(t<fixed.length?mk(fixed[t],0):null);render();armQ()}
+function armQ(){qDead=(mode==="endless"&&qtLimit&&cur&&!done)?Date.now()+qtLimit*1000:0;tickQ()}
+function tickQ(){const b=$("qbi");if(!b)return;if(!qDead){b.parentNode.style.display="none";return}b.parentNode.style.display="";const rem=Math.max(0,qDead-Date.now());b.style.width=(rem/(qtLimit*1000)*100)+"%";if(rem<=0&&!done){timedOut=true;check()}}
+setInterval(tickQ,200);
+$("qtw").style.display="";
 function stats(){const ans=t,pct=ans?Math.round(right/ans*100):0;
-  if(mode==="endless"){$("barw").style.display="none";$("stats").innerHTML=`<span>Answered ${ans} · ${pct}%</span><span>Streak ${streak} · Review queue ${sched.size}</span>`}
-  else{$("barw").style.display="";$("prog").style.width=(t/fixed.length*100)+"%";$("stats").innerHTML=`<span>Question ${Math.min(t+1,fixed.length)} of ${fixed.length}</span><span>Score ${right}/${t}</span>`}}
+  if(mode==="endless"){$("barw").style.display="none";$("stats").innerHTML=`<span>Answered ${ans} · ${pct}%</span><span>Streak ${streak}${streak>=3?" 🔥":""} · Review queue ${sched.size}</span>`}
+  else{$("barw").style.display="";$("prog").style.width=(t/fixed.length*100)+"%";$("stats").innerHTML=`<span>Question ${Math.min(t+1,fixed.length)} of ${fixed.length}</span><span>Score ${right}/${t}</span>`}
+  $("qtw").style.display=mode==="endless"?"":"none"}
 function render(){stats();if(!cur)return finish();const d=cur;
-  $("card").className="card"+(d.ty==="multi"?" multi":"");
-  $("card").innerHTML=`<span class="tag">${LBL[d.lv]}</span>${d.re?`<span class="tag re">${d.re===1?"Re-ask: you missed this":"Check-back"}</span>`:""}${d.ty==="multi"?'<span class="tag all">Select all that apply</span>':""}<h2>${esc(d.q)}</h2>`+
+  $("card").className="card ticket"+(d.ty==="multi"?" multi":"");
+  $("card").innerHTML=`<div class="qbar" style="display:none"><i id="qbi"></i></div><span class="tag">${esc(LBL[d.lv]||"")}</span>${d.re?`<span class="tag re">${d.re===1?"Re-ask: you missed this":"Check-back"}</span>`:""}${d.ty==="multi"?'<span class="tag all">Select all that apply</span>':""}<h2>${esc(d.q)}</h2>`+
    d.opts.map((o,k)=>{let c="opt";if(done){if(sel.has(k))c+=o.ok?" right":" wrong";else if(o.ok)c+=" missed"}else if(sel.has(k))c+=" sel";
      return `<button class="${c}" data-k="${k}"${done?" disabled":""} aria-pressed="${sel.has(k)}"><span class="box"></span><span>${esc(o.t)}</span></button>`}).join("")+(done?fb(d):"");
-  $("card").querySelectorAll(".opt").forEach(b=>b.onclick=()=>{const k=+b.dataset.k;if(d.ty==="one"){sel=new Set([k]);check()}else{sel.has(k)?sel.delete(k):sel.add(k);render()}});
-  const end="";
-  $("ctl").innerHTML=(done?`<button class="btn" id="nx">Next question</button><button class="btn ghost" id="less">${L[d.id]?"Undo: show normally":"See this question less"}</button>`:d.ty==="multi"?`<button class="btn" id="sub"${sel.size?"":" disabled"}>Lock in answer</button>`:"")+end;
-  if(done){$("nx").onclick=()=>{t++;load()};$("less").onclick=()=>{if(L[d.id])delete L[d.id];else{L[d.id]=1;sched.delete(d.id)}saveL();render()}}else if($("sub"))$("sub").onclick=check;if($("stop"))$("stop").onclick=()=>{cur=null;finish()}}
+  $("card").querySelectorAll(".opt").forEach(b=>b.onclick=()=>{const k=+b.dataset.k;if(d.ty==="one"){sel=new Set([k]);check()}else{sel.has(k)?sel.delete(k):sel.add(k);render();tickQ()}});
+  $("ctl").innerHTML=done?`<button class="btn" id="nx">Next question</button><button class="btn ghost" id="less">${L[key(d.id)]?"Undo: show normally":"See this question less"}</button>`:d.ty==="multi"?`<button class="btn" id="sub"${sel.size?"":" disabled"}>Lock in answer</button>`:"";
+  if(done){$("nx").onclick=()=>{t++;load()};$("less").onclick=()=>{const k=key(d.id);if(L[k])delete L[k];else{L[k]=1;sched.delete(d.id)}saveL();render()}}else if($("sub"))$("sub").onclick=()=>check()}
 const ok=d=>d.opts.every((o,k)=>!!o.ok===sel.has(k));
-function fb(d){const g=ok(d),ans=d.opts.filter(o=>o.ok).map(o=>esc(o.t)).join("; ");
-  let nx="";if(mode==="endless"){const s=sched.get(d.id);nx=s?(s.stage===1?"This one comes back in a few questions.":"Coming back later to check it stuck."):"";}
-  return `<div class="fb"><b>${g?"Correct!":"Not quite."}</b>${g?"":"Answer: "+ans}${d.note?`<small>${esc(d.note)}</small>`:""}${nx?`<small><i>${nx}</i></small>`:""}</div>`}
-function check(){const d=cur;done=true;const g=ok(d);window.recordAnswer&&window.recordAnswer(g);cat[d.lv]=cat[d.lv]||[0,0];cat[d.lv][1]++;
-  if(g){right++;streak++;cat[d.lv][0]++}else{streak=0;miss.push(d);H[d.id]=(H[d.id]||0)+1;saveH()}
+function fb(d){const g=!timedOut&&ok(d),ans=d.opts.filter(o=>o.ok).map(o=>esc(o.t)).join("; ");let nx="";
+  if(mode==="endless"){const s=sched.get(d.id);nx=s?(s.stage===1?"This one comes back in a few questions.":"Coming back later to check it stuck."):""}
+  return `<div class="fb"><b>${g?"Correct!":timedOut?"Time's up.":"Not quite."}</b>${g?"":"Answer: "+ans}${d.note?`<small>${esc(d.note)}</small>`:""}${nx?`<small><i>${nx}</i></small>`:""}</div>`}
+function check(){if(done)return;const d=cur;done=true;qDead=0;const g=!timedOut&&ok(d);recordAnswer(g);cat[d.lv]=cat[d.lv]||[0,0];cat[d.lv][1]++;
+  if(g){right++;streak++;cat[d.lv][0]++}else{streak=0;miss.push(d);const k=key(d.id);H[k]=(H[k]||0)+1;saveH()}
   if(mode==="endless"){const s=sched.get(d.id);
-    if(!g)sched.set(d.id,{due:t+3,stage:1});
-    else if(s&&s.stage===1)sched.set(d.id,{due:t+10,stage:2});
-    else if(s&&s.stage===2)sched.set(d.id,{due:t+25,stage:3});
-    else if(s)sched.delete(d.id);
+    if(!g)sched.set(d.id,{due:t+3,stage:1});else if(s&&s.stage===1)sched.set(d.id,{due:t+10,stage:2});else if(s&&s.stage===2)sched.set(d.id,{due:t+25,stage:3});else if(s)sched.delete(d.id);
     recent.push(d.id);if(recent.length>6)recent.shift()}
-  else if(g&&H[d.id])H[d.id]=Math.max(0,H[d.id]-1),saveH();
+  else if(g&&H[key(d.id)]){H[key(d.id)]--;saveH()}
   render()}
-function finish(){const n=Math.max(t,1),p=Math.round(right/n*100);$("barw").style.display="none";
-  $("stats").innerHTML=`<span>Session complete</span>`;$("card").className="card";
-  const seen=new Set();const um=miss.filter(d=>!seen.has(d.id)&&seen.add(d.id));
-  $("card").innerHTML=`<div class="done"><span class="tag">Board results</span><div class="big">${right}/${t}</div><h2>${p>=90?"Ready for the board.":p>=70?"Solid. Drill the misses.":"Keep drilling, Sergeant."}</h2>
-   <div class="brk">${Object.keys(cat).map(k=>`<div>${LBL[k]}: ${cat[k][0]}/${cat[k][1]}</div>`).join("")}</div></div>`+
+function finish(){studyStop();const n=Math.max(t,1),p=Math.round(right/n*100);$("barw").style.display="none";$("stats").innerHTML=`<span>Round complete</span>`;$("card").className="card ticket";
+  const seen=new Set(),um=miss.filter(d=>!seen.has(d.id)&&seen.add(d.id));
+  $("card").innerHTML=`<div class="done"><span class="tag">Board results</span><div class="big">${right}/${t}</div><h2>${p>=90?"Ready for the board.":p>=70?"Solid. Drill the misses.":"Keep drilling."}</h2><div class="brk">${Object.keys(cat).map(k=>`<div>${esc(LBL[k])}: ${cat[k][0]}/${cat[k][1]}</div>`).join("")}</div></div>`+
    (um.length?`<div class="rev"><b>Review your misses</b><ul>${um.map(d=>`<li>${esc(d.q)}<br><b>${d.opts.filter(o=>o.ok).map(o=>esc(o.t)).join("; ")}</b></li>`).join("")}</ul></div>`:"");
   $("ctl").innerHTML=`<button class="btn" id="again">Start again</button>`;$("again").onclick=start}
-document.querySelectorAll("#modes .tab").forEach(b=>b.onclick=()=>{document.querySelectorAll("#modes .tab").forEach(x=>x.setAttribute("aria-pressed",x===b));
-  const m=b.dataset.m,v=m==="sheet"?"sheet":m==="cards"?"cardsv":m==="squad"?"squad":m==="board"?"lbv":"play";["play","sheet","cardsv","squad","lbv"].forEach(x=>{const e=$(x);if(e)e.style.display=x===v?"block":"none"});
-  if(v==="cardsv"&&window.cardsStart)window.cardsStart();if(v==="squad"&&window.squadStart)window.squadStart();if(v==="lbv"&&window.boardStart)window.boardStart();if(v!=="play")return;
-  if(m!=="sheet"){mode=m==="endless"||m==="mine"?"endless":"fixed";ALLOW=m==="mine"?B.map((_,i)=>i).filter(i=>i<18):[];N=+m||15;start()}});
-start();
-}</script><script>
-/* Paste the Firebase config here to turn on Squad game. Not a secret: Firebase web configs are public by design. */
-window.FB_CONFIG = {
-  apiKey: "AIzaSyDHZktVAc5w6L0peiCAXVB72nt-TAh76Ko",
-  authDomain: "study-bb2a7.firebaseapp.com",
-  databaseURL: "https://study-bb2a7-default-rtdb.firebaseio.com",
-  projectId: "study-bb2a7",
-  storageBucket: "study-bb2a7.firebasestorage.app",
-  messagingSenderId: "231326280509",
-  appId: "1:231326280509:web:ae9c6be87dd395c446f354"
-};
-</script>
-<script>{
-const QB=window.QB,QL=window.QL,QW=window.QW,FB=window.FB_CONFIG;
-const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const shuf=a=>{a=a.slice();for(let k=a.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[a[k],a[j]]=[a[j],a[k]]}return a};
-const SETS={all:["Everything (E5–E7 heavy)",()=>true],mine:["My 18 board questions",(q,i)=>i<18],nco:["E5–E7 board questions",q=>q[0]==="nco"],equip:["Kitchens, AK & FSC",q=>q[0]==="eq"||q[0]==="ak"],san:["Distances, sanitation & smoking",q=>q[0]==="dist"||q[0]==="smoke"],food:["Rations & temps",q=>q[0]==="food"],jr:["E1–E4 questions",q=>q[0]==="jr"]};
-const ids=k=>QB.map((q,i)=>i).filter(i=>SETS[k][1](QB[i],i));
-const opts=k=>Object.keys(SETS).map(x=>`<option value="${x}"${x===k?" selected":""}>${esc(SETS[x][0])}</option>`).join("");
 
 /* ---------- Flashcards ---------- */
+const SETS={all:["Everything",()=>true],mine:["My 18 board questions",(q,i)=>i<18],nco:["E5–E7 board questions",q=>q[0]==="nco"],equip:["Kitchens, AK & FSC",q=>q[0]==="eq"||q[0]==="ak"],san:["Distances, sanitation & smoking",q=>q[0]==="dist"||q[0]==="smoke"],food:["Rations & temps",q=>q[0]==="food"],jr:["E1–E4 questions",q=>q[0]==="jr"],cust:["Crew suggestions",q=>q[0]==="cust"]};
+const idsOf=k=>B.map((q,i)=>i).filter(i=>SETS[k][1](B[i],i));
+const optsHtml=k=>Object.keys(SETS).map(x=>`<option value="${x}"${x===k?" selected":""}>${esc(SETS[x][0])}</option>`).join("");
+function fcFill(){const v=$("fcset").value||"all";$("fcset").innerHTML=optsHtml(v)}
+fcFill();$("fcset").onchange=()=>cardsStart();
 let fc=[],fi=0,flip=false,know=0,learn=[];
-$("fcset").innerHTML=opts("all");$("fcset").onchange=()=>window.cardsStart();
-window.cardsStart=list=>{fc=list||shuf(ids($("fcset").value));fi=0;flip=false;know=0;learn=[];fr()};
+function cardsStart(list){fc=list||shuf(idsOf($("fcset").value||"all"));fi=0;flip=false;know=0;learn=[];fr()}
 function fr(){const n=fc.length;$("fcstats").innerHTML=`<span>Card ${Math.min(fi+1,n)} of ${n}</span><span>Know it ${know} · Still learning ${learn.length}</span>`;
-  if(fi>=n){$("fccard").onclick=null;$("fccard").innerHTML=`<div class="done"><span class="tag">Set complete</span><div class="big">${know}/${n}</div><h2>${learn.length?"Run the ones you're still learning.":"You know this whole set."}</h2></div>`;
+  if(fi>=n){studyStop();$("fccard").onclick=null;$("fccard").innerHTML=`<div class="done"><span class="tag">Set complete</span><div class="big">${know}/${n}</div><h2>${learn.length?"Run the ones you're still learning.":"You know this whole set."}</h2></div>`;
     $("fcctl").innerHTML=(learn.length?`<button class="btn" id="fcl">Study ${learn.length} again</button>`:"")+`<button class="btn ghost" id="fcr">Restart set</button>`;
-    if($("fcl")){const l=learn.slice();$("fcl").onclick=()=>window.cardsStart(shuf(l))}$("fcr").onclick=()=>window.cardsStart();return}
-  const[lv,ty,q,c,w,note]=QB[fc[fi]];
-  $("fccard").innerHTML=`<span class="tag">${esc(QL[lv])}</span><h2>${esc(q)}</h2>`+(flip?`<div class="fb"><ul>${c.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>${note?`<small>${esc(note)}</small>`:""}</div>`:`<div class="hint">Say it out loud, then tap to flip.</div>`);
+    if($("fcl")){const l=learn.slice();$("fcl").onclick=()=>cardsStart(shuf(l))}$("fcr").onclick=()=>cardsStart();return}
+  const[lv,ty,q,c,w,note]=B[fc[fi]];
+  $("fccard").innerHTML=`<span class="tag">${esc(LBL[lv]||"")}</span><h2>${esc(q)}</h2>`+(flip?`<div class="fb"><ul>${c.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>${note?`<small>${esc(note)}</small>`:""}</div>`:`<p class="hint">Say it out loud, then tap to flip.</p>`);
   $("fccard").onclick=()=>{flip=!flip;fr()};
-  $("fcctl").innerHTML=flip?`<button class="btn ghost" id="fcs">Still learning</button><button class="btn" id="fck" style="background:var(--ok)">Know it</button>`:`<button class="btn" id="fcf">Flip card</button>`;
-  if(flip){$("fcs").onclick=()=>{window.recordAnswer&&window.recordAnswer(false);learn.push(fc[fi]);fi++;flip=false;fr()};$("fck").onclick=()=>{window.recordAnswer&&window.recordAnswer(true);know++;fi++;flip=false;fr()}}else $("fcf").onclick=()=>{flip=true;fr()}}
+  $("fcctl").innerHTML=flip?`<button class="btn ghost" id="fcs">Still learning</button><button class="btn ok" id="fck">Know it</button>`:`<button class="btn" id="fcf">Flip card</button>`;
+  if(flip){$("fcs").onclick=()=>{recordAnswer(false);learn.push(fc[fi]);fi++;flip=false;fr()};$("fck").onclick=()=>{recordAnswer(true);know++;fi++;flip=false;fr()}}else $("fcf").onclick=()=>{flip=true;fr()}}
 
 /* ---------- Squad game ---------- */
 const COL=["#e21b3c","#1368ce","#c98a00","#26890c","#864cbf","#0a8f8f","#c7417b","#55524a"],SH=["▲","◆","●","■","★","⬟","✚","⬢"];
-const card=$("sqcard"),ctl=$("sqctl");let recQ="",db=null,off=0,room=null,R=null,code="",role="",tick=null,mySel=new Set(),selQ=-1,busy=false;
-let me="";try{me=localStorage.getItem("92gPid")||""}catch(e){}if(!me){me="p"+Math.random().toString(36).slice(2,10);try{localStorage.setItem("92gPid",me)}catch(e){}}
+const card=$("sqcard"),sctl=$("sqctl");let db=null,off=0,room=null,R=null,code="",role="",tick=null,mySel=new Set(),selQ=-1,busy=false,recQ="";
+let pid=LS.get("92gPid","");if(!pid){pid="p"+Math.random().toString(36).slice(2,10);LS.set("92gPid",pid)}
 const now=()=>Date.now()+off,sameSet=(a,b)=>a.length===b.length&&a.every(x=>b.includes(x));
-function loadJs(src){return new Promise((ok,no)=>{const s=document.createElement("script");s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
-async function init(){if(db)return;db=await window.fbReady();db.ref(".info/serverTimeOffset").on("value",s=>off=s.val()||0)}
+async function sinit(){if(db)return;db=await fbReady();db.ref(".info/serverTimeOffset").on("value",s=>off=s.val()||0)}
 function leave(){if(room)room.off();room=null;R=null;clearInterval(tick);tick=null;role="";code=""}
-window.squadStart=()=>{leave();home()};
-function home(){card.className="card";
-  if(!FB){card.innerHTML=`<span class="tag">Squad game</span><h2>Almost ready</h2><p>Squad game turns on once the game is hosted with its Firebase key. Everything else on this page works now.</p>`;ctl.innerHTML="";return}
-  card.innerHTML=`<span class="tag">Squad game</span><h2>Kahoot-style board drill</h2><p>One phone hosts and shows the questions. Everyone else joins with the room code and a nickname. Fast right answers score more, and streaks add bonus points.</p>`;
-  ctl.innerHTML=`<button class="btn" id="sh">Host a game</button><button class="btn" id="sj" style="background:#1368ce">Join a game</button><button class="btn ghost" id="sl">All-time leaderboard</button>`;
+function squadStart(){leave();shome()}
+function shome(){card.className="card ticket";
+  if(!FB){card.innerHTML=`<span class="tag">Squad game</span><h2>Almost ready</h2><p>Squad game turns on once the game is hosted with its Firebase key.</p>`;sctl.innerHTML="";return}
+  card.innerHTML=`<span class="tag">Squad game</span><h2>Kahoot-style board drill</h2><p>One phone hosts and shows the questions. Everyone else joins with the room code. Fast right answers score more, and streaks add bonus points.</p>`;
+  sctl.innerHTML=`<button class="btn" id="sh">Host a game</button><button class="btn blue" id="sj">Join a game</button><button class="btn ghost" id="sl">Squad game wins</button>`;
   $("sh").onclick=hostSetup;$("sj").onclick=joinForm;$("sl").onclick=allTime}
-function err(e){card.innerHTML=`<span class="tag">Squad game</span><h2>Couldn't connect</h2><p>Check your signal and try again.</p><small>${esc(e&&e.message||e)}</small>`;ctl.innerHTML=`<button class="btn" id="bk">Back</button>`;$("bk").onclick=window.squadStart}
-
-/* Host */
+function serr(e){card.innerHTML=`<span class="tag">Squad game</span><h2>Couldn't connect</h2><p>Check your signal and try again.</p><small>${esc(e&&e.message||e)}</small>`;sctl.innerHTML=`<button class="btn" id="bk">Back</button>`;$("bk").onclick=squadStart}
 function hostSetup(){card.innerHTML=`<span class="tag">Host a game</span><h2>Set up the round</h2>
-  <label>Questions from<select class="sel" id="hs">${opts("all")}</select></label>
+  <label>Questions from<select class="sel" id="hs">${optsHtml("all")}</select></label>
   <label>Number of questions<select class="sel" id="hn"><option>10</option><option selected>15</option><option>20</option></select></label>
   <label>Seconds per question<select class="sel" id="ht"><option>15</option><option selected>20</option><option>30</option><option>45</option></select></label>`;
-  ctl.innerHTML=`<button class="btn" id="hc">Create room</button><button class="btn ghost" id="bk">Back</button>`;$("bk").onclick=home;
-  $("hc").onclick=async()=>{if(busy)return;busy=true;$("hc").disabled=true;try{await createRoom($("hs").value,+$("hn").value,+$("ht").value)}catch(e){err(e)}busy=false}}
-function pickW(list,n){const pool=list.slice(),out=[];while(out.length<n&&pool.length){let t=pool.reduce((s,i)=>s+QW[QB[i][0]],0),r=Math.random()*t,k=0;while(k<pool.length-1&&(r-=QW[QB[pool[k]][0]])>0)k++;out.push(pool.splice(k,1)[0])}return out}
-async function createRoom(set,n,limit){await init();
-  const qs=pickW(ids(set),n).map(i=>{const[lv,ty,q,c,w]=QB[i];const o=shuf([...c.map(t=>({t,ok:1})),...w.map(t=>({t,ok:0}))]);return{q,ty,lv,o:o.map(x=>x.t),ok:o.map((x,k)=>x.ok?k:-1).filter(k=>k>=0)}});
-  const L="ABCDEFGHJKLMNPQRSTUVWXYZ";let c="";for(let tries=0;tries<20;tries++){c=Array.from({length:4},()=>L[Math.floor(Math.random()*L.length)]).join("");const s=await db.ref("rooms/"+c+"/state").once("value");if(!s.exists())break}
-  await db.ref("rooms/"+c).set({state:"lobby",q:0,limit,n:qs.length,questions:qs,created:firebase.database.ServerValue.TIMESTAMP});
-  role="host";code=c;room=db.ref("rooms/"+c);room.on("value",s=>{R=s.val();if(R)hostRender()});
-  tick=setInterval(hostTick,250)}
+  sctl.innerHTML=`<button class="btn" id="hc">Create room</button><button class="btn ghost" id="bk">Back</button>`;$("bk").onclick=shome;
+  $("hc").onclick=async()=>{if(busy)return;busy=true;$("hc").disabled=true;try{await createRoom($("hs").value,+$("hn").value,+$("ht").value)}catch(e){serr(e)}busy=false}}
+function pickW(list,n){const pool=list.slice(),out=[];while(out.length<n&&pool.length){let tt=pool.reduce((s,i)=>s+(W[B[i][0]]||1),0),r=Math.random()*tt,k=0;while(k<pool.length-1&&(r-=(W[B[pool[k]][0]]||1))>0)k++;out.push(pool.splice(k,1)[0])}return out}
+async function createRoom(set,n,limit){await sinit();
+  const qs=pickW(idsOf(set),n).map(i=>{const[lv,ty,q,c,w]=B[i];const o=shuf([...c.map(x=>({t:x,ok:1})),...w.map(x=>({t:x,ok:0}))]);return{q,ty,lv,o:o.map(x=>x.t),ok:o.map((x,k)=>x.ok?k:-1).filter(k=>k>=0)}});
+  if(!qs.length)throw new Error("No questions in that set yet.");
+  const Lt="ABCDEFGHJKLMNPQRSTUVWXYZ";let c="";for(let tries=0;tries<20;tries++){c=Array.from({length:4},()=>Lt[Math.floor(Math.random()*Lt.length)]).join("");if(!(await db.ref("rooms/"+c+"/state").once("value")).exists())break}
+  await db.ref("rooms/"+c).set({state:"lobby",q:0,limit,n:qs.length,questions:qs,host:ME||"",created:TS()});
+  role="host";code=c;room=db.ref("rooms/"+c);room.on("value",s=>{R=s.val();if(R)hostRender()});tick=setInterval(hostTick,250)}
 const players=()=>Object.entries((R&&R.players)||{}).map(([id,p])=>({id,...p}));
 const ranked=()=>players().sort((a,b)=>(b.score||0)-(a.score||0));
 const answers=()=>(R.answers&&R.answers[R.q])||{};
+const pav=p=>`<span class="av s">${esc(p.av||"🧑‍🍳")}</span>`;
 function hostRender(){const ps=players();
-  if(R.state==="lobby"){card.innerHTML=`<div class="done"><span class="tag">Room code</span><div class="code">${esc(code)}</div><p>Open this page, tap <b>Squad game → Join a game</b>, and enter the code.</p></div><b>${ps.length} joined</b><div class="chips">${ps.map(p=>`<span>${esc(p.name)}</span>`).join("")}</div>`;
-    ctl.innerHTML=`<button class="btn" id="go"${ps.length?"":" disabled"}>Start game</button><button class="btn ghost" id="bk">Cancel</button>`;$("go").onclick=()=>startQ(0);$("bk").onclick=()=>{room.remove();window.squadStart()};return}
+  if(R.state==="lobby"){card.innerHTML=`<div class="done"><span class="tag">Room code</span><div class="code">${esc(code)}</div><p>Open <b>tinyurl.com/914thConCrew</b>, tap <b>Squad game → Join a game</b>, and enter the code.</p></div><b>${ps.length} joined</b><div class="chips">${ps.map(p=>`<span>${pav(p)}${esc(p.name)}</span>`).join("")}</div>`;
+    sctl.innerHTML=`<button class="btn" id="go"${ps.length?"":" disabled"}>Start game</button><button class="btn ghost" id="bk">Cancel</button>`;$("go").onclick=()=>startQ(0);$("bk").onclick=()=>{room.remove();squadStart()};return}
   const Q=R.questions[R.q];
   if(R.state==="question"){const a=Object.keys(answers()).length;
-    card.innerHTML=`<span class="tag">Question ${R.q+1} of ${R.n}</span>${Q.ty==="multi"?'<span class="tag all">Select all that apply</span>':""}<h2>${esc(Q.q)}</h2><div class="tbar"><i id="tb"></i></div><div class="stats" style="color:#5a4d33"><span id="tt"></span><span>${a}/${ps.length} answered</span></div>
+    card.innerHTML=`<span class="tag">Question ${R.q+1} of ${R.n}</span>${Q.ty==="multi"?'<span class="tag all">Select all that apply</span>':""}<h2>${esc(Q.q)}</h2><div class="tbar"><i id="tb"></i></div><div class="stats" style="color:var(--sub)"><span id="tt"></span><span>${a}/${ps.length} answered</span></div>
      <div class="tiles">${Q.o.map((o,k)=>`<div class="tile" style="background:${COL[k%8]}"><span class="s">${SH[k%8]}</span>${esc(o)}</div>`).join("")}</div>`;
-    ctl.innerHTML=`<button class="btn ghost" id="sk">End question now</button>`;$("sk").onclick=reveal;hostTick();return}
+    sctl.innerHTML=`<button class="btn ghost" id="sk">End question now</button>`;$("sk").onclick=reveal;hostTick();return}
   if(R.state==="reveal"){const cnt=Q.o.map(()=>0);Object.values(answers()).forEach(a=>(a.sel||[]).forEach(k=>cnt[k]++));
     card.innerHTML=`<span class="tag">Question ${R.q+1} of ${R.n}</span><h2>${esc(Q.q)}</h2><div class="tiles">${Q.o.map((o,k)=>`<div class="tile ${Q.ok.includes(k)?"good":"dim"}" style="background:${COL[k%8]}"><span class="s">${Q.ok.includes(k)?"✓":SH[k%8]}</span>${esc(o)} (${cnt[k]})</div>`).join("")}</div>
-     <h3 style="margin:16px 0 0">Leaderboard</h3><ol class="lb">${ranked().slice(0,5).map(p=>`<li><span>${esc(p.name)}${p.streak>1?` 🔥${p.streak}`:""}</span><span>${p.score||0}</span></li>`).join("")}</ol>`;
-    ctl.innerHTML=`<button class="btn" id="nx">${R.q+1<R.n?"Next question":"Final results"}</button>`;$("nx").onclick=next;return}
+     <h3>Leaderboard</h3><ol class="lb">${ranked().slice(0,5).map(p=>`<li><span>${pav(p)}${esc(p.name)}${p.streak>1?` 🔥${p.streak}`:""}</span><span>${p.score||0}</span></li>`).join("")}</ol>`;
+    sctl.innerHTML=`<button class="btn" id="nx2">${R.q+1<R.n?"Next question":"Final results"}</button>`;$("nx2").onclick=snext;return}
   if(R.state==="final"){const r=ranked();
-    card.innerHTML=`<div class="done"><span class="tag">Final results</span><div class="pod">${[1,0,2].map(i=>r[i]?`<div style="height:${[140,110,90][i]}px">${["🥇","🥈","🥉"][i]}<br>${esc(r[i].name)}<br>${r[i].score||0}</div>`:"").join("")}</div></div><ol class="lb">${r.map(p=>`<li><span>${esc(p.name)}</span><span>${p.score||0} · ${p.right||0}/${R.n}</span></li>`).join("")}</ol>`;
-    ctl.innerHTML=`<button class="btn" id="ag">New game</button><button class="btn ghost" id="lb2">All-time leaderboard</button>`;$("ag").onclick=()=>{leave();hostSetup()};$("lb2").onclick=()=>{leave();allTime()}}}
+    card.innerHTML=`<div class="done"><span class="tag">Final results</span><div class="pod">${[1,0,2].map(i=>r[i]?`<div style="height:${[150,120,96][i]}px">${["🥇","🥈","🥉"][i]}<br>${esc(r[i].av||"")} ${esc(r[i].name)}<br>${r[i].score||0}</div>`:"").join("")}</div></div><ol class="lb">${r.map(p=>`<li><span>${pav(p)}${esc(p.name)}</span><span>${p.score||0} · ${p.right||0}/${R.n}</span></li>`).join("")}</ol>`;
+    sctl.innerHTML=`<button class="btn" id="ag">New game</button><button class="btn ghost" id="lb2">Squad game wins</button>`;$("ag").onclick=()=>{leave();hostSetup()};$("lb2").onclick=()=>{leave();allTime()}}}
 function hostTick(){if(!R||R.state!=="question"||typeof R.qStart!=="number")return;const lim=R.limit*1000,rem=Math.max(0,lim-(now()-R.qStart));
   if($("tb"))$("tb").style.width=(rem/lim*100)+"%";if($("tt"))$("tt").textContent=Math.ceil(rem/1000)+" s left";
   const ps=players().length;if(rem<=0||(ps&&Object.keys(answers()).length>=ps))reveal()}
-function startQ(i){room.update({state:"question",q:i,qStart:firebase.database.ServerValue.TIMESTAMP})}
+function startQ(i){room.update({state:"question",q:i,qStart:TS()})}
 function reveal(){if(!R||R.state!=="question")return;R.state="revealing";const Q=R.questions[R.q],A=answers(),lim=R.limit*1000,u={state:"reveal"};
-  players().forEach(p=>{const a=A[p.id],ok=!!a&&sameSet(a.sel||[],Q.ok),el=a?Math.max(0,a.t-R.qStart):lim,st=p.streak||0;
-    const pts=ok?Math.round(1000-500*Math.min(1,el/lim))+Math.min(st,5)*100:0;
-    u[`players/${p.id}/score`]=(p.score||0)+pts;u[`players/${p.id}/streak`]=ok?st+1:0;u[`players/${p.id}/right`]=(p.right||0)+(ok?1:0);u[`players/${p.id}/last`]={ok,pts,ans:!!a,q:R.q}});
+  players().forEach(p=>{const a=A[p.id],good=!!a&&sameSet(a.sel||[],Q.ok),el=a?Math.max(0,a.t-R.qStart):lim,st=p.streak||0;
+    const pts=good?Math.round(1000-500*Math.min(1,el/lim))+Math.min(st,5)*100:0;
+    u[`players/${p.id}/score`]=(p.score||0)+pts;u[`players/${p.id}/streak`]=good?st+1:0;u[`players/${p.id}/right`]=(p.right||0)+(good?1:0);u[`players/${p.id}/last`]={ok:good,pts,ans:!!a,q:R.q}});
   room.update(u)}
-function next(){if(R.q+1<R.n)startQ(R.q+1);else{room.update({state:"final"});saveAll()}}
-function saveAll(){const r=ranked();r.forEach((p,i)=>{const key=String(p.name).toLowerCase().replace(/[.#$\[\]\/\s]+/g,"_").slice(0,30)||"player";
-  db.ref("leaderboard/"+key).transaction(v=>{v=v||{name:p.name,points:0,games:0,wins:0,right:0,asked:0};v.name=p.name;v.points+=p.score||0;v.games++;v.right=(v.right||0)+(p.right||0);v.asked=(v.asked||0)+R.n;if(i===0&&(p.score||0)>0)v.wins++;return v})})}
-
-/* Player */
-function joinForm(){let nm=(window.getMe&&window.getMe())||"";if(!nm)try{nm=localStorage.getItem("92gName")||""}catch(e){}
-  card.innerHTML=`<span class="tag">Join a game</span><h2>Enter the room code</h2><label>Room code<input class="inp" id="jc" maxlength="4" autocapitalize="characters" autocomplete="off" style="text-transform:uppercase;letter-spacing:.2em"></label><label>Nickname<input class="inp" id="jn" maxlength="20" value="${esc(nm)}"${window.getMe&&window.getMe()?" readonly":""}></label><div id="jm" style="color:var(--acc);font-weight:700"></div>`;
-  ctl.innerHTML=`<button class="btn" id="jg">Join</button><button class="btn ghost" id="bk">Back</button>`;$("bk").onclick=home;
-  $("jg").onclick=async()=>{const c=$("jc").value.trim().toUpperCase(),n=$("jn").value.trim();if(c.length!==4||!n){$("jm").textContent="Enter a 4-letter code and a nickname.";return}
-    if(busy)return;busy=true;try{await init();const s=await db.ref("rooms/"+c+"/state").once("value");
+function snext(){if(R.q+1<R.n)startQ(R.q+1);else{room.update({state:"final"});saveAll()}}
+function saveAll(){ranked().forEach((p,i)=>{const k=String(p.name).toLowerCase().replace(/[.#$\[\]\/\s]+/g,"_").slice(0,30)||"player";
+  db.ref("leaderboard/"+k).transaction(v=>{v=v||{name:p.name,points:0,games:0,wins:0,right:0,asked:0};v.name=p.name;v.points+=p.score||0;v.games++;v.right=(v.right||0)+(p.right||0);v.asked=(v.asked||0)+R.n;if(i===0&&(p.score||0)>0)v.wins++;return v})})}
+function joinForm(){if(!ME){pickScreen();return}
+  card.innerHTML=`<span class="tag">Join a game</span><h2>Enter the room code</h2><p>You're joining as <b>${esc(avOf(ME))} ${esc(ME)}</b>.</p><label>Room code<input class="inp" id="jc" maxlength="4" autocapitalize="characters" autocomplete="off" style="text-transform:uppercase;letter-spacing:.2em;font-size:24px"></label><div id="jm" style="color:var(--acc);font-weight:700"></div>`;
+  sctl.innerHTML=`<button class="btn" id="jg">Join</button><button class="btn ghost" id="bk">Back</button>`;$("bk").onclick=shome;
+  $("jg").onclick=async()=>{const c=$("jc").value.trim().toUpperCase();if(c.length!==4){$("jm").textContent="Enter the 4-letter code.";return}
+    if(busy)return;busy=true;try{await sinit();const s=await db.ref("rooms/"+c+"/state").once("value");
       if(!s.exists()){$("jm").textContent="No game with that code.";busy=false;return}if(s.val()==="final"){$("jm").textContent="That game already ended.";busy=false;return}
-      try{localStorage.setItem("92gName",n)}catch(e){}
-      await db.ref(`rooms/${c}/players/${me}`).update({name:n});role="player";code=c;room=db.ref("rooms/"+c);room.on("value",x=>{R=x.val();if(R)playRender()});tick=setInterval(playTick,250)}catch(e){err(e)}busy=false}}
-function playRender(){const p=(R.players||{})[me]||{},n=players().length;
-  if(R.state==="lobby"){card.innerHTML=`<div class="done"><span class="tag">Room ${esc(code)}</span><h2>You're in, ${esc(p.name||"")}!</h2><p>${n} in the room. Watch the host's screen. The game starts soon.</p></div>`;ctl.innerHTML="";return}
+      await db.ref(`rooms/${c}/players/${pid}`).update({name:ME,av:avOf(ME)});role="player";code=c;room=db.ref("rooms/"+c);room.on("value",x=>{R=x.val();if(R)playRender()});tick=setInterval(playTick,250)}catch(e){serr(e)}busy=false}}
+function playRender(){const p=(R.players||{})[pid]||{},n=players().length;
+  if(R.state==="lobby"){card.innerHTML=`<div class="done"><span class="tag">Room ${esc(code)}</span><div class="big">${esc(p.av||"")}</div><h2>You're in, ${esc(p.name||"")}!</h2><p>${n} in the room. Watch the host's screen.</p></div>`;sctl.innerHTML="";return}
   const Q=R.questions[R.q];if(selQ!==R.q){selQ=R.q;mySel=new Set()}
-  if(R.state==="question"||R.state==="revealing"){const mine=answers()[me];
-    if(mine){card.innerHTML=`<div class="done"><span class="tag">Question ${R.q+1} of ${R.n}</span><h2>Answer locked in</h2><p>Waiting for everyone else…</p></div>`;ctl.innerHTML="";return}
+  if(R.state==="question"||R.state==="revealing"){const mine=answers()[pid];
+    if(mine){card.innerHTML=`<div class="done"><span class="tag">Question ${R.q+1} of ${R.n}</span><h2>Answer locked in</h2><p>Waiting for everyone else…</p></div>`;sctl.innerHTML="";return}
     card.innerHTML=`<span class="tag">Question ${R.q+1} of ${R.n}</span>${Q.ty==="multi"?'<span class="tag all">Select all that apply</span>':""}<h2>${esc(Q.q)}</h2><div class="tbar"><i id="tb"></i></div><div class="tiles">${Q.o.map((o,k)=>`<button class="tile${mySel.has(k)?" on":""}" data-k="${k}" style="background:${COL[k%8]}"><span class="s">${mySel.has(k)?"✓":SH[k%8]}</span>${esc(o)}</button>`).join("")}</div>`;
-    card.querySelectorAll(".tile").forEach(b=>b.onclick=()=>{const k=+b.dataset.k;if(Q.ty==="one"){mySel=new Set([k]);send()}else{mySel.has(k)?mySel.delete(k):mySel.add(k);playRender()}});
-    ctl.innerHTML=Q.ty==="multi"?`<button class="btn" id="ps"${mySel.size?"":" disabled"}>Lock in answer</button>`:"";if($("ps"))$("ps").onclick=send;playTick();return}
-  const r=ranked(),rank=r.findIndex(x=>x.id===me)+1;
-  if(R.state==="reveal"){const L=p.last&&p.last.q===R.q?p.last:{ok:false,pts:0,ans:false};if(L.ans&&recQ!==code+R.q){recQ=code+R.q;window.recordAnswer&&window.recordAnswer(L.ok)}
-    card.innerHTML=`<div class="done"><span class="tag">Question ${R.q+1} of ${R.n}</span><div class="big2" style="color:${L.ok?"var(--ok)":"var(--acc)"}">${L.ok?"Correct!":L.ans?"Wrong":"Time's up"}</div><h2>+${L.pts} points</h2><p>${p.streak>1?`🔥 ${p.streak} in a row · `:""}You're #${rank} of ${n} with ${p.score||0}</p></div><div class="fb"><b>Answer</b>${Q.ok.map(k=>esc(Q.o[k])).join("; ")}</div>`;ctl.innerHTML="";return}
-  if(R.state==="final"){card.innerHTML=`<div class="done"><span class="tag">Game over</span><div class="big">#${rank}</div><h2>${rank===1?"You won!":rank<=3?"Podium finish!":"Good drill."}</h2><p>${p.score||0} points · ${p.right||0}/${R.n} correct</p></div><ol class="lb">${r.slice(0,5).map(x=>`<li class="${x.id===me?"me":""}"><span>${esc(x.name)}</span><span>${x.score||0}</span></li>`).join("")}</ol>`;
-    ctl.innerHTML=`<button class="btn" id="bk">Done</button>`;$("bk").onclick=window.squadStart}}
-function send(){if(!mySel.size)return;room.child(`answers/${R.q}/${me}`).set({sel:[...mySel],t:firebase.database.ServerValue.TIMESTAMP})}
+    card.querySelectorAll(".tile").forEach(b=>b.onclick=()=>{const k=+b.dataset.k;if(Q.ty==="one"){mySel=new Set([k]);ssend()}else{mySel.has(k)?mySel.delete(k):mySel.add(k);playRender()}});
+    sctl.innerHTML=Q.ty==="multi"?`<button class="btn" id="ps"${mySel.size?"":" disabled"}>Lock in answer</button>`:"";if($("ps"))$("ps").onclick=ssend;playTick();return}
+  const r=ranked(),rank=r.findIndex(x=>x.id===pid)+1;
+  if(R.state==="reveal"){const Lr=p.last&&p.last.q===R.q?p.last:{ok:false,pts:0,ans:false};if(Lr.ans&&recQ!==code+R.q){recQ=code+R.q;recordAnswer(Lr.ok)}
+    card.innerHTML=`<div class="done"><span class="tag">Question ${R.q+1} of ${R.n}</span><div class="big2" style="color:${Lr.ok?"var(--ok)":"var(--acc)"}">${Lr.ok?"Correct!":Lr.ans?"Wrong":"Time's up"}</div><h2>+${Lr.pts} points</h2><p>${p.streak>1?`🔥 ${p.streak} in a row · `:""}You're #${rank} of ${n} with ${p.score||0}</p></div><div class="fb"><b>Answer</b>${Q.ok.map(k=>esc(Q.o[k])).join("; ")}</div>`;sctl.innerHTML="";return}
+  if(R.state==="final"){card.innerHTML=`<div class="done"><span class="tag">Game over</span><div class="big">#${rank}</div><h2>${rank===1?"You won!":rank<=3?"Podium finish!":"Good drill."}</h2><p>${p.score||0} points · ${p.right||0}/${R.n} correct</p></div><ol class="lb">${r.slice(0,5).map(x=>`<li class="${x.id===pid?"me":""}"><span>${pav(x)}${esc(x.name)}</span><span>${x.score||0}</span></li>`).join("")}</ol>`;
+    sctl.innerHTML=`<button class="btn" id="bk">Done</button>`;$("bk").onclick=squadStart}}
+function ssend(){if(!mySel.size)return;room.child(`answers/${R.q}/${pid}`).set({sel:[...mySel],t:TS()})}
 function playTick(){if(!R||R.state!=="question"||typeof R.qStart!=="number"||!$("tb"))return;const lim=R.limit*1000,rem=Math.max(0,lim-(now()-R.qStart));$("tb").style.width=(rem/lim*100)+"%"}
+async function allTime(){card.innerHTML=`<span class="tag">Squad game wins</span><h2>Loading…</h2>`;sctl.innerHTML=`<button class="btn ghost" id="bk">Back</button>`;$("bk").onclick=shome;
+  try{await sinit();const s=await db.ref("leaderboard").orderByChild("points").limitToLast(25).once("value");const rows=[];s.forEach(c=>{rows.push(c.val())});rows.reverse();
+    card.innerHTML=`<span class="tag">Squad game wins</span><h2>Squad game points</h2>${rows.length?`<ol class="lb">${rows.map((v,i)=>`<li><span>${i+1}. ${esc(avOf(v.name))} ${esc(v.name)}</span><span>${v.points} pts · ${v.wins||0} wins</span></li>`).join("")}</ol>`:"<p>No squad games played yet.</p>"}`}catch(e){serr(e)}}
 
-/* All-time leaderboard */
-async function allTime(){card.innerHTML=`<span class="tag">All-time leaderboard</span><h2>Loading…</h2>`;ctl.innerHTML=`<button class="btn ghost" id="bk">Back</button>`;$("bk").onclick=home;
-  try{await init();const s=await db.ref("leaderboard").orderByChild("points").limitToLast(25).once("value");const rows=[];s.forEach(c=>{rows.push(c.val())});rows.reverse();
-    card.innerHTML=`<span class="tag">All-time leaderboard</span><h2>914th top shooters</h2>${rows.length?`<ol class="lb">${rows.map((v,i)=>`<li><span>${i+1}. ${esc(v.name)}</span><span>${v.points} pts · ${v.wins||0} wins · ${v.asked?Math.round((v.right||0)/v.asked*100):0}%</span></li>`).join("")}</ol>`:"<p>No games played yet.</p>"}`}catch(e){err(e)}}
+/* ---------- Leaderboard ---------- */
+let sortBy="correct";
+function drawBoard(){const rows=ROSTER.map(n=>({n,...(STATS[n]||{})})).sort((a,b)=>(b[sortBy]||0)-(a[sortBy]||0)||(b.correct||0)-(a.correct||0));
+  $("lbbody").innerHTML=`<span class="tag">Connolly Crew</span><h2>${sortBy==="correct"?"Most correct answers":"Most time studying"}</h2><table class="lbt"><thead><tr><th></th><th>Soldier</th><th class="n">Correct</th><th class="n acc">Accuracy</th><th class="n">Time</th></tr></thead><tbody>${rows.map((r,i)=>`<tr class="${r.n===ME?"me":""}"><td class="medal">${["🥇","🥈","🥉"][i]||i+1}</td><td><span class="nm"><span class="av s">${esc(avOf(r.n))}</span>${esc(r.n)}${PEERS[r.n]?'<span class="dot" title="Online"></span>':""}</span></td><td class="n">${r.correct||0}</td><td class="n acc">${r.answered?Math.round((r.correct||0)/r.answered*100):0}%</td><td class="n">${fmtHM(r.seconds)}</td></tr>`).join("")}</tbody></table><p class="hint">Every answer counts: Endless, My 18, the tests, flashcards and squad games. Study time runs from your first answer (or Start) and pauses after a minute without an answer.</p>`}
+document.querySelectorAll("#lbsort button").forEach(b=>b.onclick=()=>{sortBy=b.dataset.s;document.querySelectorAll("#lbsort button").forEach(x=>x.setAttribute("aria-pressed",x===b));drawBoard()});
+
+/* ---------- Suggestions ---------- */
+$("sq-lv").innerHTML=Object.keys(LBL).filter(k=>k!=="cust").map(k=>`<option value="${k}"${k==="nco"?" selected":""}>${esc(LBL[k])}</option>`).join("");
+const lines=v=>v.split("\n").map(x=>x.trim()).filter(Boolean).slice(0,8);
+$("sq-go").onclick=async()=>{const q=$("sq-q").value.trim(),c=lines($("sq-c").value),w=lines($("sq-w").value),m=$("sq-m");
+  if(!ME){pickScreen();return}if(q.length<8||!c.length){m.style.color="var(--acc)";m.textContent="Add a question and at least one correct answer.";return}
+  if(!FB){m.textContent="Suggestions need the hosted site.";return}
+  try{const db=await fbReady();await db.ref("suggestions").push({by:ME,q,c,w,lv:$("sq-lv").value,note:$("sq-n").value.trim(),at:TS()});
+    ["sq-q","sq-c","sq-w","sq-n"].forEach(id=>$(id).value="");m.style.color="var(--ok)";m.textContent="Sent! Fede will review it."}catch(e){m.style.color="var(--acc)";m.textContent="Couldn't send. Try again."}};
+function drawSugList(){const s=Object.entries(SUGS).sort((a,b)=>(b[1].at||0)-(a[1].at||0));
+  $("sq-list").innerHTML=`<span class="tag">Waiting for review</span><h2>${s.length} suggestion${s.length===1?"":"s"}</h2>`+(s.length?s.map(([k,x])=>`<div class="sug"><b>${esc(x.q)}</b><div class="hint">${esc(avOf(x.by))} ${esc(x.by)} · ${esc(LBL[x.lv]||"")}</div></div>`).join(""):`<p class="hint">Nothing waiting. Send one above.</p>`)}
+
+/* ---------- Admin ---------- */
+const arm={};
+function twoStep(btn,label,fn){btn.onclick=()=>{if(arm[btn.id]){delete arm[btn.id];fn()}else{arm[btn.id]=1;btn.textContent="Tap again to confirm";setTimeout(()=>{if(arm[btn.id]){delete arm[btn.id];btn.textContent=label}},4000)}}}
+function drawAdmin(){const el=$("adm");if(!isAdmin()){el.innerHTML="<p>Admin only.</p>";return}
+  const sug=Object.entries(SUGS).sort((a,b)=>(a[1].at||0)-(b[1].at||0)),cust=Object.entries(CUST);
+  el.innerHTML=`<span class="tag">Admin · ${esc(ME)}</span><h2>Crew control</h2>
+  <h3>Soldiers</h3>${ROSTER.map((n,i)=>{const s=STATS[n]||{},u=USERS[n]||{};return `<div class="adm-row"><span class="who"><span class="av s">${esc(avOf(n))}</span><span>${esc(n)}<small>${u.hasPin?"PIN set":"No PIN yet"} · ${s.correct||0}/${s.answered||0} correct · ${fmtHM(s.seconds)}${PEERS[n]?" · online":""}</small></span></span><button class="btn sm" id="rs${i}">Reset scores</button><button class="btn sm ghost" id="rp${i}"${u.hasPin?"":" disabled"}>Reset PIN</button></div>`}).join("")}
+  <div class="ctl"><button class="btn ghost" id="rsall">Reset everyone's scores</button><button class="btn ghost" id="rsgame">Clear squad game points</button></div>
+  <h3>Suggestions (${sug.length})</h3>${sug.length?sug.map(([k,x],i)=>`<div class="sug"><b>${esc(x.q)}</b><div class="hint">${esc(x.by)} · ${esc(LBL[x.lv]||"")}${x.note?" · "+esc(x.note):""}</div>
+    <label>Correct (one per line)<textarea id="ac${i}">${esc((x.c||[]).join("\n"))}</textarea></label><label>Wrong choices (one per line)<textarea id="aw${i}">${esc((x.w||[]).join("\n"))}</textarea></label>
+    <div class="ctl"><button class="btn ok sm" id="ap${i}">Add to game</button><button class="btn ghost sm" id="ad${i}">Delete</button></div></div>`).join(""):`<p class="hint">No suggestions waiting.</p>`}
+  <h3>Crew questions in the game (${cust.length})</h3>${cust.length?cust.map(([k,x],i)=>`<div class="adm-row"><span class="who" style="font-weight:600">${esc(x.q)}<small>Answer: ${esc((x.c||[]).join("; "))} · from ${esc(x.by||"")}</small></span><button class="btn sm ghost" id="cr${i}">Remove</button></div>`).join(""):`<p class="hint">None yet. Approved suggestions show up here.</p>`}`;
+  if(!FB)return;fbReady().then(db=>{
+    ROSTER.forEach((n,i)=>{twoStep($("rs"+i),"Reset scores",()=>{db.ref("stats/"+n).remove();db.ref("leaderboard/"+n.toLowerCase().replace(/[.#$\[\]\/\s]+/g,"_")).remove()});if(USERS[n]&&USERS[n].hasPin)twoStep($("rp"+i),"Reset PIN",()=>db.ref("users/"+n+"/pin").remove())});
+    twoStep($("rsall"),"Reset everyone's scores",()=>ROSTER.forEach(n=>db.ref("stats/"+n).remove()));
+    twoStep($("rsgame"),"Clear squad game points",()=>db.ref("leaderboard").once("value").then(s=>s.forEach(c=>{c.ref.remove()})));
+    sug.forEach(([k,x],i)=>{$("ap"+i).onclick=async()=>{const c=lines($("ac"+i).value),w=lines($("aw"+i).value);if(!c.length)return;await db.ref("custom").push({lv:x.lv||"nco",q:x.q,c,w,note:x.note||"",by:x.by||"",at:TS()});await db.ref("suggestions/"+k).remove()};twoStep($("ad"+i),"Delete",()=>db.ref("suggestions/"+k).remove())});
+    cust.forEach(([k],i)=>twoStep($("cr"+i),"Remove",()=>db.ref("custom/"+k).remove()))})}
+
+/* ---------- Navigation ---------- */
+let view="play";
+const VIEW={endless:"play",mine:"play",15:"play",25:"play",cards:"cards",squad:"squad",board:"board",suggest:"suggest",sheet:"sheet",admin:"admin"};
+const STUDY=new Set(["play","cards","squad"]);
+document.querySelectorAll("#nav button").forEach(b=>b.onclick=()=>{const m=b.dataset.m;document.querySelectorAll("#nav button").forEach(x=>x.setAttribute("aria-pressed",x===b));
+  const v=VIEW[m];document.querySelectorAll(".view").forEach(s=>s.classList.toggle("on",s.id==="v-"+v));
+  if(!STUDY.has(v)||v!==view)studyStop();view=v;curMode=MODES[m]||"";if(pres)pres.update({mode:curMode});
+  if(v==="play"){mode=m==="endless"||m==="mine"?"endless":"fixed";ALLOW=m==="mine"?B.map((_,i)=>i).filter(i=>i<18):[];N=+m||15;start()}
+  if(v==="cards")cardsStart();if(v==="squad")squadStart();if(v==="board")drawBoard();if(v==="suggest")drawSugList();if(v==="admin")drawAdmin()});
+
+start();drawClock();paintMe();listen();
+if(ME)startPresence();else pickScreen();
 }</script>
-<script>{
-const ROSTER=["Allen","Avila","Bacon","Curry","Di-Trolio","Dorvilus","Erazo","Fede","Munoz","Paul"];
-const FB=window.FB_CONFIG,$=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-let fbp=null;
-function loadJs(src){return new Promise((ok,no)=>{const s=document.createElement("script");s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
-window.fbReady=()=>fbp||(fbp=(async()=>{const v="10.12.2";if(!window.firebase)await loadJs(`https://cdn.jsdelivr.net/npm/firebase@${v}/firebase-app-compat.js`);if(!firebase.database)await loadJs(`https://cdn.jsdelivr.net/npm/firebase@${v}/firebase-database-compat.js`);if(!firebase.apps.length)firebase.initializeApp(FB);return firebase.database()})());
-let ME="";try{ME=localStorage.getItem("92gMe")||""}catch(e){}if(!ROSTER.includes(ME))ME="";
-window.getMe=()=>ME;
-const who=$("who"),wc=$("whocard");
-async function hash(name,pin){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(name+":"+pin+":914crew"));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
-function pickScreen(msg){who.style.display="flex";
-  wc.innerHTML=`<span class="tag">Connolly Crew</span><h2>Who are you?</h2><p>Pick your name to start studying. Your answers and study time count toward the crew leaderboard.</p>${msg?`<p style="color:var(--acc);font-weight:700">${esc(msg)}</p>`:""}<div class="names">${ROSTER.map(n=>`<button data-n="${esc(n)}">${esc(n)}</button>`).join("")}</div>`;
-  wc.querySelectorAll(".names button").forEach(b=>b.onclick=()=>pinScreen(b.dataset.n))}
-async function pinScreen(name){if(!FB){login(name);return}
-  wc.innerHTML=`<span class="tag">${esc(name)}</span><h2>Checking…</h2>`;let stored=null;
-  try{const db=await window.fbReady();const s=await db.ref("users/"+name+"/pin").once("value");stored=s.val()}catch(e){pickScreen("Couldn't connect. Check your signal and try again.");return}
-  const isNew=!stored;
-  wc.innerHTML=`<span class="tag">${esc(name)}</span><h2>${isNew?"Create your 4-digit PIN":"Enter your PIN"}</h2>${isNew?"<p>You'll use this PIN to sign in on any phone. Don't reuse a PIN from anything important.</p>":""}
-   <input class="pin" id="p1" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" aria-label="PIN">${isNew?'<input class="pin" id="p2" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" aria-label="Confirm PIN" placeholder="again">':""}
-   <div id="pm" style="color:var(--acc);font-weight:700;min-height:24px"></div><div class="ctl"><button class="btn" id="pgo">${isNew?"Save PIN":"Sign in"}</button><button class="btn ghost" id="pbk" style="color:var(--ink);border-color:#8f7d58">Back</button></div>`;
-  $("p1").focus();$("pbk").onclick=()=>pickScreen();
-  const go=async()=>{const a=$("p1").value.trim();if(!/^\d{4}$/.test(a)){$("pm").textContent="PIN must be 4 digits.";return}
-    if(isNew){if($("p2").value.trim()!==a){$("pm").textContent="PINs don't match.";return}
-      try{const db=await window.fbReady();await db.ref("users/"+name).set({pin:await hash(name,a),created:firebase.database.ServerValue.TIMESTAMP});login(name)}catch(e){$("pm").textContent="Someone already set a PIN for this name. Go back and try again."}}
-    else{if(await hash(name,a)===stored)login(name);else{$("pm").textContent="Wrong PIN.";$("p1").value="";$("p1").focus()}}};
-  $("pgo").onclick=go;wc.querySelectorAll(".pin").forEach(i=>i.onkeydown=e=>{if(e.key==="Enter")go()})}
-function login(name){ME=name;try{localStorage.setItem("92gMe",name);localStorage.setItem("92gName",name)}catch(e){}who.style.display="none";startPresence();renderOnline()}
-window.switchUser=()=>{stopPresence();ME="";try{localStorage.removeItem("92gMe")}catch(e){}pickScreen()};
-
-/* Stats */
-window.recordAnswer=async ok=>{if(!ME||!FB)return;try{const db=await window.fbReady(),inc=firebase.database.ServerValue.increment;db.ref("stats/"+ME).update({answered:inc(1),correct:inc(ok?1:0),last:firebase.database.ServerValue.TIMESTAMP})}catch(e){}};
-let lastAct=Date.now(),pend=0;["pointerdown","keydown","scroll","touchstart"].forEach(t=>addEventListener(t,()=>lastAct=Date.now(),{passive:true}));
-async function flush(){if(!ME||!FB||pend<=0)return;const s=pend;pend=0;try{const db=await window.fbReady();await db.ref("stats/"+ME).update({seconds:firebase.database.ServerValue.increment(s)})}catch(e){pend+=s}}
-setInterval(()=>{if(ME&&document.visibilityState==="visible"&&Date.now()-lastAct<120000)pend+=15},15000);
-setInterval(flush,60000);document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")flush()});
-
-/* Presence */
-let mode="Endless",peers={},pref=null,conn=null,peerRef=null;
-const MODES={endless:"Endless",mine:"My 18",15:"Quick 15",25:"Board 25",cards:"Flashcards",squad:"Squad game",sheet:"Cheat sheet",board:"Leaderboard"};
-document.querySelectorAll("#modes .tab").forEach(b=>b.addEventListener("click",()=>{mode=MODES[b.dataset.m]||"Studying";if(pref)pref.update({mode})}));
-async function startPresence(){if(!FB||!ME)return;try{const db=await window.fbReady();stopPresence();pref=db.ref("presence/"+ME);
-  conn=db.ref(".info/connected");conn.on("value",s=>{if(s.val()){pref.onDisconnect().remove();pref.set({mode,since:firebase.database.ServerValue.TIMESTAMP})}});
-  peerRef=db.ref("presence");peerRef.on("value",s=>{peers=s.val()||{};renderOnline()})}catch(e){}}
-function stopPresence(){if(pref){pref.remove();pref.onDisconnect().cancel()}if(conn)conn.off();if(peerRef)peerRef.off();pref=conn=peerRef=null;peers={}}
-function renderOnline(){const el=$("online");if(!ME){el.innerHTML="";return}const others=Object.entries(peers).filter(([n])=>n!==ME);
-  el.innerHTML=`<span>Signed in as <b style="color:var(--hi)">${esc(ME)}</b></span><button id="swu">Switch</button><span>·</span>`+(others.length?others.map(([n,p])=>`<span><span class="dot"></span>${esc(n)} <small>(${esc(p&&p.mode||"studying")})</small></span>`).join(""):`<span>Nobody else online right now</span>`);
-  $("swu").onclick=window.switchUser}
-
-/* Leaderboard */
-let sortBy="correct",lbRef=null,lbData={};
-const fmt=s=>{s=Math.round(s||0);const h=Math.floor(s/3600),m=Math.floor(s%3600/60);return h?`${h}h ${m}m`:`${m}m`};
-function drawBoard(){const rows=ROSTER.map(n=>({n,...(lbData[n]||{})})).sort((a,b)=>(b[sortBy]||0)-(a[sortBy]||0)||(b.correct||0)-(a.correct||0));
-  $("lbbody").innerHTML=`<table class="lbt"><thead><tr><th>#</th><th>Name</th><th class="n">Correct</th><th class="n">Accuracy</th><th class="n">Time</th></tr></thead><tbody>${rows.map((r,i)=>`<tr class="${r.n===ME?"me":""}"><td>${i+1}</td><td><b>${esc(r.n)}</b>${peers[r.n]?' <span class="dot" style="display:inline-block;width:9px;height:9px;border-radius:50%;background:#2f8f2a"></span>':""}</td><td class="n">${r.correct||0}</td><td class="n">${r.answered?Math.round((r.correct||0)/r.answered*100):0}%</td><td class="n">${fmt(r.seconds)}</td></tr>`).join("")}</tbody></table><p style="color:var(--mute);font-size:14px">Counts every answer in Endless, My 18, the tests, flashcards and squad games. Study time counts while the page is open and you're active.</p>`}
-window.boardStart=async()=>{drawBoard();if(!FB||lbRef)return;try{await flush();const db=await window.fbReady();lbRef=db.ref("stats");lbRef.on("value",s=>{lbData=s.val()||{};drawBoard()})}catch(e){}};
-document.querySelectorAll("#lbsort .tab").forEach(b=>b.onclick=()=>{sortBy=b.dataset.s;document.querySelectorAll("#lbsort .tab").forEach(x=>x.setAttribute("aria-pressed",x===b));drawBoard()});
-
-if(ME){who.style.display="none";startPresence();renderOnline()}else pickScreen();
-}</script>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </body></html>
