@@ -997,9 +997,9 @@ const qLim=()=>qtLimit;
 function armQ(){qDead=(mode==="endless"&&qLim()&&cur&&!done)?Date.now()+qLim()*1000:0;tickQ()}
 function tickQ(){const b=$("qbi");if(!b)return;if(!qDead){b.parentNode.style.display="none";return}b.parentNode.style.display="";const rem=Math.max(0,qDead-Date.now());b.style.width=(rem/(qLim()*1000)*100)+"%";if(rem<=0&&!done){timedOut=true;check()}}
 setInterval(tickQ,200);
-function stats(){const ans=t,pct=ans?Math.round(right/ans*100):0;
+function stats(){const ans=t+(done&&cur?1:0),pct=ans?Math.min(100,Math.round(right/ans*100)):0;
   if(mode==="endless"){$("barw").style.display="none";statsSet((ans?`Answered ${ans} · ${pct}%`:"No answers yet"),`Streak ${streak}`)}
-  else{$("barw").style.display="";$("prog").style.width=(t/fixed.length*100)+"%";statsSet(`Question ${Math.min(t+1,fixed.length)} of ${fixed.length}`,`Score ${right}/${t} · Streak ${streak}`)}
+  else{$("barw").style.display="";$("prog").style.width=(t/fixed.length*100)+"%";statsSet(`Question ${Math.min(t+1,fixed.length)} of ${fixed.length}`,`Score ${right}/${ans} · Streak ${streak}`)}
   paintDiff();if(!$("dpanel").hidden)drawDP()}
 function render(){stats();if(!cur)return finish();const d=cur;
   $("card").className="card ticket"+(d.ty==="multi"?" multi":"");
@@ -1019,7 +1019,7 @@ function fb(d){const g=!timedOut&&ok(d),ans=d.opts.filter(o=>o.ok).map(o=>esc(o.
 let HIST=[],ADMTESTW=false;try{HIST=JSON.parse(sessionStorage.getItem("92gHist")||"[]")}catch(e){}
 function saveHist(){try{sessionStorage.setItem("92gHist",JSON.stringify(HIST))}catch(e){}paintRv()}
 function paintRv(){const b=$("rvb");if(b){b.hidden=!HIST.length;b.textContent=`📝 Review questions (${HIST.length})`}}
-let RUNOK=false;function saveRun(){try{if(RUNOK&&view==="play"&&mode==="endless"&&!DRILL)sessionStorage.setItem("92gRun",JSON.stringify({t,right,streak,c:cur&&!done?cur.id:null}))}catch(e){}}
+let RUNOK=false;function saveRun(){try{if(RUNOK&&view==="play"&&mode==="endless"&&!DRILL)sessionStorage.setItem("92gRun",JSON.stringify({t:t+(done&&cur?1:0),right,streak,c:cur&&!done?cur.id:null}))}catch(e){}}
 let RVF="all";
 function openReview(){const ov=$("psgov"),L=HIST.filter(h=>RVF==="all"||(RVF==="w"?!h.g:h.g)),nr=HIST.filter(h=>h.g).length;
   $("psgcard").innerHTML=`<span class="tag">📝 Review</span><h2>Your recent questions</h2><p class="hint">Last ${HIST.length} answered · ${nr} right · ${HIST.length-nr} wrong</p>
@@ -1422,7 +1422,7 @@ start();drawClock();paintMe();listen();
 (function restore(){let m,o,r;try{m=sessionStorage.getItem("92gNav");o=sessionStorage.getItem("92gOpen");r=JSON.parse(sessionStorage.getItem("92gRun")||"null")}catch(e){}
   const b=m&&document.querySelector(`#nav [data-m="${m}"]`);if(b&&!b.hidden&&m!=="endless")b.click();
   const v=VIEW[m||"endless"]||"play";if(o&&o===v&&(v==="play"||v==="cards")){$("v-"+v).classList.remove("gated");try{sessionStorage.setItem("92gOpen",v)}catch(e){}}
-  if(v==="play"&&mode==="endless"&&r){t=r.t||0;right=r.right||0;streak=r.streak||0;if(r.c!=null&&B[r.c]){sel=new Set();done=false;cur=mk(r.c,0);render();armQ()}else stats()}RUNOK=true;saveRun()})();
+  if(v==="play"&&mode==="endless"&&r){t=r.t||0;right=Math.min(r.right||0,t);streak=r.streak||0;if(r.c!=null&&B[r.c]){sel=new Set();done=false;cur=mk(r.c,0);render();armQ()}else stats()}RUNOK=true;saveRun()})();
 if(ME)startPresence();else pickScreen();
 }</script>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
