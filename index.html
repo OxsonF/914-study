@@ -223,7 +223,9 @@ label{font-weight:600;font-size:15px}
 .glv button b{font:700 18px Oswald,sans-serif}.glv button span{color:#b3a798;font-size:14px}.glv button[aria-pressed="true"]{border-color:var(--acc);background:#2a1c14}
 .go{width:156px;height:156px;border-radius:50%;border:0;background:var(--acc);color:#fff;font:700 34px Oswald,sans-serif;letter-spacing:.04em;cursor:pointer;box-shadow:0 0 0 10px rgba(255,255,255,.05),0 0 0 22px rgba(255,255,255,.025),0 14px 40px rgba(0,0,0,.6);margin:6px auto 34px;display:block;transition:transform .12s}
 .go:active{transform:scale(.95)}
-.gmodes{text-align:left;border-top:1px solid #2e2722;padding-top:16px}.gmodes h3{color:#fff;margin:0 0 8px;font:700 18px Oswald,sans-serif}.gmodes div{display:flex;flex-direction:column;padding:8px 0;border-bottom:1px solid #221c18}.gmodes b{color:#efe6dc}.gmodes span{color:#a89b8d;font-size:14px}
+.gmodes{text-align:left;border-top:1px solid #2e2722;padding-top:14px;margin-top:8px;font-size:14px;opacity:.85}
+.gabout{display:block;margin:10px auto 0;background:none;border:0;color:#7d7267;font-size:13px;text-decoration:underline;text-underline-offset:3px;padding:6px 10px}
+.gabout[aria-expanded=true]{color:#a89b8d}.gmodes h3{color:#fff;margin:0 0 8px;font:700 18px Oswald,sans-serif}.gmodes div{display:flex;flex-direction:column;padding:8px 0;border-bottom:1px solid #221c18}.gmodes b{color:#efe6dc}.gmodes span{color:#a89b8d;font-size:14px}
 .sbtn{width:100%;background:transparent;border:0;padding:4px 2px;cursor:pointer;text-align:left}.sbtn::after{content:"▾ tap for Easy / Medium / Hard";font-weight:400;font-size:12px;opacity:.8;flex-basis:100%}
 .sbtn[aria-expanded=true]::after{content:"▴ hide"}
 .dpanel{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 12px}
@@ -235,7 +237,7 @@ label{font-weight:600;font-size:15px}
 <section class="view on gated" id="v-play">
 <div class="gate"><div class="gin"><span class="gico">🔁</span><h2>Endless study</h2><p>Pick how hard the questions are, then press Start. Your study time starts counting when you press Start and pauses after 1 minute with no answer.</p>
 <div class="glv"><button data-g="easy"><b>Easy</b><span>The basics. What does MKT stand for? What temp is poultry cooked to?</span></button><button data-g="medium"><b>Medium</b><span>Everyday standards. Setup times, how many each kitchen feeds, field distances.</span></button><button data-g="hard"><b>Hard</b><span>Deep cuts. What is the technical manual (TM) for the Mobile Kitchen Trailer? Form numbers and exact AR 30-22 rules.</span></button><button data-g="all"><b>MIX</b><span>Every question in the game, easy to hard, mixed together.</span></button></div>
-<button class="go" data-go="play">Start</button><div class="gmodes"><h3>Ways to study</h3>
+<button class="go" data-go="play">Start</button><button class="gabout" aria-expanded="false">About</button><div class="gmodes" hidden><h3>Ways to study</h3>
 <div><b>🔁 Endless study</b><span>Questions keep coming until you stop. Build a streak and see what happens at 5 in a row.</span></div>
 <div><b>🃏 Flashcards</b><span>Read the question, say the answer out loud, flip to check. Mark Got it or Missed it.</span></div>
 <div><b>🎮 Squad game</b><span>Kahoot-style. One person hosts, everyone joins with the room code, fastest right answers score the most.</span></div>
@@ -250,7 +252,7 @@ label{font-weight:600;font-size:15px}
 </section>
 <section class="view gated" id="v-cards">
 <div class="gate"><div class="gin"><span class="gico">🃏</span><h2>Flashcards</h2><p>Read the question and say the answer out loud before you flip the card. Be honest with Got it or Missed it: missed cards come back sooner and show up in What should I study.</p>
-<button class="go" data-go="cards">Start</button><div class="gmodes"><h3>Ways to study</h3>
+<button class="go" data-go="cards">Start</button><button class="gabout" aria-expanded="false">About</button><div class="gmodes" hidden><h3>Ways to study</h3>
 <div><b>🔁 Endless study</b><span>Questions keep coming until you stop. Build a streak and see what happens at 5 in a row.</span></div>
 <div><b>🃏 Flashcards</b><span>Read the question, say the answer out loud, flip to check. Mark Got it or Missed it.</span></div>
 <div><b>🎮 Squad game</b><span>Kahoot-style. One person hosts, everyone joins with the room code, fastest right answers score the most.</span></div>
@@ -735,6 +737,7 @@ function wokPop(n,force){const el=$("wok"),k=n/5;let s=force||(k<=POPS.length?PO
   el.classList.remove("on");el.dataset.s="";void el.offsetWidth;el.dataset.s=s;el.classList.add("on");clearTimeout(popT);popT=setTimeout(()=>el.classList.remove("on"),2900);try{navigator.vibrate&&navigator.vibrate([30,40,30])}catch(e){}}
 const FLAME='<svg viewBox="0 0 24 32" aria-hidden="true"><path class="fo" d="M12 1C14 8 22 12 21 21C20 28 15 31 12 31C8 31 3 28 3 21C3 15 8 12 9 6C10 10 12 11 12 13C13 9 12 5 12 1Z"/><path class="fi" d="M12 14C14 18 17 20 16 25C15.5 28.5 13.5 30 12 30C10 30 8 28.5 8 25.5C8 22 11 20 12 14Z"/></svg>';
 function statsSet(a,b){if(!$("sta"))$("stats").innerHTML=`<span id="sta"></span><span class="stk"><span class="flm out" id="flm">${FLAME}</span><span id="stb"></span></span>`;$("sta").textContent=a;$("stb").textContent=b;$("flm").className="flm "+(streak?"l"+(streak%5):"out")}
+document.querySelectorAll(".gabout").forEach(b=>b.onclick=()=>{const g=b.nextElementSibling,o=g.hidden;g.hidden=!o;b.setAttribute("aria-expanded",o);b.textContent=o?"Hide":"About";if(o)g.scrollIntoView({behavior:"smooth",block:"nearest"})});
 function paintGate(){document.querySelectorAll(".glv button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.g===DIFF))}
 document.querySelectorAll(".glv button").forEach(b=>b.onclick=()=>{const t=document.querySelector(`#diffseg button[data-d="${b.dataset.g}"]`);if(t)t.click();paintGate()});
 document.querySelectorAll(".go").forEach(b=>b.onclick=()=>{$("v-"+b.dataset.go).classList.remove("gated");studyStart();window.scrollTo(0,0)});
