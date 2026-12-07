@@ -21,6 +21,7 @@ html[data-skin=steel]{--bg:#2b3440;--bg2:#222a34;--on:#eef2f6;--mute:#b8c2cd;--c
 html[data-skin=cooler]{--bg:#e3f0fa;--bg2:#cfe3f3;--on:#0d2236;--mute:#46617a;--card:#fff;--ink:#0d2236;--sub:#4b6378;--line:#cfe0ee;--acc:#0a66c2;--acc2:#0d3b66;--ok:#1f7a3a;--chip:#0d3b66;--pat:linear-gradient(135deg,rgba(255,255,255,.3) 25%,transparent 25%) 0 0/40px 40px}
 html[data-skin=ube]{--bg:#3a2352;--bg2:#2d1a41;--on:#f6eefe;--mute:#d4c3e6;--card:#fbf7ff;--ink:#22142f;--sub:#5e4a73;--line:#e2d5f0;--acc:#8e44d6;--acc2:#5b2d8a;--ok:#2f6b2a;--chip:#24153a;--pat:radial-gradient(70% 40% at 100% 0,rgba(200,140,255,.22),transparent 70%)}
 html[data-skin=matcha]{--bg:#e8efdc;--bg2:#d8e3c6;--on:#1f2a17;--mute:#56664a;--card:#fffdf6;--ink:#1f2a17;--sub:#56664a;--line:#dce5c9;--acc:#c0562a;--acc2:#4f7a28;--ok:#1f6f3f;--chip:#2f3f22;--pat:radial-gradient(rgba(79,122,40,.09) 1.2px,transparent 1.6px) 0 0/18px 18px}
+[hidden]{display:none!important}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--pat),var(--bg);background-attachment:fixed;color:var(--on);font:17px/1.5 "Source Sans 3",system-ui,sans-serif;overflow-x:clip;min-height:100vh}
 h1,h2,h3,.btn,.nav button,.big,.code,.oz{font-family:Oswald,Impact,sans-serif;letter-spacing:.02em}
@@ -52,6 +53,12 @@ html[data-skin=whites] .me,html[data-skin=sesame] .me{color:#fff}
 #nav button span{width:26px;text-align:center;font-size:19px}
 #nav button:hover{background:color-mix(in srgb,var(--on) 8%,transparent)}
 #nav button[aria-pressed=true]{background:var(--card);color:var(--ink)}
+.dtog{display:flex;align-items:center;gap:12px;width:100%;min-height:46px;margin-top:10px;padding:0 12px;border-radius:12px;border:2px solid color-mix(in srgb,var(--on) 20%,transparent);background:transparent;color:var(--on);font:600 16px "Source Sans 3",sans-serif;text-align:left}
+.dtog span{width:26px;text-align:center;font-size:18px}.dtog b{font-weight:600}.dtog.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.dskins{margin-top:8px}.dadmp{margin-top:8px;padding:10px;border-radius:12px;background:color-mix(in srgb,var(--on) 6%,transparent)}
+.dadmp input{width:100%;min-height:44px;border-radius:10px;border:2px solid color-mix(in srgb,var(--on) 25%,transparent);background:var(--card);color:var(--ink);padding:0 12px;font:600 18px "Source Sans 3",sans-serif;letter-spacing:.15em;margin-bottom:8px}
+.dadmp p{margin:0 0 8px;font-size:14px;color:var(--mute)}.dadmp .m{color:#ff8a80;font-weight:700;min-height:20px;margin:0}
+.dadmp button{width:100%;min-height:44px;border-radius:10px;border:0;background:var(--acc);color:#fff;font-weight:700}
 .dsec{margin:18px 6px 8px;font-size:13px;color:var(--mute);font-weight:700}
 .dskins{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
 .dskins button{display:flex;align-items:center;gap:8px;min-height:44px;padding:6px 8px;border-radius:10px;border:2px solid transparent;background:color-mix(in srgb,var(--on) 6%,transparent);color:var(--on);font-weight:600;font-size:14px;text-align:left}
@@ -103,7 +110,8 @@ html[data-skin=whites] .me,html[data-skin=sesame] .me{color:#fff}
 <button data-m="sheet" aria-pressed="false"><span>📚</span>Study &amp; sources</button>
 <button data-m="admin" aria-pressed="false" hidden><span>🛠️</span>Admin</button>
 </nav>
-<div class="dsec">Kitchen theme</div><div class="dskins" id="dskins"></div>
+<button class="dtog" id="dthm" aria-expanded="false"><span>🎨</span>Themes</button><div class="dskins" id="dskins" hidden></div>
+<button class="dtog" id="dadm" hidden><span>🔒</span><b>Admin Mode</b></button><div class="dadmp" id="dadmp" hidden></div>
 <div class="dfoot"><button id="davbtn">Change icon</button><button id="dout">Switch user</button></div>
 </aside>
 <style>
@@ -630,7 +638,10 @@ const TS=()=>firebase.database.ServerValue.TIMESTAMP,INC=n=>firebase.database.Se
 let ME=LS.get("92gMe","");if(!ROSTER.includes(ME))ME="";
 let USERS={},STATS={},PEERS={},SUGS={},CUST={};
 const avOf=n=>(USERS[n]&&USERS[n].avatar)||"🧑‍🍳";
-const isAdmin=()=>ME===ADMIN;
+let ADM=false;try{ADM=sessionStorage.getItem("92gAdm")==="1"}catch(e){}
+const isAdmin=()=>ME===ADMIN&&ADM;
+function setAdm(on){ADM=on;try{on?sessionStorage.setItem("92gAdm","1"):sessionStorage.removeItem("92gAdm")}catch(e){}paintMe();
+  if(!on&&(view==="admin"||view==="board"))showPlay("Endless");else if(view==="play"&&cur&&done)render();if(view==="admin")drawAdmin()}
 async function hash(name,pin){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(name+":"+pin+":914crew"));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
 const who=$("who"),wc=$("whocard");
 function pickScreen(msg){who.classList.add("on");
@@ -656,16 +667,17 @@ function avatarScreen(first){who.classList.add("on");let pick=avOf(ME);
     if($("avbk"))$("avbk").onclick=()=>who.classList.remove("on")};draw()}
 function login(name,isNew){ME=name;LS.set("92gMe",name);who.classList.remove("on");paintMe();startPresence();
   if(isNew||!(USERS[name]&&USERS[name].avatar))avatarScreen(true)}
-function logout(){studyStop();stopPresence();ME="";LS.del("92gMe");paintMe();pickScreen()}
+function logout(){ADM=false;try{sessionStorage.removeItem("92gAdm")}catch(e){}studyStop();stopPresence();ME="";LS.del("92gMe");paintMe();pickScreen()}
 function paintMe(){$("mename").textContent=ME||"Sign in";$("meav").textContent=ME?avOf(ME):"👤";document.querySelector('[data-m=admin]').hidden=!isAdmin();document.querySelector('[data-m=board]').hidden=!isAdmin();renderOnline()}
 
 /* ---------- Profile menu & themes ---------- */
 const menu=$("menu"),mc=$("menucard");
 function openMenu(){if(!ME){pickScreen();return}const cur=document.documentElement.dataset.skin;
   mc.innerHTML=`<div style="display:flex;align-items:center;gap:12px"><span class="av" style="width:52px;height:52px;font-size:30px;border:2px solid var(--line)">${esc(avOf(ME))}</span><div><h2 style="margin:0">${esc(ME)}</h2><span class="hint">${isAdmin()?"Admin · ":""}${STATS[ME]?`${STATS[ME].correct||0} correct · ${fmtHM(STATS[ME].seconds)} studied`:"No stats yet"}</span></div></div>
-  <h3>Kitchen theme</h3><div class="skins">${SKINS.map(([k,n,a,b])=>`<button data-k="${k}" aria-pressed="${k===cur}"><span class="sw" style="background:linear-gradient(135deg,${a} 50%,${b} 50%)"></span>${esc(n)}</button>`).join("")}</div>
+  <button class="btn ghost sm" id="mthm" style="margin-top:14px">🎨 Themes</button><div class="skins" id="mskins" hidden style="margin-top:10px">${SKINS.map(([k,n,a,b])=>`<button data-k="${k}" aria-pressed="${k===cur}"><span class="sw" style="background:linear-gradient(135deg,${a} 50%,${b} 50%)"></span>${esc(n)}</button>`).join("")}</div>
   <div class="ctl"><button class="btn ok" id="mav">Change icon</button><button class="btn ghost" id="mout">Switch user</button><button class="btn ghost" id="mx">Close</button></div>`;
-  mc.querySelectorAll(".skins button").forEach(b=>b.onclick=()=>{document.documentElement.dataset.skin=b.dataset.k;LS.set("92gSkin",b.dataset.k);openMenu()});
+  mc.querySelectorAll(".skins button").forEach(b=>b.onclick=()=>{document.documentElement.dataset.skin=b.dataset.k;LS.set("92gSkin",b.dataset.k);openMenu();$("mskins").hidden=false});
+  $("mthm").onclick=()=>{$("mskins").hidden=!$("mskins").hidden};
   $("mav").onclick=()=>{menu.classList.remove("on");avatarScreen(false)};$("mout").onclick=()=>{menu.classList.remove("on");logout()};$("mx").onclick=()=>menu.classList.remove("on");
   menu.classList.add("on")}
 $("mebtn").onclick=openMenu;menu.onclick=e=>{if(e.target===menu)menu.classList.remove("on")};
@@ -674,7 +686,19 @@ $("mebtn").onclick=openMenu;menu.onclick=e=>{if(e.target===menu)menu.classList.r
 const drawer=$("drawer"),scrim=$("scrim");
 function drawSkins(){const cur=document.documentElement.dataset.skin;$("dskins").innerHTML=SKINS.map(([k,n,a,b])=>`<button data-k="${k}" aria-pressed="${k===cur}"><span class="sw" style="background:linear-gradient(135deg,${a} 50%,${b} 50%)"></span>${esc(n)}</button>`).join("");
   $("dskins").querySelectorAll("button").forEach(b=>b.onclick=()=>{document.documentElement.dataset.skin=b.dataset.k;LS.set("92gSkin",b.dataset.k);drawSkins()})}
-function openDrawer(){drawSkins();$("dav").textContent=ME?avOf(ME):"👤";$("dname").textContent=ME||"Sign in";$("dsub").textContent=ME?(isAdmin()?"Admin · Connolly Crew":"Connolly Crew"):"Tap Switch user to sign in";drawer.classList.add("on");scrim.classList.add("on");$("menubtn").setAttribute("aria-expanded","true")}
+function paintAdmBtn(){const b=$("dadm");b.hidden=ME!==ADMIN;b.classList.toggle("on",isAdmin());b.querySelector("span").textContent=isAdmin()?"🔓":"🔒";b.querySelector("b").textContent=isAdmin()?"Admin Mode: ON (tap to turn off)":"Admin Mode";if(ME!==ADMIN)$("dadmp").hidden=true}
+async function admPanel(){const p=$("dadmp");if(!p.hidden){p.hidden=true;return}p.hidden=false;p.innerHTML="<p>Checking…</p>";let stored=null;
+  try{const db=await fbReady();stored=(await db.ref("adminkey").once("value")).val()}catch(e){p.innerHTML='<p class="m">Couldn\'t connect. Try again.</p>';return}
+  const isNew=!stored;
+  p.innerHTML=`<p>${isNew?"Create an admin pass key (at least 4 characters). You'll need it each time you turn on Admin Mode.":"Enter your admin pass key."}</p><input type="password" id="ak1" autocomplete="off" placeholder="pass key">${isNew?'<input type="password" id="ak2" autocomplete="off" placeholder="type it again">':""}<p class="m" id="akm"></p><button id="akgo">${isNew?"Save and turn on":"Unlock"}</button>`;
+  $("ak1").focus();const go=async()=>{const a=$("ak1").value.trim(),m=$("akm");if(a.length<4){m.textContent="At least 4 characters.";return}
+    if(isNew){if($("ak2").value.trim()!==a){m.textContent="Pass keys don't match.";return}try{const db=await fbReady();await db.ref("adminkey").set(await hash(ADMIN,"admin:"+a))}catch(e){m.textContent="Couldn't save. Try again.";return}}
+    else if(await hash(ADMIN,"admin:"+a)!==stored){m.textContent="Wrong pass key.";$("ak1").value="";return}
+    p.hidden=true;setAdm(true);paintAdmBtn()};
+  $("akgo").onclick=go;p.querySelectorAll("input").forEach(i=>i.onkeydown=e=>{if(e.key==="Enter")go()})}
+$("dadm").onclick=()=>{if(ME!==ADMIN)return;if(isAdmin()){setAdm(false);paintAdmBtn()}else admPanel()};
+$("dthm").onclick=()=>{const s=$("dskins"),o=s.hidden;s.hidden=!o;$("dthm").setAttribute("aria-expanded",o)};
+function openDrawer(){drawSkins();paintAdmBtn();$("dskins").hidden=true;$("dthm").setAttribute("aria-expanded","false");$("dadmp").hidden=true;$("dav").textContent=ME?avOf(ME):"👤";$("dname").textContent=ME||"Sign in";$("dsub").textContent=ME?(isAdmin()?"Admin · Connolly Crew":"Connolly Crew"):"Tap Switch user to sign in";drawer.classList.add("on");scrim.classList.add("on");$("menubtn").setAttribute("aria-expanded","true")}
 function closeDrawer(){drawer.classList.remove("on");scrim.classList.remove("on");$("menubtn").setAttribute("aria-expanded","false")}
 $("menubtn").onclick=openDrawer;$("dclose").onclick=closeDrawer;scrim.onclick=closeDrawer;
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeDrawer()});
