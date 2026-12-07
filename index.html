@@ -1020,7 +1020,7 @@ function start(){t=0;right=0;streak=0;sched=new Map();recent=[];miss=[];cat={};
 function load(){sel=new Set();done=false;timedOut=false;ADJ=false;cur=mode==="endless"?nextEndless():(t<fixed.length?mk(fixed[t],0):null);render();armQ();qShown(cur);saveRun()}
 const qLim=()=>qtLimit;
 function armQ(){qDead=(mode==="endless"&&qLim()&&cur&&!done)?Date.now()+qLim()*1000:0;tickQ()}
-function tickQ(){const b=$("qbi");if(!b)return;if(!qDead){b.parentNode.style.display="none";return}b.parentNode.style.display="";const rem=Math.max(0,qDead-Date.now());b.style.width=(rem/(qLim()*1000)*100)+"%";if(rem<=0&&!done){timedOut=true;check()}}
+let qPause=false;function tickQ(){const b=$("qbi");if(!b)return;if(view!=="play"||document.hidden){if(qDead){qDead=0;qPause=true}return}if(qPause){qPause=false;if(cur&&!done){armQ();return}}if(!qDead){b.parentNode.style.display="none";return}b.parentNode.style.display="";const rem=Math.max(0,qDead-Date.now());b.style.width=(rem/(qLim()*1000)*100)+"%";if(rem<=0&&!done){timedOut=true;check()}}
 setInterval(tickQ,200);
 function stats(){const ans=t+(done&&cur?1:0),pct=ans?Math.min(100,Math.round(right/ans*100)):0;
   if(mode==="endless"){$("barw").style.display="none";statsSet((ans?`Answered ${ans} · ${pct}%`:"No answers yet"),`Streak ${streak}`)}
@@ -1084,7 +1084,8 @@ document.querySelectorAll("#fcdiff button").forEach(b=>b.onclick=()=>{const x=do
 let fc=[],fi=0,flip=false,know=0,learn=[];
 /* ---------- Number drills ---------- */
 const nums=s=>(String(s).replace(/(\d),(\d{3})/g,"$1$2").match(/\d+(?:\.\d+)?/g)||[]).map(Number);
-const numPool=()=>{let p=B.map((_,i)=>i).filter(i=>B[i][1]==="one"&&nums(B[i][3][0]).length&&!/^\s*((DA|DD) Form|TB MED|ATT?P |AR |DA Pam|NAVMED|Soldier Training|JP-|The Deputy|TM )/i.test(B[i][3][0]));const f=p.filter(i=>DIFF==="all"||qd(i)===DIFF);return f.length>=5?f:p};
+const NUMOK=new Set("about at least up to within or higher above below more less than no for on x and per soldier soldiers day days a the of each degrees f".split(" "));const wordy=A=>A.replace(/\([^)]*\)/g,"").toLowerCase().replace(/[\d.,–\-°$%]+/g," ").split(/[^a-z]+/).filter(w=>w&&!NUMOK.has(w)&&!NU[w]).length>0;
+const numPool=()=>{let p=B.map((_,i)=>i).filter(i=>B[i][1]==="one"&&nums(B[i][3][0]).length&&!wordy(B[i][3][0])&&!/^\s*((DA|DD) Form|TB MED|ATT?P |AR |DA Pam|NAVMED|Soldier Training|JP-|The Deputy|TM )/i.test(B[i][3][0]));const f=p.filter(i=>DIFF==="all"||qd(i)===DIFF);return f.length>=5?f:p};
 let NQ=null,NS={n:0,r:0,st:0},nRecent=[];
 const NU={"°f":"°F","hour":"hours","hours":"hours","minute":"minutes","minutes":"minutes","second":"seconds","seconds":"seconds","day":"days","days":"days","calendar":"days","ft":"feet","feet":"feet","foot":"feet","yard":"yards","yards":"yards","m":"meters","inch":"inches","inches":"inches","gallon":"gallons","gallons":"gallons","pound":"pounds","pounds":"pounds","watts":"watts","volt":"volts","percent":"percent","ppm":"ppm","soldiers":"Soldiers","specialists":"cooks"};
 function unitHint(A){const a=A.replace(/\([^)]*\)/g,""),out=[];if(/\$\s?\d/.test(a))out.push("dollars");if(/\bday\s+\d/i.test(a))out.push("day number");
