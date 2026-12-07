@@ -958,13 +958,16 @@ function recordAnswer(ok,diff){studyAnswer();if(diff&&SESS[diff]){SESS[diff][1]+
   if(ok){const s=STATS[ME]=STATS[ME]||{},old=rpOf(ME),nw=old+1;u.rp=s.rp!=null?INC(1):nw;s.rp=nw;s.correct=(s.correct||0)+1;if(rIdx(nw)>rIdx(old))setTimeout(()=>rankPop(rIdx(nw)),popT&&$("wok").classList.contains("on")?3000:300);paintMe()}if(diff){u[`byDiff/${diff}/answered`]=INC(1);u[`byDiff/${diff}/correct`]=INC(ok?1:0)}fbReady().then(db=>db.ref("stats/"+ME).update(u)).catch(()=>{})}
 
 /* ---------- Presence ---------- */
-let pres=null,conn=null,peerRef=null,curMode="Endless";
+let pres=null,conn=null,peerRef=null,curMode="Endless";let PRAW={},SOFF=0,HB=null,PCHK=null;const STALE=120000;const freshPeers=r=>{const now=Date.now()+SOFF,o={};for(const n in r){const p=r[n];if(!p)continue;if(!p.hb||now-p.hb<STALE)o[n]=p}return o};const setPeers=v=>{PRAW=v||{};PEERS=freshPeers(PRAW);renderOnline();if(view==="board")drawBoard()};async function presBeat(){if(!FB||!ME||!pres)return;try{const db=await fbReady();db.goOnline();await pres.update({mode:curMode,av:avOf(ME),hb:TS()});pres.onDisconnect().remove()}catch(e){}}async function presCheck(){if(!FB||!ME)return;try{const db=await fbReady();if(!peerRef){startPresence();return}const s=await db.ref("presence").once("value");setPeers(s.val())}catch(e){}}function presWake(){if(!ME||!FB)return;if(!pres){startPresence();return}presBeat();presCheck()}
 const MODES={qb:"Admin",nco:"Admin",num:"Number drills",study:"What to study",endless:"Endless",cards:"Flashcards",squad:"Squad game",sheet:"Study & sources",board:"Leaderboard",suggest:"Suggesting",admin:"Admin"};
 async function startPresence(){if(!FB||!ME)return;try{const db=await fbReady();stopPresence();pres=db.ref("presence/"+ME);
-  conn=db.ref(".info/connected");conn.on("value",s=>{if(s.val()){pres.onDisconnect().remove();pres.set({mode:curMode,av:avOf(ME),since:TS()})}});
-  peerRef=db.ref("presence");peerRef.on("value",s=>{PEERS=s.val()||{};renderOnline();if(view==="board")drawBoard()});
+  conn=db.ref(".info/connected");conn.on("value",s=>{if(s.val()&&pres){pres.onDisconnect().remove();pres.set({mode:curMode,av:avOf(ME),since:TS(),hb:TS()});presCheck()}});
+  db.ref(".info/serverTimeOffset").on("value",o=>{SOFF=o.val()||0});
+  peerRef=db.ref("presence");peerRef.on("value",s=>setPeers(s.val()));
+  clearInterval(HB);HB=setInterval(presBeat,30000);clearInterval(PCHK);PCHK=setInterval(()=>{PEERS=freshPeers(PRAW);renderOnline();presCheck()},45000);
   listenInvites();if(missRef)missRef.off();missRef=db.ref("misses/"+ME);missRef.on("value",s=>{MISS=s.val()||{};if(view==="study")drawStudy()})}catch(e){}}
-function stopPresence(){if(invRef)invRef.off();if(missRef)missRef.off();invRef=missRef=null;MISS={};if(pres){pres.remove();pres.onDisconnect().cancel()}if(conn)conn.off();if(peerRef)peerRef.off();pres=conn=peerRef=null;PEERS={}}
+function stopPresence(){if(invRef)invRef.off();if(missRef)missRef.off();invRef=missRef=null;MISS={};if(pres){pres.remove();pres.onDisconnect().cancel()}if(conn)conn.off();if(peerRef)peerRef.off();clearInterval(HB);clearInterval(PCHK);HB=PCHK=null;pres=conn=peerRef=null;PEERS={};PRAW={}}
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")presWake()});window.addEventListener("focus",presWake);window.addEventListener("online",presWake);window.addEventListener("pageshow",presWake);
 function renderOnline(){const el=$("online");if(!ME){el.innerHTML="";return}const o=Object.entries(PEERS).filter(([n])=>n!==ME);
   el.innerHTML=o.length?`<span class="dot"></span><span style="flex:none">Online now</span>`+o.map(([n,p])=>`<button class="p" data-ch="${esc(n)}" title="Challenge ${esc(n)}">${avH(n,"s")}${esc(n)} <small>${wlOf(n)} · ${esc(p&&p.mode||"")}</small> <span class="chx">⚔️</span></button>`).join(""):`<span style="flex:none">Nobody else from the crew is online right now.</span>`;el.querySelectorAll("[data-ch]").forEach(b=>b.onclick=()=>challengeMenu(b.dataset.ch))}
 
