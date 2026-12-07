@@ -147,6 +147,7 @@ html[data-skin=whites] .me,html[data-skin=sesame] .me{color:#fff}
 <nav id="nav">
 <button data-m="endless" aria-pressed="true"><span>🔁</span>Endless study</button>
 <button data-m="cards" aria-pressed="false"><span>🃏</span>Flashcards</button>
+<button data-m="num" aria-pressed="false"><span>🔢</span>Number drills</button>
 <button data-m="squad" aria-pressed="false"><span>🎮</span>Squad game</button>
 <button data-m="board" aria-pressed="false"><span>🏆</span>Leaderboard</button>
 <button data-m="suggest" aria-pressed="false"><span>💡</span>Suggestions</button>
@@ -154,9 +155,10 @@ html[data-skin=whites] .me,html[data-skin=sesame] .me{color:#fff}
 <button data-m="duel" aria-pressed="false"><span>⚔️</span>Challenge a player</button>
 <button data-m="sheet" aria-pressed="false"><span>📚</span>Study &amp; sources</button>
 <button data-m="allq" aria-pressed="false"><span>📋</span>All questions</button>
+<button data-m="nco" aria-pressed="false" hidden><span>📊</span>NCO dashboard</button>
 <button data-m="admin" aria-pressed="false" hidden><span>🛠️</span>Admin</button>
 </nav>
-<button class="dtog" id="dthm" aria-expanded="false"><span>🎨</span>Themes</button><div class="dskins" id="dskins" hidden></div>
+<button class="dtog" id="dthm" aria-expanded="false"><span>🎨</span>Themes</button><button class="dtog" id="dsnd"><span>🔊</span><b>Sounds: On</b></button><div class="dskins" id="dskins" hidden></div>
 <button class="dtog" id="dadm" hidden><span>🔒</span><b>Admin Mode</b></button><div class="dadmp" id="dadmp" hidden></div>
 <div class="dfoot"><button id="davbtn">Change icon</button><button id="dout">Switch user</button></div>
 </aside>
@@ -260,6 +262,11 @@ label{font-weight:600;font-size:15px}
 .srep{margin-top:6px;padding:8px 10px;border-radius:8px;background:color-mix(in srgb,var(--line) 40%,var(--card));font-size:14px}
 .hasdot{position:relative}.hasdot::after{content:"";position:absolute;top:6px;right:8px;width:10px;height:10px;border-radius:50%;background:#e53935;box-shadow:0 0 0 2px var(--bg2)}
 #sugok{z-index:72}
+.wsh{margin:8px 0 4px;padding:10px 12px;border-radius:10px;background:color-mix(in srgb,#c62828 12%,var(--card));border-left:4px solid #c62828}
+.rdy{font-size:11px;font-weight:700;padding:2px 8px;border-radius:10px;color:#fff;margin-left:4px;vertical-align:middle}.rdy.ok{background:var(--ok)}.rdy.mid{background:#c77700}.rdy.nw{background:#9e9e9e}
+.lbt.nco tr.idle td{color:#c62828}
+.wsr{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}.wsn{flex:1}.wsn small{display:block;color:var(--sub);font-size:13px}
+.numrow{display:flex;gap:8px;margin:8px 0 4px}.numrow .inp{flex:1;font-size:22px;font-weight:700;min-height:52px}.numrow .btn{flex:0 0 auto}
 .goto{display:inline-block;margin:6px 0 0;padding:6px 12px;border-radius:16px;border:2px solid var(--acc);background:transparent;color:var(--acc);font-weight:700;font-size:14px}
 .psg{margin:12px 0;padding:12px 14px;border-left:4px solid var(--acc);background:color-mix(in srgb,var(--line) 30%,var(--card));border-radius:0 10px 10px 0;line-height:1.55;font-size:16px;color:var(--ink)}
 .psg mark{background:#ffe066;color:#1d1a14;padding:1px 3px;border-radius:3px;box-shadow:0 0 0 2px #ffe066}
@@ -389,6 +396,7 @@ table{border-collapse:collapse}
 td b{white-space:nowrap}
 @media(max-width:600px){#v-sheet table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px}.stack td{display:flow-root;border:0;padding:3px 10px;padding-inline-start:8.5em}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;font-weight:700}.stack td:empty{display:none}}
 </style>
+<section class="view" id="v-num"><div class="card ticket" id="numcard"></div></section>
 <section class="view" id="v-allq"><div id="qrev"></div></section>
 <section class="view" id="v-sheet">
 <div id="sheet">
@@ -439,6 +447,7 @@ td b{white-space:nowrap}
 
 </section>
 <section class="view" id="v-study"><div class="card" id="studybody"></div></section>
+<section class="view" id="v-nco"><div class="card" id="ncobody"></div></section>
 <section class="view" id="v-admin"><div class="card" id="adm"></div></section>
 <p style="color:var(--mute);font-size:13px;margin-top:26px">Every question shows its source after you answer. The manuals are linked in Study &amp; sources.</p>
 </div>
@@ -771,7 +780,7 @@ const TS=()=>firebase.database.ServerValue.TIMESTAMP,INC=n=>firebase.database.Se
 let ME=LS.get("92gMe","");if(!ROSTER.includes(ME))ME="";
 let USERS={},STATS={},PEERS={},SUGS={},CUST={};
 const avOf=n=>(USERS[n]&&USERS[n].avatar)||"🧑‍🍳";
-const RK=[["PVT","Private","E-1",0],["PV2","Private Second Class","E-2",25],["PFC","Private First Class","E-3",50],["SPC","Specialist","E-4",100],["SGT","Sergeant","E-5",175],["SSG","Staff Sergeant","E-6",275],["SFC","Sergeant First Class","E-7",400],["MSG","Master Sergeant","E-8",550]];
+const RK=[["PVT","Private","E-1",0],["PV2","Private Second Class","E-2",25],["PFC","Private First Class","E-3",50],["SPC","Specialist","E-4",100],["SGT","Sergeant","E-5",175],["SSG","Staff Sergeant","E-6",275],["SFC","Sergeant First Class","E-7",400],["MSG","Master Sergeant","E-8",550],["1SG","First Sergeant","E-8",725],["SGM","Sergeant Major","E-9",925],["CSM","Command Sergeant Major","E-9",1150]];
 const rpOf=n=>{const s=STATS[n];if(!s)return 0;return s.rp!=null?s.rp:(s.correct||0)};
 const rIdx=p=>{let i=0;for(let k=0;k<RK.length;k++)if(p>=RK[k][3])i=k;return i};
 function insig(i,cls){const G='fill="#f2c14e" stroke="#7a5c12" stroke-width="1"';
@@ -780,6 +789,11 @@ function insig(i,cls){const G='fill="#f2c14e" stroke="#7a5c12" stroke-width="1"'
   if(i===0)s=`<circle cx="20" cy="20" r="9" fill="none" stroke="#f2c14e" stroke-width="2.5" stroke-dasharray="3 3"/>`;
   else if(i===1)s=ch(12);else if(i===2)s=ch(6)+rk(24);
   else if(i===3)s=`<path d="M9 6 H31 V20 Q31 31 20 36 Q9 31 9 20Z" ${G}/><path d="M11.5 15 Q15.5 12.5 19 16.5 L20 15 L21 16.5 Q24.5 12.5 28.5 15 L27 19.5 Q23.5 18 21 21 L22 26 L20 28 L18 26 L19 21 Q16.5 18 13 19.5Z" fill="#3a2f12"/><circle cx="20" cy="13" r="1.8" fill="#3a2f12"/>`;
+  else if(i>=7){const c2=y=>`<path d="M7 ${y+8} L20 ${y} L33 ${y+8} L33 ${y+12} L20 ${y+4} L7 ${y+12}Z" ${G}/>`,r2=y=>`<path d="M7 ${y} Q20 ${y+6} 33 ${y} L33 ${y+3.5} Q20 ${y+9.5} 7 ${y+3.5}Z" ${G}/>`;
+    s=c2(1)+c2(5)+c2(9)+r2(29)+r2(32.5)+r2(36);
+    if(i===8)s+=`<path d="M20 19 L24.5 25 L20 31 L15.5 25Z" fill="#f2c14e" stroke="#7a5c12" stroke-width=".8"/>`;
+    if(i>=9)s+=`<path d="M20 18.5 L21.8 23 L26.5 23.3 L22.8 26.2 L24.1 30.8 L20 28.2 L15.9 30.8 L17.2 26.2 L13.5 23.3 L18.2 23Z" fill="#f2c14e" stroke="#7a5c12" stroke-width=".7"/>`;
+    if(i===10)s+=`<path d="M12.5 22 Q12 30 20 32.5 Q28 30 27.5 22" fill="none" stroke="#9ccc65" stroke-width="1.6"/>`}
   else{const r=i-4;const top=r===0?6:r===1?2:r===2?1:0,gap=r>=2?5:6;for(let k=0;k<3;k++)s+=ch(top+k*gap);for(let k=0;k<r;k++)s+=rk(top+3*gap+5+k*(r===3?4.5:5))}
   return `<svg viewBox="0 0 40 40" class="${cls||""}" aria-hidden="true">${s}</svg>`}
 const rkB=n=>{if(!n||!ROSTER.includes(n))return"";const i=rIdx(rpOf(n));return `<span class="rkb" title="${RK[i][0]} · ${RK[i][1]}">${insig(i)}</span>`};
@@ -787,12 +801,21 @@ const avH=(n,cls,style)=>`<span class="avw"><span class="av${cls?" "+cls:""}"${s
 function rkCard(n){const p=rpOf(n),i=rIdx(p),nx=RK[i+1];const pct=nx?Math.round((p-RK[i][3])/(nx[3]-RK[i][3])*100):100;
   return `<div class="rkcard"><div class="rki">${insig(i)}</div><div class="rkt"><b>${RK[i][0]} · ${RK[i][1]}</b><small>${RK[i][2]} · ${p} correct answers · Challenges ${wlOf(n)}</small><div class="rkbar"><i style="width:${pct}%"></i></div><small>${nx?`${p-RK[i][3]} / ${nx[3]-RK[i][3]} to ${nx[0]} (${nx[1]})`:"Top rank reached"}</small></div></div>`}
 function rankPop(i){const el=$("wok");$("rkbig").innerHTML=insig(i);el.querySelector("b").textContent="PROMOTED!";el.querySelector(".wokcard>span").textContent=`You are now ${RK[i][1]} (${RK[i][0]}, ${RK[i][2]})`;
-  el.classList.remove("on");el.dataset.s="";void el.offsetWidth;el.dataset.s="rankup";el.classList.add("on");clearTimeout(popT);popT=setTimeout(()=>el.classList.remove("on"),4300);try{navigator.vibrate&&navigator.vibrate([80,60,80,60,160])}catch(e){}}
+  sfx("rank");el.classList.remove("on");el.dataset.s="";void el.offsetWidth;el.dataset.s="rankup";el.classList.add("on");clearTimeout(popT);popT=setTimeout(()=>el.classList.remove("on"),4300);try{navigator.vibrate&&navigator.vibrate([80,60,80,60,160])}catch(e){}}
+const wkKey=(d=new Date())=>{const x=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));const day=x.getUTCDay()||7;x.setUTCDate(x.getUTCDate()+4-day);const y=new Date(Date.UTC(x.getUTCFullYear(),0,1));return x.getUTCFullYear()+"-W"+String(Math.ceil(((x-y)/864e5+1)/7)).padStart(2,"0")};
+let MUTE=false;try{MUTE=localStorage.getItem("92gMute")==="1"}catch(e){}
+let ACX=null;function sfx(k){if(MUTE)return;try{ACX=ACX||new (window.AudioContext||window.webkitAudioContext)();const c=ACX,n=c.currentTime;if(c.state==="suspended")c.resume();
+  const tone=(f,s,d,type,vol)=>{const o=c.createOscillator(),g=c.createGain();o.type=type||"sine";o.frequency.setValueAtTime(f,n+s);g.gain.setValueAtTime(0,n+s);g.gain.linearRampToValueAtTime(vol||.18,n+s+.01);g.gain.exponentialRampToValueAtTime(.001,n+s+d);o.connect(g);g.connect(c.destination);o.start(n+s);o.stop(n+s+d+.02)};
+  const noise=(s,d,vol)=>{const b=c.createBuffer(1,c.sampleRate*d,c.sampleRate),a=b.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=(Math.random()*2-1)*(1-i/a.length);const src=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();f.type="highpass";f.frequency.value=2500;g.gain.value=vol||.12;src.buffer=b;src.connect(f);f.connect(g);g.connect(c.destination);src.start(n+s)};
+  if(k==="ok"){tone(660,0,.12);tone(990,.09,.18)}
+  else if(k==="bad"){tone(196,0,.22,"square",.08);tone(147,.12,.25,"square",.08)}
+  else if(k==="streak"){noise(0,.7,.1);tone(784,.05,.15);tone(1047,.17,.25)}
+  else if(k==="rank"){[523,659,784,1047].forEach((f,i)=>tone(f,i*.13,.28,"triangle",.2));tone(1047,.55,.6,"triangle",.16)}}catch(e){}}
 let ADM=false,ADJ=false,ADMTEST=false;try{ADM=sessionStorage.getItem("92gAdm")==="1"}catch(e){}
 let ADMINS={};const isAdmUser=n=>!!n&&(n===ADMIN||!!ADMINS[n]);
 const isAdmin=()=>isAdmUser(ME)&&ADM;
 function setAdm(on){ADM=on;try{on?sessionStorage.setItem("92gAdm","1"):sessionStorage.removeItem("92gAdm")}catch(e){}paintMe();
-  if(!on&&(view==="admin"||view==="board"))showPlay("Endless");else if(view==="play"&&cur)render();if(view==="admin")drawAdmin();if(view==="allq")drawQrev();if(view==="suggest")drawSugList()}
+  if(!on&&(view==="admin"||view==="board"||view==="nco"))showPlay("Endless");else if(view==="play"&&cur)render();if(view==="admin")drawAdmin();if(view==="allq")drawQrev();if(view==="suggest")drawSugList()}
 async function hash(name,pin){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(name+":"+pin+":914crew"));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
 const who=$("who"),wc=$("whocard");
 function pickScreen(msg){who.classList.add("on");
@@ -819,7 +842,7 @@ function avatarScreen(first){who.classList.add("on");let pick=avOf(ME);
 function login(name,isNew){ME=name;LS.set("92gMe",name);who.classList.remove("on");paintMe();startPresence();
   if(isNew||!(USERS[name]&&USERS[name].avatar))avatarScreen(true)}
 function logout(){ADM=false;try{sessionStorage.removeItem("92gAdm")}catch(e){}studyStop();stopPresence();ME="";LS.del("92gMe");paintMe();pickScreen()}
-function paintMe(){$("mename").textContent=ME||"Sign in";$("meav").textContent=ME?avOf(ME):"👤";$("merk").innerHTML=ME?rkB(ME):"";document.querySelector('[data-m=admin]').hidden=!isAdmin();document.querySelector('[data-m=board]').hidden=!isAdmin();$("admfab").hidden=!isAdmin();if(!isAdmin())$("admtp").hidden=true;renderOnline()}
+function paintMe(){$("mename").textContent=ME||"Sign in";$("meav").textContent=ME?avOf(ME):"👤";$("merk").innerHTML=ME?rkB(ME):"";document.querySelector('[data-m=admin]').hidden=!isAdmin();document.querySelector('[data-m=nco]').hidden=!isAdmin();document.querySelector('[data-m=board]').hidden=!isAdmin();$("admfab").hidden=!isAdmin();if(!isAdmin())$("admtp").hidden=true;renderOnline()}
 
 /* ---------- Profile menu & themes ---------- */
 const menu=$("menu"),mc=$("menucard");
@@ -849,6 +872,8 @@ async function admPanel(){const p=$("dadmp");if(!p.hidden){p.hidden=true;return}
     p.hidden=true;setAdm(true);paintAdmBtn()};
   $("akgo").onclick=go;p.querySelectorAll("input").forEach(i=>i.onkeydown=e=>{if(e.key==="Enter")go()})}
 $("dadm").onclick=()=>{if(!isAdmUser(ME))return;if(isAdmin()){setAdm(false);paintAdmBtn()}else admPanel()};
+function paintSnd(){$("dsnd").querySelector("span").textContent=MUTE?"🔇":"🔊";$("dsnd").querySelector("b").textContent=MUTE?"Sounds: Off":"Sounds: On"}paintSnd();
+$("dsnd").onclick=()=>{MUTE=!MUTE;try{localStorage.setItem("92gMute",MUTE?"1":"0")}catch(e){}paintSnd();if(!MUTE)sfx("ok")};
 $("dthm").onclick=()=>{const s=$("dskins"),o=s.hidden;s.hidden=!o;$("dthm").setAttribute("aria-expanded",o)};
 function openDrawer(){drawSkins();paintAdmBtn();$("dskins").hidden=true;$("dthm").setAttribute("aria-expanded","false");$("dadmp").hidden=true;$("dav").textContent=ME?avOf(ME):"👤";$("drkb").innerHTML=ME?rkB(ME):"";if(ME){const p=rpOf(ME),i=rIdx(p),nx=RK[i+1];$("drk").hidden=false;$("drk").innerHTML=`<b>${RK[i][0]} · ${RK[i][1]}</b> (${RK[i][2]}) · ${wlOf(ME)}<div class="rkbar"><i style="width:${nx?Math.round((p-RK[i][3])/(nx[3]-RK[i][3])*100):100}%"></i></div>${nx?`${p-RK[i][3]} / ${nx[3]-RK[i][3]} correct to ${nx[0]}`:"Top rank reached"}`}else $("drk").hidden=true;$("dname").textContent=ME||"Sign in";$("dsub").textContent=ME?(isAdmin()?"Admin · Connelly Crew":"Connelly Crew"):"Tap Switch user to sign in";drawer.classList.add("on");scrim.classList.add("on");$("menubtn").setAttribute("aria-expanded","true")}
 function closeDrawer(){drawer.classList.remove("on");scrim.classList.remove("on");$("menubtn").setAttribute("aria-expanded","false")}
@@ -862,7 +887,7 @@ function studyStart(){if(S.on||!ME)return;S.on=true;S.seg=S.last=Date.now();draw
 function studyAnswer(){if(!S.on)studyStart();S.last=Date.now()}
 function studyStop(at){if(!S.on)return;at=Math.min(at||Date.now(),Date.now());const s=Math.max(0,(at-S.seg)/1000);S.sess+=s;S.pend+=s;S.on=false;flush();drawClock()}
 function checkpoint(){if(!S.on)return;const n=Date.now();S.sess+=(n-S.seg)/1000;S.pend+=(n-S.seg)/1000;S.seg=n}
-async function flush(){if(!ME||!FB||S.pend<1)return;const s=Math.round(S.pend);S.pend-=s;try{const db=await fbReady();await db.ref("stats/"+ME).update({seconds:INC(s)})}catch(e){S.pend+=s}}
+async function flush(){if(!ME||!FB||S.pend<1)return;const s=Math.round(S.pend);S.pend-=s;try{const db=await fbReady();await db.ref("stats/"+ME).update({seconds:INC(s),[`week/${wkKey()}/seconds`]:INC(s)})}catch(e){S.pend+=s}}
 function drawClock(){const t=S.sess+(S.on?(Date.now()-S.seg)/1000:0),idle=S.on?Math.max(0,60-Math.floor((Date.now()-S.last)/1000)):0;
   document.querySelectorAll(".clk").forEach(e=>e.textContent=fmtClock(t));
   document.querySelectorAll(".cst").forEach(e=>e.textContent=S.on?(idle<=20?`Studying · pauses in ${idle}s without an answer`:"Studying"):"Paused · answer a question or press Start");
@@ -873,7 +898,7 @@ const POPLINE={wok:["Sizzlin'!","Now you're cooking!","Wok star!","On fire, chef
 let popT=0,lastPop="";
 function wokPop(n,force){const el=$("wok"),k=n/5;let s=force||(k<=POPS.length?POPS[k-1]:(n%50===0?"trophy":RPOOL[Math.floor(Math.random()*RPOOL.length)]));if(!force&&k>POPS.length&&s===lastPop&&s!=="trophy")s=RPOOL[(RPOOL.indexOf(s)+1)%RPOOL.length];lastPop=s;
   const L=POPLINE[s];el.querySelector("b").textContent=n+" IN A ROW!";el.querySelector(".wokcard>span").textContent=s==="trophy"?"LEGEND! Connelly Crew hall of fame":L[Math.floor(Math.random()*L.length)];
-  el.classList.remove("on");el.dataset.s="";void el.offsetWidth;el.dataset.s=s;el.classList.add("on");clearTimeout(popT);popT=setTimeout(()=>el.classList.remove("on"),s==="trophy"?4300:2900);try{navigator.vibrate&&navigator.vibrate(s==="trophy"?[60,50,60,50,120]:[30,40,30])}catch(e){}}
+  sfx("streak");el.classList.remove("on");el.dataset.s="";void el.offsetWidth;el.dataset.s=s;el.classList.add("on");clearTimeout(popT);popT=setTimeout(()=>el.classList.remove("on"),s==="trophy"?4300:2900);try{navigator.vibrate&&navigator.vibrate(s==="trophy"?[60,50,60,50,120]:[30,40,30])}catch(e){}}
 const FLAME='<svg viewBox="0 0 24 32" aria-hidden="true"><path class="fo" d="M12 1C14 8 22 12 21 21C20 28 15 31 12 31C8 31 3 28 3 21C3 15 8 12 9 6C10 10 12 11 12 13C13 9 12 5 12 1Z"/><path class="fi" d="M12 14C14 18 17 20 16 25C15.5 28.5 13.5 30 12 30C10 30 8 28.5 8 25.5C8 22 11 20 12 14Z"/></svg>';
 function statsSet(a,b){if(!$("sta"))$("stats").innerHTML=`<span id="sta"></span><span class="stk"><span class="flm out" id="flm">${FLAME}</span><span id="stb"></span></span>`;$("sta").textContent=a;$("stb").textContent=b;$("flm").className="flm "+(streak?"l"+(streak%5):"out")}
 document.querySelectorAll(".gabout").forEach(b=>b.onclick=()=>{const g=b.nextElementSibling,o=g.hidden;g.hidden=!o;b.setAttribute("aria-expanded",o);b.textContent=o?"Hide":"About";if(o)g.scrollIntoView({behavior:"smooth",block:"nearest"})});
@@ -883,12 +908,12 @@ document.querySelectorAll(".go").forEach(b=>b.onclick=()=>{$("v-"+b.dataset.go).
 setInterval(()=>{if(S.on&&Date.now()-S.last>60000)studyStop(S.last+60000);drawClock()},1000);
 setInterval(()=>{checkpoint();flush()},60000);
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")studyStop()});
-function recordAnswer(ok,diff){studyAnswer();if(diff&&SESS[diff]){SESS[diff][1]++;if(ok)SESS[diff][0]++}if(!ME||!FB)return;const u={answered:INC(1),correct:INC(ok?1:0),last:TS()};
+function recordAnswer(ok,diff){studyAnswer();if(diff&&SESS[diff]){SESS[diff][1]++;if(ok)SESS[diff][0]++}if(!ME||!FB)return;const u={answered:INC(1),correct:INC(ok?1:0),last:TS()};u[`week/${wkKey()}/answered`]=INC(1);u[`week/${wkKey()}/correct`]=INC(ok?1:0);
   if(ok){const s=STATS[ME]=STATS[ME]||{},old=rpOf(ME),nw=old+1;u.rp=s.rp!=null?INC(1):nw;s.rp=nw;s.correct=(s.correct||0)+1;if(rIdx(nw)>rIdx(old))setTimeout(()=>rankPop(rIdx(nw)),popT&&$("wok").classList.contains("on")?3000:300);paintMe()}if(diff){u[`byDiff/${diff}/answered`]=INC(1);u[`byDiff/${diff}/correct`]=INC(ok?1:0)}fbReady().then(db=>db.ref("stats/"+ME).update(u)).catch(()=>{})}
 
 /* ---------- Presence ---------- */
 let pres=null,conn=null,peerRef=null,curMode="Endless";
-const MODES={study:"What to study",endless:"Endless",cards:"Flashcards",squad:"Squad game",sheet:"Study & sources",board:"Leaderboard",suggest:"Suggesting",admin:"Admin"};
+const MODES={num:"Number drills",study:"What to study",endless:"Endless",cards:"Flashcards",squad:"Squad game",sheet:"Study & sources",board:"Leaderboard",suggest:"Suggesting",admin:"Admin"};
 async function startPresence(){if(!FB||!ME)return;try{const db=await fbReady();stopPresence();pres=db.ref("presence/"+ME);
   conn=db.ref(".info/connected");conn.on("value",s=>{if(s.val()){pres.onDisconnect().remove();pres.set({mode:curMode,av:avOf(ME),since:TS()})}});
   peerRef=db.ref("presence");peerRef.on("value",s=>{PEERS=s.val()||{};renderOnline();if(view==="board")drawBoard()});
@@ -900,7 +925,7 @@ function renderOnline(){const el=$("online");if(!ME){el.innerHTML="";return}cons
 /* ---------- Shared listeners ---------- */
 async function listen(){if(!FB)return;try{const db=await fbReady();
   db.ref("users").on("value",s=>{const v=s.val()||{};USERS={};for(const n in v)USERS[n]={avatar:v[n].avatar,hasPin:!!v[n].pin};paintMe();if(who.classList.contains("on")&&wc.querySelector(".names"))pickScreen();if(view==="admin")drawAdmin();if(view==="board")drawBoard()});
-  db.ref("stats").on("value",s=>{STATS=s.val()||{};if(view==="board")drawBoard();if(view==="admin")drawAdmin()});
+  db.ref("stats").on("value",s=>{STATS=s.val()||{};if(view==="board")drawBoard();if(view==="nco")drawNCO();if(view==="admin")drawAdmin()});
   db.ref("admins").on("value",s=>{ADMINS=s.val()||{};if(ADM&&!isAdmUser(ME))setAdm(false);paintMe();try{paintAdmBtn()}catch(e){}if(view==="admin")drawAdmin()});
   db.ref("crew").on("value",s=>{setRoster(Object.keys(s.val()||{}));if(who.classList.contains("on")&&wc.querySelector(".names"))pickScreen();if(view==="admin")drawAdmin();if(view==="board")drawBoard()});
   db.ref("suggestions").on("value",s=>{SUGS=s.val()||{};if(view==="suggest")drawSugList();else paintSugDot();if(view==="admin")drawAdmin()});
@@ -968,7 +993,7 @@ function fb(d){const g=!timedOut&&ok(d),ans=d.opts.filter(o=>o.ok).map(o=>esc(o.
   if(mode==="endless")nx="";
   return `<div class="fb"><b>${g?"Correct!":timedOut?"Time's up.":"Not quite."}</b>${g?"":"Answer: "+ans}${d.note?`<small>${esc(d.note)}</small>`:""}${srcHtml(d.id)}${nx?`<small><i>${nx}</i></small>`:""}</div>`}
 function check(){if(done)return;const d=cur;done=true;qDead=0;const g=!timedOut&&ok(d);if(!ADMTEST){recordAnswer(g,d.diff);trackQ(d.id,g);if(!d._c){d._c=1;qBump(d.id,"shown")}qBump(d.id,g?"right":"wrong")}ADMTEST=false;cat[d.lv]=cat[d.lv]||[0,0];cat[d.lv][1]++;
-  if(g){right++;streak++;cat[d.lv][0]++;if(streak%5===0)wokPop(streak)}else{streak=0;miss.push(d);const k=key(d.id);H[k]=(H[k]||0)+1;saveH()}
+  if(g){right++;streak++;cat[d.lv][0]++;if(streak%5===0)wokPop(streak);else sfx("ok")}else{sfx("bad");streak=0;miss.push(d);const k=key(d.id);H[k]=(H[k]||0)+1;saveH()}
   if(mode==="endless"){const s=sched.get(d.id);
     if(!g)sched.set(d.id,{due:t+3,stage:1});else if(s&&s.stage===1)sched.set(d.id,{due:t+10,stage:2});else if(s&&s.stage===2)sched.set(d.id,{due:t+25,stage:3});else if(s)sched.delete(d.id);
     recent.push(d.id);if(recent.length>6)recent.shift()}
@@ -988,6 +1013,24 @@ function fcFill(){}
 function paintFcDiff(){document.querySelectorAll("#fcdiff button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.d===DIFF))}
 document.querySelectorAll("#fcdiff button").forEach(b=>b.onclick=()=>{const x=document.querySelector(`#diffseg button[data-d="${b.dataset.d}"]`);if(x)x.click();paintFcDiff();cardsStart()});
 let fc=[],fi=0,flip=false,know=0,learn=[];
+/* ---------- Number drills ---------- */
+const nums=s=>(String(s).replace(/(\d),(\d{3})/g,"$1$2").match(/\d+(?:\.\d+)?/g)||[]).map(Number);
+const numPool=()=>{let p=B.map((_,i)=>i).filter(i=>B[i][1]==="one"&&nums(B[i][3][0]).length&&!/^\s*((DA|DD) Form|TB MED|ATT?P |AR |DA Pam|NAVMED|Soldier Training|JP-|The Deputy)/i.test(B[i][3][0]));const f=p.filter(i=>DIFF==="all"||qd(i)===DIFF);return f.length>=5?f:p};
+let NQ=null,NS={n:0,r:0,st:0},nRecent=[];
+function numStart(){NS={n:0,r:0,st:0};nRecent=[];numNext()}
+function numNext(){const p=numPool().filter(i=>!nRecent.includes(i));const pool=p.length?p:numPool();NQ={i:pool[Math.floor(Math.random()*pool.length)],done:false};nRecent.push(NQ.i);if(nRecent.length>8)nRecent.shift();numDraw()}
+function numDraw(){const i=NQ.i,r=B[i],el=$("numcard");
+  el.innerHTML=`<span class="tag">🔢 Number drill</span><span class="tag all" style="background:var(--chip)">${NS.r}/${NS.n} right · streak ${NS.st}</span><h2>${esc(cleanQ(r[2]))}</h2>
+   <div class="numrow"><input class="inp" id="numin" autocomplete="off" inputmode="text" placeholder="Type the number(s)" ${NQ.done?"disabled":""}><button class="btn" id="numgo" ${NQ.done?"hidden":""}>Check</button></div>
+   <p class="hint">Just the numbers count. "41", "41°F" and "41 degrees" are all right.</p>
+   ${NQ.done?`<div class="fb"><b>${NQ.ok?"Correct!":"Not quite."}</b>${NQ.ok?"":"You typed: "+esc(NQ.typed||"(nothing)")+"<br>"}Answer: ${esc(r[3][0])}${r[5]?`<small>${esc(r[5])}</small>`:""}${srcHtml(i)}</div><div class="ctl"><button class="btn" id="numnx">Next number</button></div>`:""}`;
+  if(!NQ.done){const go=()=>numCheck($("numin").value);$("numgo").onclick=go;$("numin").onkeydown=e=>{if(e.key==="Enter")go()};setTimeout(()=>$("numin")&&$("numin").focus(),50)}
+  else $("numnx").onclick=numNext}
+function numCheck(v){if(NQ.done)return;const A=B[NQ.i][3][0],got=nums(v);if(!got.length){$("numin").placeholder="Type a number first";return}
+  const groups=[nums(A),nums(A.replace(/\([^)]*\)/g,"")),...(A.match(/\(([^)]*)\)/g)||[]).map(nums)].filter(g=>g.length);
+  const same=(x,y)=>x.every(w=>y.includes(w))&&y.every(w=>x.includes(w));const ok=groups.some(g=>same(g,got));NQ.done=true;NQ.ok=ok;NQ.typed=v;NS.n++;
+  if(ok){NS.r++;NS.st++;if(NS.st%5===0)wokPop(NS.st);else sfx("ok")}else{NS.st=0;sfx("bad")}
+  recordAnswer(ok,qd(NQ.i));trackQ(NQ.i,ok);qBump(NQ.i,"shown");qBump(NQ.i,ok?"right":"wrong");numDraw()}
 function cardsStart(list){paintFcDiff();let ids=B.map((_,i)=>i).filter(i=>DIFF==="all"||qd(i)===DIFF);if(!ids.length)ids=B.map((_,i)=>i);fc=list||shuf(ids);fi=0;flip=false;know=0;learn=[];fr()}
 function fr(){const n=fc.length;$("fcstats").innerHTML=`<span>Card ${Math.min(fi+1,n)} of ${n}</span><span>Know it ${know} · Still learning ${learn.length}</span>`;
   if(fi>=n){studyStop();$("fccard").onclick=null;$("fccard").innerHTML=`<div class="done"><span class="tag">Set complete</span><div class="big">${know}/${n}</div><h2>${learn.length?"Run the ones you're still learning.":"You know this whole set."}</h2></div>`;
@@ -1174,16 +1217,49 @@ const qk=i=>B[i][6]||hsh(B[i][2]);
 let MISS={},missRef=null,DRILL=null;
 function trackQ(i,good){if(!ME||!FB||!B[i])return;fbReady().then(db=>db.ref(`misses/${ME}/${qk(i)}`).update(good?{right:INC(1)}:{miss:INC(1),last:TS()})).catch(()=>{})}
 function weakList(){const idx=new Map(B.map((q,i)=>[qk(i),i]));return Object.entries(MISS).map(([k,v])=>({i:idx.get(k),m:v.miss||0,r:v.right||0})).filter(x=>x.i!==undefined&&x.m>0&&x.m*2>=x.r).sort((a,b)=>(b.m/(b.m+b.r)-a.m/(a.m+a.r))||(b.m-a.m))}
+function drawNCO(){const el=$("ncobody");if(!isAdmin()){el.innerHTML="<p>Admin only.</p>";return}
+  if(!qsRef&&FB)fbReady().then(db=>{if(qsRef)return;qsRef=db.ref("qstats");qsRef.on("value",s=>{QS=s.val()||{};if($("admq"))drawAdmQ();if(view==="nco")drawNCO()})}).catch(()=>{});
+  const wk=wkKey(),now=Date.now(),day=864e5;
+  const ago=ms=>!ms?"never":now-ms<day?"today":Math.floor((now-ms)/day)+"d ago";
+  const sol=ROSTER.map(n=>{const s=STATS[n]||{},w=(s.week||{})[wk]||{},bd=s.byDiff||{},h=bd.hard||{};const acc=s.answered?Math.round((s.correct||0)/s.answered*100):null,hacc=h.answered?Math.round((h.correct||0)/h.answered*100):null;
+    let ready="Needs work",rc="nw";if((s.answered||0)>=100&&acc>=85&&(hacc||0)>=75){ready="Board ready";rc="ok"}else if((s.answered||0)>=50&&acc>=70){ready="Getting close";rc="mid"}
+    return {n,wa:w.answered||0,wc:w.correct||0,ws:w.seconds||0,last:s.last,acc,hacc,tot:s.answered||0,ready,rc}});
+  const notYet=sol.filter(x=>!x.wa&&!x.ws);
+  const agg=(kf,nf)=>{const g={};B.forEach((r,i)=>{const q=QS[dk(i)];if(!q)return;const k=kf(i);g[k]=g[k]||[0,0];g[k][0]+=q.right||0;g[k][1]+=(q.right||0)+(q.wrong||0)});return Object.entries(g).filter(([,v])=>v[1]>=5).map(([k,v])=>({name:nf(k),p:Math.round(v[0]/v[1]*100),n:v[1]})).sort((a,b)=>a.p-b.p)};
+  const wt=agg(i=>B[i][0],k=>LBL[k]||k).slice(0,5),wm=agg(i=>B[i][0]==="cust"?"Crew suggestion":B[i][7],k=>k).slice(0,5);
+  const hardQ=B.map((_,i)=>i).filter(i=>{const q=QS[dk(i)];return q&&(q.right||0)+(q.wrong||0)>=3}).map(i=>{const q=QS[dk(i)];return{i,p:Math.round((q.right||0)/((q.right||0)+(q.wrong||0))*100),n:(q.right||0)+(q.wrong||0)}}).sort((a,b)=>a.p-b.p).slice(0,5);
+  el.innerHTML=`<span class="tag">NCO dashboard · week ${wk.split("-W")[1]}</span><h2>How the crew is doing</h2>
+   ${notYet.length?`<div class="wsh">⚠️ Not studied this week: <b>${notYet.map(x=>esc(x.n)).join(", ")}</b></div>`:`<div class="wsh" style="border-color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,var(--card))">✅ Everyone has studied this week.</div>`}
+   <h3>This week</h3><table class="lbt nco"><thead><tr><th>Soldier</th><th class="n">Answered</th><th class="n">Right</th><th class="n">Time</th><th class="n">Last</th></tr></thead><tbody>${[...sol].sort((a,b)=>b.wa-a.wa).map(x=>`<tr${!x.wa&&!x.ws?' class="idle"':""}><td><span class="nm">${avH(x.n,"s")}${esc(x.n)}</span></td><td class="n">${x.wa}</td><td class="n">${x.wa?Math.round(x.wc/x.wa*100)+"%":"–"}</td><td class="n">${fmtHM(x.ws)}</td><td class="n">${ago(x.last)}</td></tr>`).join("")}</tbody></table>
+   <p class="hint">Weekly numbers count from Dec 7, 2026, when this dashboard started tracking.</p>
+   <h3>Board readiness</h3><p class="hint">Board ready = 100+ answers, 85%+ overall and 75%+ on Hard questions. Getting close = 50+ answers and 70%+.</p>
+   ${[...sol].sort((a,b)=>(b.acc||0)-(a.acc||0)).map(x=>`<div class="wsr"><div class="wsn"><b>${esc(x.n)} <span class="rdy ${x.rc}">${x.ready}</span></b><small>${x.tot} answered · ${x.acc===null?"–":x.acc+"%"} overall · ${x.hacc===null?"–":x.hacc+"%"} on Hard · ${RK[rIdx(rpOf(x.n))][0]}</small><div class="rkbar"><i style="width:${x.acc||0}%;background:${x.rc==="ok"?"var(--ok)":x.rc==="mid"?"#c77700":"#c62828"}"></i></div></div></div>`).join("")}
+   <h3>Crew weakest topics</h3>${wt.length?wt.map(r=>`<div class="wsr"><div class="wsn"><b>${esc(r.name)}</b><small>${r.p}% right · ${r.n} crew answers</small><div class="rkbar"><i style="width:${r.p}%;background:${r.p>=80?"var(--ok)":r.p>=60?"#c77700":"#c62828"}"></i></div></div></div>`).join(""):`<p class="hint">Not enough crew answers yet.</p>`}
+   ${wm.length?`<h3>Crew weakest manuals</h3>${wm.map(r=>`<div class="wsr"><div class="wsn"><b>${esc(r.name)}</b><small>${r.p}% right · ${r.n} crew answers</small><div class="rkbar"><i style="width:${r.p}%;background:${r.p>=80?"var(--ok)":r.p>=60?"#c77700":"#c62828"}"></i></div></div></div>`).join("")}`:""}
+   ${hardQ.length?`<h3>Most-missed questions</h3>${hardQ.map(x=>`<div class="sug"><b>${esc(cleanQ(B[x.i][2]))}</b><div class="hint">${x.p}% right · ${x.n} answers</div><div style="margin-top:4px">✔ ${B[x.i][3].map(esc).join("; ")}</div></div>`).join("")}`:""}`}
+let WSG={};
 function drawStudy(){const el=$("studybody");if(!ME){el.innerHTML="<p>Sign in first.</p>";return}
   const idx=new Map(B.map((q,i)=>[qk(i),i])),cat={};
   Object.entries(MISS).forEach(([k,v])=>{const i=idx.get(k);if(i===undefined)return;const lv=B[i][0];cat[lv]=cat[lv]||[0,0];cat[lv][0]+=v.right||0;cat[lv][1]+=(v.right||0)+(v.miss||0)});
   const cats=Object.entries(cat).filter(([,v])=>v[1]>=3).map(([k,v])=>[k,Math.round(v[0]/v[1]*100),v[1]]).sort((a,b)=>a[1]-b[1]);
   const w=weakList().slice(0,25);
+  const grp=(keyf,namef)=>{const g={};Object.entries(MISS).forEach(([k,v])=>{const i=idx.get(k);if(i===undefined)return;const key=keyf(i);if(!key)return;g[key]=g[key]||[0,0];g[key][0]+=v.right||0;g[key][1]+=(v.right||0)+(v.miss||0)});
+    return Object.entries(g).filter(([,v])=>v[1]>=3).map(([k,v])=>({k,name:namef(k),p:Math.round(v[0]/v[1]*100),n:v[1]})).sort((a,b)=>a.p-b.p)};
+  const tKey=i=>B[i][0],sKey=i=>B[i][0]==="cust"?"Crew suggestion":B[i][7];
+  const byT=grp(tKey,k=>LBL[k]||k),byS=grp(sKey,k=>k);WSG={t:tKey,s:sKey};
+  const st=STATS[ME]||{},bd=st.byDiff||{};
+  const rows=(arr,kind)=>arr.map(r=>`<div class="wsr"><div class="wsn"><b>${esc(r.name)}</b><small>${r.p}% right · ${r.n} answers</small><div class="rkbar"><i style="width:${r.p}%;background:${r.p>=80?"var(--ok)":r.p>=60?"#c77700":"#c62828"}"></i></div></div><button class="btn sm${r.p>=80?" ghost":""}" data-wk="${kind}" data-wv="${esc(r.k)}">Drill</button></div>`).join("");
+  const worst=[...byT,...byS].sort((a,b)=>a.p-b.p)[0];
   el.innerHTML=`<span class="tag">${esc(ME)}</span><h2>What you should study</h2>`+
-   (cats.length?`<h3>Weakest topics</h3><div class="brk">${cats.slice(0,4).map(([k,p,n])=>`<div>${esc(LBL[k]||k)}<br><b style="font-size:22px">${p}%</b> <small class="hint">of ${n} answers</small></div>`).join("")}</div>`:"")+
+   (worst?`<div class="wsh">🎯 Your weakest spot: <b>${esc(worst.name)}</b>. You miss ${100-worst.p}% of those questions.</div>`:"")+
+   (["easy","medium","hard"].some(d=>bd[d]&&bd[d].answered)?`<h3>By difficulty</h3><div class="brk">${["easy","medium","hard"].map(d=>{const x=bd[d]||{};return `<div>${d[0].toUpperCase()+d.slice(1)}<br><b style="font-size:22px">${x.answered?Math.round((x.correct||0)/x.answered*100)+"%":"–"}</b> <small class="hint">${x.answered||0} answered</small></div>`}).join("")}</div>`:"")+
+   (byT.length?`<h3>Weak-spot report: by topic</h3>${rows(byT,"t")}`:"")+
+   (byS.length?`<h3>By manual</h3>${rows(byS,"s")}`:"")+
+   (!byT.length?`<p class="hint">Answer at least 3 questions in a topic to see your weak-spot report.</p>`:"")+
    (w.length?`<h3>Questions you keep missing (${w.length})</h3><div class="ctl" style="margin:0 0 6px"><button class="btn" id="drillw">Drill these</button><button class="btn ghost" id="cardw">Flashcards of these</button></div>`+
      w.map(x=>`<div class="sug"><b>${esc(cleanQ(B[x.i][2]))}</b><div class="hint">Missed ${x.m} of ${x.m+x.r} · ${esc(LBL[B[x.i][0]]||"")}</div><div style="margin-top:4px">✔ ${B[x.i][3].map(esc).join("; ")}</div></div>`).join("")
      :`<p class="hint">Nothing yet. Answer questions in Endless study, flashcards or challenges, and the ones you keep missing show up here with their answers.</p>`);
+  el.querySelectorAll("[data-wk]").forEach(b=>b.onclick=()=>{const f=WSG[b.dataset.wk],v=b.dataset.wv;DRILL=B.map((_,i)=>i).filter(i=>f(i)===v);showPlay("Drilling: "+(b.dataset.wk==="t"?(LBL[v]||v):v))});
   if($("drillw"))$("drillw").onclick=()=>{DRILL=w.map(x=>x.i);showPlay("Drilling weak spots")};
   if($("cardw"))$("cardw").onclick=()=>{const l=w.map(x=>x.i);setView("cards","Flashcards");cardsStart(shuf(l))}}
 function setView(v,label){document.querySelectorAll(".view").forEach(s=>s.classList.toggle("on",s.id==="v-"+v));document.querySelectorAll("#nav button").forEach(x=>x.setAttribute("aria-pressed",VIEW[x.dataset.m]===v&&x.dataset.m!=="mine"));if(v!==view)studyStop();view=v;if(label)$("where").textContent=label}
@@ -1236,7 +1312,7 @@ function drawDuel(){if(!DU){dc.innerHTML="<p>Challenge ended.</p><div class='ctl
 function duelAnswer(k,qn,me,Q){const good=k===Q.ok;let applied=false;
   duelRef.transaction(d=>{applied=false;if(!d||d.state!=="active"||d.q!==qn||d.rw||(d.lock&&d.lock[me]))return;applied=true;
     if(good){d["s"+me]=(d["s"+me]||0)+1;d.rw=me;if(d["s"+me]>=WIN){d.state="done";d.win=me}}else{d.lock=d.lock||{};d.lock[me]=true;if(d.lock.a&&d.lock.b)d.rw="none"}return d})
-  .then(r=>{if(r.committed&&applied){if(!good){myWrong={q:qn,k};drawDuel()}recordAnswer(good);trackQ(Q.i,good)}}).catch(()=>{})}
+  .then(r=>{if(r.committed&&applied){sfx(good?"ok":"bad");if(!good){myWrong={q:qn,k};drawDuel()}recordAnswer(good);trackQ(Q.i,good)}}).catch(()=>{})}
 function duelTick(){const b=$("dqb");if(!DU||DU.state!=="active"||!DU.qt)return;const qn=DU.q,rem=DU.qt+DT*1000-(Date.now()+dOff);
   if(b){b.style.width=(DU.rw?0:Math.max(0,Math.min(1,rem/(DT*1000)))*100)+"%";b.style.background=rem<3000?"#c0392b":""}
   if(!DU.rw&&rem<=0&&dFired!==qn){dFired=qn;duelRef.transaction(d=>{if(!d||d.state!=="active"||d.q!==qn||d.rw)return;d.rw="time";return d}).catch(()=>{})}}
@@ -1257,14 +1333,14 @@ function drawQrev(){const el=$("qrev");const docs=[...new Set(B.map((r,i)=>r[0]=
 
 /* ---------- Navigation ---------- */
 let view="play";
-const VIEW={study:"study",endless:"play",mine:"play",15:"play",25:"play",cards:"cards",squad:"squad",board:"board",suggest:"suggest",sheet:"sheet",admin:"admin",allq:"allq"};
-const STUDY=new Set(["play","cards","squad"]);
+const VIEW={study:"study",endless:"play",mine:"play",15:"play",25:"play",cards:"cards",squad:"squad",board:"board",suggest:"suggest",sheet:"sheet",admin:"admin",allq:"allq",num:"num",nco:"nco"};
+const STUDY=new Set(["play","cards","squad","num"]);
 document.querySelectorAll("#nav button").forEach(b=>b.onclick=()=>{const m=b.dataset.m;closeDrawer();if(m==="duel"){challengeMenu();return}if(m==="endless")DRILL=null;$("where").textContent=(b.lastChild.textContent||"").trim();document.querySelectorAll("#nav button").forEach(x=>x.setAttribute("aria-pressed",x===b));
   const v=VIEW[m];document.querySelectorAll(".view").forEach(s=>s.classList.toggle("on",s.id==="v-"+v));
   if(!STUDY.has(v)||v!==view)studyStop();view=v;curMode=MODES[m]||"";if(pres)pres.update({mode:curMode});
   if((v==="play"||v==="cards")&&!S.on)$("v-"+v).classList.add("gated");
   if(v==="play"){mode=m==="endless"||m==="mine"?"endless":"fixed";ALLOW=m==="mine"?B.map((_,i)=>i).filter(i=>i<18):(DRILL||[]);N=+m||15;start()}
-  if(v==="cards")cardsStart();if(v==="squad")squadStart();if(v==="board")drawBoard();if(v==="suggest")drawSugList();if(v==="admin")drawAdmin();if(v==="study")drawStudy();if(v==="sheet")drawDocs();if(v==="allq")drawQrev()});
+  if(v==="cards")cardsStart();if(v==="squad")squadStart();if(v==="board")drawBoard();if(v==="suggest")drawSugList();if(v==="admin")drawAdmin();if(v==="study")drawStudy();if(v==="sheet")drawDocs();if(v==="allq")drawQrev();if(v==="num")numStart();if(v==="nco")drawNCO()});
 $("gotoall").onclick=()=>document.querySelector('#nav [data-m="allq"]').click();
 
 start();drawClock();paintMe();listen();
