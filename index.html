@@ -58,6 +58,12 @@ html[data-skin=whites] .me,html[data-skin=sesame] .me{color:#fff}
 <button class="me" id="mebtn" aria-label="Profile and themes"><span class="av" id="meav">🧑‍🍳</span><span id="mename">Sign in</span></button>
 </header>
 <div id="online"></div>
+<div id="wok" aria-live="polite"><div class="wokcard"><svg viewBox="0 0 220 150" width="220" height="150" aria-hidden="true">
+<g class="steam"><path d="M80 40 q-8 -10 0 -20 q8 -10 0 -20"/><path d="M110 36 q-8 -10 0 -20 q8 -10 0 -20" style="animation-delay:.45s"/><path d="M140 40 q-8 -10 0 -20 q8 -10 0 -20" style="animation-delay:.9s"/></g>
+<g class="flames"><path d="M78 150 q6 -26 14 -34 q2 14 10 20 q4 -12 10 -22 q6 16 12 24 q4 -10 10 -18 q8 16 6 30 z" fill="#ff7a1a"/><path d="M90 150 q6 -16 12 -22 q3 10 8 14 q4 -8 8 -14 q5 10 8 16 q4 -6 7 -10 q5 10 3 16 z" fill="#ffd23f"/></g>
+<g class="wokpan"><path d="M30 78 Q110 150 190 78 Z" fill="#26211d" stroke="#5a4f46" stroke-width="3"/><path d="M190 80 L214 72" stroke="#7a4a24" stroke-width="9" stroke-linecap="round"/><path d="M26 78 L194 78" stroke="#6b6058" stroke-width="4" stroke-linecap="round"/>
+<g class="food"><circle cx="78" cy="84" r="7" fill="#e63946"/><rect x="96" y="80" width="14" height="8" rx="3" fill="#ff9f1c"/><circle cx="124" cy="86" r="8" fill="#5cb85c"/><path d="M140 82 q8 -8 14 0 q-7 6 -14 0z" fill="#ff8fa3"/><rect x="62" y="86" width="12" height="6" rx="3" fill="#f6d743"/><circle cx="150" cy="90" r="5" fill="#3f8f3f"/><rect x="108" y="92" width="10" height="5" rx="2" fill="#e63946"/></g></g>
+</svg><b>5 IN A ROW!</b><span>Sizzlin'!</span></div></div>
 <div id="scrim"></div>
 <aside id="drawer" aria-label="Menu">
 <div class="dhead"><span class="av" id="dav">🧑‍🍳</span><div><b id="dname">Sign in</b><small id="dsub">Connolly Crew</small></div><button class="dx" id="dclose" aria-label="Close menu">✕</button></div>
@@ -116,6 +122,22 @@ textarea{min-height:84px;resize:vertical}
 label{font-weight:600;font-size:15px}
 .hint{color:var(--sub);font-size:14px}
 .dnote{margin:-4px 2px 10px;color:var(--mute);font-size:14px}
+#wok{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:80;opacity:0;visibility:hidden}
+#wok.on{visibility:visible;animation:wokIn 2.8s ease forwards}
+@keyframes wokIn{0%{opacity:0;transform:scale(.55) translateY(30px)}12%{opacity:1;transform:scale(1.06)}20%{transform:scale(1)}82%{opacity:1}100%{opacity:0;transform:scale(.96) translateY(-10px)}}
+.wokcard{background:rgba(16,13,11,.94);border:2px solid #ff7a1a;border-radius:24px;padding:12px 26px 16px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.6),0 0 40px rgba(255,122,26,.35)}
+.wokcard b{display:block;font:700 32px Oswald,sans-serif;color:#ffb347;letter-spacing:.04em;line-height:1.1}.wokcard span{color:#efe6dc;font-weight:700}
+#wok svg *{transform-box:fill-box}
+.wokpan{transform-origin:center;animation:tilt .9s ease-in-out infinite}
+.food>*{transform-origin:center;animation:toss .9s ease-in-out infinite}
+.food>*:nth-child(2){animation-delay:.12s}.food>*:nth-child(3){animation-delay:.24s}.food>*:nth-child(4){animation-delay:.06s}.food>*:nth-child(5){animation-delay:.3s}.food>*:nth-child(6){animation-delay:.18s}.food>*:nth-child(7){animation-delay:.36s}
+.flames path{transform-origin:bottom;animation:flick .22s ease-in-out infinite alternate}.flames path+path{animation-duration:.17s}
+.steam path{fill:none;stroke:rgba(255,255,255,.55);stroke-width:3;stroke-linecap:round;animation:steam 1.4s ease-out infinite;opacity:0}
+@keyframes tilt{0%,100%{transform:rotate(0)}30%{transform:rotate(-8deg) translateY(-4px)}60%{transform:rotate(5deg)}}
+@keyframes toss{0%,100%{transform:translateY(0) rotate(0)}45%{transform:translateY(-52px) rotate(220deg)}}
+@keyframes flick{from{transform:scaleY(.85)}to{transform:scaleY(1.2)}}
+@keyframes steam{0%{opacity:0;transform:translateY(8px)}35%{opacity:.8}100%{opacity:0;transform:translateY(-26px)}}
+@media (prefers-reduced-motion:reduce){.wokpan,.food>*,.flames path,.steam path{animation:none}}
 .gate{display:none}.view.gated>*:not(.gate){display:none!important}
 .view.gated .gate{display:block;background:#100d0b;color:#efe6dc;border-radius:22px;margin:-4px -2px 0;padding:34px 18px 26px;min-height:calc(100vh - 120px);text-align:center}
 .gin{max-width:560px;margin:0 auto}.gico{font-size:40px}.gate h2{font:700 32px Oswald,sans-serif;margin:6px 0 8px;color:#fff}.gate>.gin>p{color:#bfb3a6;margin:0 auto 18px;max-width:440px;line-height:1.45}
@@ -134,15 +156,15 @@ label{font-weight:600;font-size:15px}
 </style>
 <section class="view on gated" id="v-play">
 <div class="gate"><div class="gin"><span class="gico">🔁</span><h2>Endless study</h2><p>Pick how hard the questions are, then press Start. Your study time starts counting when you press Start and pauses after 1 minute with no answer.</p>
-<div class="glv"><button data-g="easy"><b>Easy</b><span>The basics. What does MKT stand for? What temp is poultry cooked to?</span></button><button data-g="medium"><b>Medium</b><span>Everyday standards. Setup times, how many each kitchen feeds, field distances.</span></button><button data-g="hard"><b>Hard</b><span>Deep cuts. What is the technical manual (TM) for the Mobile Kitchen Trailer? Form numbers and exact AR 30-22 rules.</span></button><button data-g="all"><b>All levels</b><span>Every question in the game, easy to hard, mixed together.</span></button></div>
+<div class="glv"><button data-g="easy"><b>Easy</b><span>The basics. What does MKT stand for? What temp is poultry cooked to?</span></button><button data-g="medium"><b>Medium</b><span>Everyday standards. Setup times, how many each kitchen feeds, field distances.</span></button><button data-g="hard"><b>Hard</b><span>Deep cuts. What is the technical manual (TM) for the Mobile Kitchen Trailer? Form numbers and exact AR 30-22 rules.</span></button><button data-g="all"><b>MIX</b><span>Every question in the game, easy to hard, mixed together.</span></button></div>
 <button class="go" data-go="play">Start</button><div class="gmodes"><h3>Ways to study</h3>
-<div><b>🔁 Endless study</b><span>Questions keep coming until you stop. Miss one and it comes back a few questions later, then again later to check it stuck.</span></div>
+<div><b>🔁 Endless study</b><span>Questions keep coming until you stop. Build a streak and see what happens at 5 in a row.</span></div>
 <div><b>🃏 Flashcards</b><span>Read the question, say the answer out loud, flip to check. Mark Got it or Missed it.</span></div>
 <div><b>🎮 Squad game</b><span>Kahoot-style. One person hosts, everyone joins with the room code, fastest right answers score the most.</span></div>
 <div><b>⚔️ Challenge a player</b><span>1v1 question relay with someone online. First right answer takes the point, 10 seconds a question, first to 15 wins.</span></div>
 <div><b>📌 What should I study</b><span>The questions you keep missing, with answers, plus a button to drill just those.</span></div>
 <div><b>📚 Study &amp; sources</b><span>The four core manuals with links, and every question with its answer and source.</span></div></div></div></div>
-<div class="seg" id="diffseg"><button data-d="easy" aria-pressed="false">Easy</button><button data-d="medium" aria-pressed="true">Medium</button><button data-d="hard" aria-pressed="false">Hard</button><button data-d="all" aria-pressed="false">All</button></div>
+<div class="seg" id="diffseg"><button data-d="easy" aria-pressed="false">Easy</button><button data-d="medium" aria-pressed="true">Medium</button><button data-d="hard" aria-pressed="false">Hard</button><button data-d="all" aria-pressed="false">MIX</button></div>
 <p class="dnote" id="dnote"></p>
 <div class="clockbar"><span class="clk">00:00</span><span class="cst">Paused</span><label class="qt" id="qtw">Question timer <select id="qtsel"><option value="0">Off</option><option value="30">30 s</option><option value="20">20 s</option><option value="10">10 s</option></select></label><button class="btn sm startb">Start</button></div>
 <button class="stats sbtn" id="stats" aria-expanded="false"></button><div class="dpanel" id="dpanel" hidden></div><div class="bar" id="barw"><i id="prog"></i></div>
@@ -151,7 +173,7 @@ label{font-weight:600;font-size:15px}
 <section class="view gated" id="v-cards">
 <div class="gate"><div class="gin"><span class="gico">🃏</span><h2>Flashcards</h2><p>Read the question and say the answer out loud before you flip the card. Be honest with Got it or Missed it: missed cards come back sooner and show up in What should I study.</p>
 <button class="go" data-go="cards">Start</button><div class="gmodes"><h3>Ways to study</h3>
-<div><b>🔁 Endless study</b><span>Questions keep coming until you stop. Miss one and it comes back a few questions later, then again later to check it stuck.</span></div>
+<div><b>🔁 Endless study</b><span>Questions keep coming until you stop. Build a streak and see what happens at 5 in a row.</span></div>
 <div><b>🃏 Flashcards</b><span>Read the question, say the answer out loud, flip to check. Mark Got it or Missed it.</span></div>
 <div><b>🎮 Squad game</b><span>Kahoot-style. One person hosts, everyone joins with the room code, fastest right answers score the most.</span></div>
 <div><b>⚔️ Challenge a player</b><span>1v1 question relay with someone online. First right answer takes the point, 10 seconds a question, first to 15 wins.</span></div>
@@ -611,6 +633,8 @@ function drawClock(){const t=S.sess+(S.on?(Date.now()-S.seg)/1000:0),idle=S.on?M
   document.querySelectorAll(".cst").forEach(e=>e.textContent=S.on?(idle<=20?`Studying · pauses in ${idle}s without an answer`:"Studying"):"Paused · answer a question or press Start");
   document.querySelectorAll(".startb").forEach(b=>b.hidden=S.on)}
 document.querySelectorAll(".startb").forEach(b=>b.onclick=studyStart);
+const WOKLINE=["Sizzlin'!","Now you're cooking!","Wok star!","On fire, chef!","Kitchen legend!"];
+function wokPop(n){const el=$("wok");el.querySelector("b").textContent=n+" IN A ROW!";el.querySelector("span").textContent=WOKLINE[Math.min(n/5-1,WOKLINE.length-1)]||WOKLINE[4];el.classList.remove("on");void el.offsetWidth;el.classList.add("on");try{navigator.vibrate&&navigator.vibrate([30,40,30])}catch(e){}}
 function paintGate(){document.querySelectorAll(".glv button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.g===DIFF))}
 document.querySelectorAll(".glv button").forEach(b=>b.onclick=()=>{const t=document.querySelector(`#diffseg button[data-d="${b.dataset.g}"]`);if(t)t.click();paintGate()});
 document.querySelectorAll(".go").forEach(b=>b.onclick=()=>{$("v-"+b.dataset.go).classList.remove("gated");studyStart();window.scrollTo(0,0)});
@@ -645,7 +669,7 @@ const key=i=>B[i][6]||i,saveH=()=>LS.set("92gMiss",JSON.stringify(H)),saveL=()=>
 const wt=id=>(W[B[id][0]]||1)*(1+Math.min(H[key(id)]||0,3));
 let ALLOW=[],mode="endless",N=15,cur=null,sel=new Set(),done=false,t=0,right=0,streak=0,sched=new Map(),recent=[],miss=[],cat={},fixed=[],qtLimit=+LS.get("92gQT","0"),qDead=0,timedOut=false;
 $("qtsel").value=String(qtLimit);$("qtsel").onchange=e=>{qtLimit=+e.target.value;LS.set("92gQT",qtLimit);if(cur&&!done)armQ()};
-const DIFF_TXT={easy:"Easy: the basics, like what MKT stands for or what temperature poultry is cooked to.",medium:"Medium: the everyday standards, like setup times, feeding numbers and field distances.",hard:"Hard: the deep cuts, like TM numbers, form numbers and exact rules from AR 30-22.",all:"All levels: every question in the game, easy to hard, mixed together."};
+const DIFF_TXT={easy:"Easy: the basics, like what MKT stands for or what temperature poultry is cooked to.",medium:"Medium: the everyday standards, like setup times, feeding numbers and field distances.",hard:"Hard: the deep cuts, like TM numbers, form numbers and exact rules from AR 30-22.",all:"MIX: every question in the game, easy to hard, mixed together."};
 const qd=i=>(B[i]&&B[i][9])||"medium";
 let DIFF=LS.get("92gDiff","medium");if(!DIFF_TXT[DIFF])DIFF="medium";const SESS={easy:[0,0],medium:[0,0],hard:[0,0]};
 const cleanQ=q=>String(q).replace(/\s*Select (all that apply|every correct pairing)\.?/i,"").trim();
@@ -670,12 +694,12 @@ function armQ(){qDead=(mode==="endless"&&qLim()&&cur&&!done)?Date.now()+qLim()*1
 function tickQ(){const b=$("qbi");if(!b)return;if(!qDead){b.parentNode.style.display="none";return}b.parentNode.style.display="";const rem=Math.max(0,qDead-Date.now());b.style.width=(rem/(qLim()*1000)*100)+"%";if(rem<=0&&!done){timedOut=true;check()}}
 setInterval(tickQ,200);
 function stats(){const ans=t,pct=ans?Math.round(right/ans*100):0;
-  if(mode==="endless"){$("barw").style.display="none";$("stats").innerHTML=`<span>Answered ${ans} · ${pct}%</span><span>Streak ${streak}${streak>=3?" 🔥":""} · Review queue ${sched.size}</span>`}
+  if(mode==="endless"){$("barw").style.display="none";$("stats").innerHTML=`<span>Answered ${ans} · ${pct}%</span><span>Streak ${streak}${streak>=3?" 🔥":""}</span>`}
   else{$("barw").style.display="";$("prog").style.width=(t/fixed.length*100)+"%";$("stats").innerHTML=`<span>Question ${Math.min(t+1,fixed.length)} of ${fixed.length}</span><span>Score ${right}/${t}</span>`}
   paintDiff();if(!$("dpanel").hidden)drawDP()}
 function render(){stats();if(!cur)return finish();const d=cur;
   $("card").className="card ticket"+(d.ty==="multi"?" multi":"");
-  $("card").innerHTML=`<div class="qbar" style="display:none"><i id="qbi"></i></div><span class="tag">${esc(LBL[d.lv]||"")}</span>${d.re?`<span class="tag re">${d.re===1?"Re-ask: you missed this":"Check-back"}</span>`:""}${d.ty==="multi"?'<span class="tag all">Select all that apply</span>':""}<h2>${esc(d.q)}</h2>`+
+  $("card").innerHTML=`<div class="qbar" style="display:none"><i id="qbi"></i></div><span class="tag">${esc(LBL[d.lv]||"")}</span>${d.ty==="multi"?'<span class="tag all">Select all that apply</span>':""}<h2>${esc(d.q)}</h2>`+
    d.opts.map((o,k)=>{let c="opt";if(done){if(sel.has(k))c+=o.ok?" right":" wrong";else if(o.ok)c+=" missed"}else if(sel.has(k))c+=" sel";
      return `<button class="${c}" data-k="${k}"${done?" disabled":""} aria-pressed="${sel.has(k)}"><span class="box"></span><span>${esc(o.t)}</span></button>`}).join("")+(done?fb(d):"");
   $("card").querySelectorAll(".opt").forEach(b=>b.onclick=()=>{const k=+b.dataset.k;if(d.ty==="one"){sel=new Set([k]);check()}else{sel.has(k)?sel.delete(k):sel.add(k);render();tickQ()}});
@@ -683,10 +707,10 @@ function render(){stats();if(!cur)return finish();const d=cur;
   if(done){$("nx").onclick=()=>{t++;load()}}else if($("sub"))$("sub").onclick=()=>check()}
 const ok=d=>d.opts.every((o,k)=>!!o.ok===sel.has(k));
 function fb(d){const g=!timedOut&&ok(d),ans=d.opts.filter(o=>o.ok).map(o=>esc(o.t)).join("; ");let nx="";
-  if(mode==="endless"){const s=sched.get(d.id);nx=s?(s.stage===1?"This one comes back in a few questions.":"Coming back later to check it stuck."):""}
+  if(mode==="endless")nx="";
   return `<div class="fb"><b>${g?"Correct!":timedOut?"Time's up.":"Not quite."}</b>${g?"":"Answer: "+ans}${d.note?`<small>${esc(d.note)}</small>`:""}${srcHtml(d.id)}${nx?`<small><i>${nx}</i></small>`:""}</div>`}
 function check(){if(done)return;const d=cur;done=true;qDead=0;const g=!timedOut&&ok(d);recordAnswer(g,d.diff);trackQ(d.id,g);cat[d.lv]=cat[d.lv]||[0,0];cat[d.lv][1]++;
-  if(g){right++;streak++;cat[d.lv][0]++}else{streak=0;miss.push(d);const k=key(d.id);H[k]=(H[k]||0)+1;saveH()}
+  if(g){right++;streak++;cat[d.lv][0]++;if(streak%5===0)wokPop(streak)}else{streak=0;miss.push(d);const k=key(d.id);H[k]=(H[k]||0)+1;saveH()}
   if(mode==="endless"){const s=sched.get(d.id);
     if(!g)sched.set(d.id,{due:t+3,stage:1});else if(s&&s.stage===1)sched.set(d.id,{due:t+10,stage:2});else if(s&&s.stage===2)sched.set(d.id,{due:t+25,stage:3});else if(s)sched.delete(d.id);
     recent.push(d.id);if(recent.length>6)recent.shift()}
