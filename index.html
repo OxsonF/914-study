@@ -96,6 +96,11 @@ html[data-skin=whites] .me,html[data-skin=sesame] .me{color:#fff}
 <g class="chev"><path d="M60 40 L110 12 L160 40 L160 56 L110 28 L60 56 Z"/><path d="M60 68 L110 40 L160 68 L160 84 L110 56 L60 84 Z"/><path d="M60 96 L110 68 L160 96 L160 112 L110 84 L60 112 Z"/></g>
 <g class="spk"><path d="M28 30 l4 10 l10 4 l-10 4 l-4 10 l-4 -10 l-10 -4 l10 -4z"/><path d="M190 22 l3 8 l8 3 l-8 3 l-3 8 l-3 -8 l-8 -3 l8 -3z"/><path d="M186 112 l4 10 l10 4 l-10 4 l-4 10 l-4 -10 l-10 -4 l10 -4z"/><path d="M34 112 l3 8 l8 3 l-8 3 l-3 8 l-3 -8 l-8 -3 l8 -3z"/></g>
 </svg></div><b>5 IN A ROW!</b><span>Sizzlin'!</span></div></div>
+<button id="admfab" hidden aria-label="Admin test tools" aria-expanded="false">🛠️</button>
+<div id="admtp" hidden><h4>Test streak pop-ups</h4><div class="r" id="tpop"><button data-s="wok">🥘 Wok</button><button data-s="knife">🔪 Knife</button><button data-s="flip">🥞 Flip</button><button data-s="pot">🍲 Pot</button><button data-s="rank">🎖️ Promoted</button></div>
+<h4>Test flame size (sets your streak)</h4><div class="r" id="tflm"><button data-n="0">Out</button><button data-n="1">1</button><button data-n="2">2</button><button data-n="3">3</button><button data-n="4">4</button></div>
+<h4>Test answers (not counted in stats)</h4><div class="r"><button id="tright">✅ Answer right</button><button id="twrong">❌ Answer wrong</button><button id="tnext">⏭️ Next</button></div>
+<p id="tmsg"></p></div>
 <div id="scrim"></div>
 <aside id="drawer" aria-label="Menu">
 <div class="dhead"><span class="av" id="dav">🧑‍🍳</span><div><b id="dname">Sign in</b><small id="dsub">Connolly Crew</small></div><button class="dx" id="dclose" aria-label="Close menu">✕</button></div>
@@ -180,7 +185,13 @@ label{font-weight:600;font-size:15px}
 .spk path{fill:#ffe08a;transform-origin:center;animation:twk .8s ease-in-out infinite alternate}.spk path:nth-child(2){animation-delay:.3s}.spk path:nth-child(3){animation-delay:.5s}.spk path:nth-child(4){animation-delay:.15s}
 @keyframes twk{from{opacity:.2;transform:scale(.5) rotate(0)}to{opacity:1;transform:scale(1.1) rotate(45deg)}}
 .stk{display:inline-flex;align-items:flex-end;gap:6px}
-.admv{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:12px;padding:8px 10px;border:2px dashed var(--line);border-radius:10px;font-size:14px;color:var(--sub)}
+.admv{margin-top:12px;font-size:14px;color:var(--sub)}.adjp{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px;padding:8px 10px;border:2px dashed var(--line);border-radius:10px}
+.adjb{min-height:36px;padding:0 14px;border-radius:18px;border:2px solid var(--line);background:transparent;color:var(--sub);font-weight:700;font-size:14px}.adjb[aria-expanded=true]{border-color:var(--acc2);color:var(--ink)}
+#admfab{position:fixed;right:14px;bottom:14px;z-index:60;width:54px;height:54px;border-radius:50%;border:0;background:var(--acc);color:#fff;font-size:24px;box-shadow:0 6px 18px rgba(0,0,0,.4)}
+#admtp{position:fixed;right:14px;bottom:78px;z-index:60;width:min(330px,calc(100vw - 28px));max-height:70vh;overflow:auto;background:#151210;color:#efe6dc;border:2px solid var(--acc);border-radius:16px;padding:12px 14px;box-shadow:0 14px 40px rgba(0,0,0,.55)}
+#admtp h4{margin:10px 0 6px;font:700 15px Oswald,sans-serif;letter-spacing:.03em;color:#fff}#admtp h4:first-child{margin-top:0}
+#admtp .r{display:flex;flex-wrap:wrap;gap:6px}#admtp button{min-height:38px;padding:0 10px;border-radius:9px;border:2px solid #3a312a;background:#221c18;color:#efe6dc;font-weight:700;font-size:14px}
+#admtp button:active{background:var(--acc)}#admtp p{margin:6px 0 0;font-size:13px;color:#b3a798;min-height:18px}
 .admv button,.dmb button,.dseg button{min-height:36px;padding:0 12px;border-radius:8px;border:2px solid var(--line);background:transparent;color:var(--ink);font-weight:700;font-size:14px}
 .admv button[aria-pressed=true],.dmb button[aria-pressed=true],.dseg button[aria-pressed=true]{background:var(--acc2);border-color:var(--acc2);color:#fff}
 .dseg{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 8px}.dmv{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line);font-weight:600}
@@ -638,10 +649,10 @@ const TS=()=>firebase.database.ServerValue.TIMESTAMP,INC=n=>firebase.database.Se
 let ME=LS.get("92gMe","");if(!ROSTER.includes(ME))ME="";
 let USERS={},STATS={},PEERS={},SUGS={},CUST={};
 const avOf=n=>(USERS[n]&&USERS[n].avatar)||"🧑‍🍳";
-let ADM=false;try{ADM=sessionStorage.getItem("92gAdm")==="1"}catch(e){}
+let ADM=false,ADJ=false,ADMTEST=false;try{ADM=sessionStorage.getItem("92gAdm")==="1"}catch(e){}
 const isAdmin=()=>ME===ADMIN&&ADM;
 function setAdm(on){ADM=on;try{on?sessionStorage.setItem("92gAdm","1"):sessionStorage.removeItem("92gAdm")}catch(e){}paintMe();
-  if(!on&&(view==="admin"||view==="board"))showPlay("Endless");else if(view==="play"&&cur&&done)render();if(view==="admin")drawAdmin()}
+  if(!on&&(view==="admin"||view==="board"))showPlay("Endless");else if(view==="play"&&cur)render();if(view==="admin")drawAdmin()}
 async function hash(name,pin){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(name+":"+pin+":914crew"));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
 const who=$("who"),wc=$("whocard");
 function pickScreen(msg){who.classList.add("on");
@@ -668,7 +679,7 @@ function avatarScreen(first){who.classList.add("on");let pick=avOf(ME);
 function login(name,isNew){ME=name;LS.set("92gMe",name);who.classList.remove("on");paintMe();startPresence();
   if(isNew||!(USERS[name]&&USERS[name].avatar))avatarScreen(true)}
 function logout(){ADM=false;try{sessionStorage.removeItem("92gAdm")}catch(e){}studyStop();stopPresence();ME="";LS.del("92gMe");paintMe();pickScreen()}
-function paintMe(){$("mename").textContent=ME||"Sign in";$("meav").textContent=ME?avOf(ME):"👤";document.querySelector('[data-m=admin]').hidden=!isAdmin();document.querySelector('[data-m=board]').hidden=!isAdmin();renderOnline()}
+function paintMe(){$("mename").textContent=ME||"Sign in";$("meav").textContent=ME?avOf(ME):"👤";document.querySelector('[data-m=admin]').hidden=!isAdmin();document.querySelector('[data-m=board]').hidden=!isAdmin();$("admfab").hidden=!isAdmin();if(!isAdmin())$("admtp").hidden=true;renderOnline()}
 
 /* ---------- Profile menu & themes ---------- */
 const menu=$("menu"),mc=$("menucard");
@@ -719,7 +730,7 @@ document.querySelectorAll(".startb").forEach(b=>b.onclick=studyStart);
 const POPS=["wok","knife","flip","pot","rank"],RANKS=["PV2","PFC","SPC","SGT","SSG","SFC","MSG","1SG","SGM"];
 const POPLINE={wok:["Sizzlin'!","Now you're cooking!","Wok star!","On fire, chef!"],knife:["Chop chop!","Knife skills on point!","Slicing right through it!","Clean cuts, chef!"],flip:["Flipped it!","Golden brown!","Stacking up points!","Short-order hero!"],pot:["Boiling over!","Things are heating up!","Rolling boil!","Can't keep a lid on it!"]};
 let popT=0,lastPop="";
-function wokPop(n){const el=$("wok"),k=n/5;let s=k<=POPS.length?POPS[k-1]:POPS[Math.floor(Math.random()*POPS.length)];if(s===lastPop)s=POPS[(POPS.indexOf(s)+1)%POPS.length];lastPop=s;
+function wokPop(n,force){const el=$("wok"),k=n/5;let s=force||(k<=POPS.length?POPS[k-1]:POPS[Math.floor(Math.random()*POPS.length)]);if(!force&&s===lastPop)s=POPS[(POPS.indexOf(s)+1)%POPS.length];lastPop=s;
   const L=POPLINE[s];el.querySelector("b").textContent=s==="rank"?"PROMOTED!":n+" IN A ROW!";el.querySelector(".wokcard>span").textContent=s==="rank"?`${n} in a row · streak rank ${RANKS[Math.min(k-1,RANKS.length-1)]}`:L[Math.floor(Math.random()*L.length)];
   el.classList.remove("on");el.dataset.s="";void el.offsetWidth;el.dataset.s=s;el.classList.add("on");clearTimeout(popT);popT=setTimeout(()=>el.classList.remove("on"),2900);try{navigator.vibrate&&navigator.vibrate([30,40,30])}catch(e){}}
 const FLAME='<svg viewBox="0 0 24 32" aria-hidden="true"><path class="fo" d="M12 1C14 8 22 12 21 21C20 28 15 31 12 31C8 31 3 28 3 21C3 15 8 12 9 6C10 10 12 11 12 13C13 9 12 5 12 1Z"/><path class="fi" d="M12 14C14 18 17 20 16 25C15.5 28.5 13.5 30 12 30C10 30 8 28.5 8 25.5C8 22 11 20 12 14Z"/></svg>';
@@ -798,16 +809,18 @@ function render(){stats();if(!cur)return finish();const d=cur;
   $("card").className="card ticket"+(d.ty==="multi"?" multi":"");
   $("card").innerHTML=`<div class="qbar" style="display:none"><i id="qbi"></i></div><span class="tag">${esc(LBL[d.lv]||"")}</span>${d.ty==="multi"?'<span class="tag all">Select all that apply</span>':""}<h2>${esc(d.q)}</h2>`+
    d.opts.map((o,k)=>{let c="opt";if(done){if(sel.has(k))c+=o.ok?" right":" wrong";else if(o.ok)c+=" missed"}else if(sel.has(k))c+=" sel";
-     return `<button class="${c}" data-k="${k}"${done?" disabled":""} aria-pressed="${sel.has(k)}"><span class="box"></span><span>${esc(o.t)}</span></button>`}).join("")+(done?fb(d):"");
+     return `<button class="${c}" data-k="${k}"${done?" disabled":""} aria-pressed="${sel.has(k)}"><span class="box"></span><span>${esc(o.t)}</span></button>`}).join("")+(done?fb(d):"")+
+   (isAdmin()?`<div class="admv"><button class="adjb" aria-expanded="${ADJ}">⚙️ Adjust</button><div class="adjp"${ADJ?"":" hidden"}><span>Difficulty:</span>${dmvBtns(d.id)}</div></div>`:"");
   $("card").querySelectorAll(".opt").forEach(b=>b.onclick=()=>{const k=+b.dataset.k;if(d.ty==="one"){sel=new Set([k]);check()}else{sel.has(k)?sel.delete(k):sel.add(k);render();tickQ()}});
   $("ctl").innerHTML=done?`<button class="btn" id="nx">Next question</button>`:d.ty==="multi"?`<button class="btn" id="sub"${sel.size?"":" disabled"}>Lock in answer</button>`:"";
-  $("card").querySelectorAll(".admv button").forEach(b=>b.onclick=()=>{setDiff(+b.dataset.i,b.dataset.v);b.parentNode.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b))});
+  $("card").querySelectorAll(".adjp button").forEach(b=>b.onclick=()=>{setDiff(+b.dataset.i,b.dataset.v);b.parentNode.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b))});
+  if($("card").querySelector(".adjb"))$("card").querySelector(".adjb").onclick=e=>{ADJ=!ADJ;e.currentTarget.setAttribute("aria-expanded",ADJ);$("card").querySelector(".adjp").hidden=!ADJ};
   if(done){$("nx").onclick=()=>{t++;load()}}else if($("sub"))$("sub").onclick=()=>check()}
 const ok=d=>d.opts.every((o,k)=>!!o.ok===sel.has(k));
 function fb(d){const g=!timedOut&&ok(d),ans=d.opts.filter(o=>o.ok).map(o=>esc(o.t)).join("; ");let nx="";
   if(mode==="endless")nx="";
-  return `<div class="fb"><b>${g?"Correct!":timedOut?"Time's up.":"Not quite."}</b>${g?"":"Answer: "+ans}${d.note?`<small>${esc(d.note)}</small>`:""}${srcHtml(d.id)}${nx?`<small><i>${nx}</i></small>`:""}${isAdmin()?`<div class="admv"><span>Admin · difficulty:</span>${dmvBtns(d.id)}</div>`:""}</div>`}
-function check(){if(done)return;const d=cur;done=true;qDead=0;const g=!timedOut&&ok(d);recordAnswer(g,d.diff);trackQ(d.id,g);cat[d.lv]=cat[d.lv]||[0,0];cat[d.lv][1]++;
+  return `<div class="fb"><b>${g?"Correct!":timedOut?"Time's up.":"Not quite."}</b>${g?"":"Answer: "+ans}${d.note?`<small>${esc(d.note)}</small>`:""}${srcHtml(d.id)}${nx?`<small><i>${nx}</i></small>`:""}</div>`}
+function check(){if(done)return;const d=cur;done=true;qDead=0;const g=!timedOut&&ok(d);if(!ADMTEST){recordAnswer(g,d.diff);trackQ(d.id,g)}ADMTEST=false;cat[d.lv]=cat[d.lv]||[0,0];cat[d.lv][1]++;
   if(g){right++;streak++;cat[d.lv][0]++;if(streak%5===0)wokPop(streak)}else{streak=0;miss.push(d);const k=key(d.id);H[k]=(H[k]||0)+1;saveH()}
   if(mode==="endless"){const s=sched.get(d.id);
     if(!g)sched.set(d.id,{due:t+3,stage:1});else if(s&&s.stage===1)sched.set(d.id,{due:t+10,stage:2});else if(s&&s.stage===2)sched.set(d.id,{due:t+25,stage:3});else if(s)sched.delete(d.id);
@@ -1004,6 +1017,14 @@ function drawStudy(){const el=$("studybody");if(!ME){el.innerHTML="<p>Sign in fi
   if($("cardw"))$("cardw").onclick=()=>{const l=w.map(x=>x.i);setView("cards","Flashcards");cardsStart(shuf(l))}}
 function setView(v,label){document.querySelectorAll(".view").forEach(s=>s.classList.toggle("on",s.id==="v-"+v));document.querySelectorAll("#nav button").forEach(x=>x.setAttribute("aria-pressed",VIEW[x.dataset.m]===v&&x.dataset.m!=="mine"));if(v!==view)studyStop();view=v;if(label)$("where").textContent=label}
 function showPlay(label){setView("play",label);mode="endless";ALLOW=DRILL||[];start()}
+$("admfab").onclick=()=>{const p=$("admtp"),o=p.hidden;p.hidden=!o;$("admfab").setAttribute("aria-expanded",o);$("tmsg").textContent=""};
+const tmsg=s=>{$("tmsg").textContent=s};
+$("tpop").querySelectorAll("button").forEach(b=>b.onclick=()=>{if(!isAdmin())return;const s=b.dataset.s;wokPop(s==="rank"?25:5*(POPS.indexOf(s)+1),s)});
+$("tflm").querySelectorAll("button").forEach(b=>b.onclick=()=>{if(!isAdmin())return;if(view!=="play"){tmsg("Open Endless study first.");return}streak=+b.dataset.n;stats();tmsg(streak?`Streak set to ${streak}.${streak===4?" Answer the next one right to see a pop-up.":""}`:"Streak reset.")});
+function tAns(right){if(!isAdmin())return;if(view!=="play"||!cur){tmsg("Open Endless study and press Start first.");return}if(done){tmsg("Already answered. Tap Next.");return}
+  const r=cur.opts.map((o,k)=>o.ok?k:-1).filter(k=>k>=0),w=cur.opts.map((o,k)=>o.ok?-1:k).filter(k=>k>=0);sel=new Set(right?r:[w[0]]);ADMTEST=true;check();tmsg(right?"Answered right (not counted).":"Answered wrong (not counted).")}
+$("tright").onclick=()=>tAns(true);$("twrong").onclick=()=>tAns(false);
+$("tnext").onclick=()=>{if(view==="play"&&done&&$("nx")){$("nx").click();tmsg("")}else tmsg("Answer the question first.")};
 
 /* ---------- 1v1 challenge ---------- */
 const WIN=15,DQ=80,DT=10;let dOff=0,dTick=null,dFired=-1,myWrong=null,duelRef=null,DU=null,duelId=null,invRef=null,advQ=-1,shownInv="";
