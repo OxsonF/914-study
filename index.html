@@ -1976,6 +1976,17 @@ Promise.all([getJ("forms.json"),getJ("updates.json")]).then(([f,u])=>{FORMS=f;UP
 if(view==="sheet")drawDocs();
 })()}catch(e){console.error("v73",e)}
 
+/* ===== v74: list newer editions found by the daily check ===== */
+try{(function(){
+const I=n=>`<i class="ph-duotone ph-${n}" aria-hidden="true"></i>`;
+let U=null;
+const d1=drawDocs;drawDocs=function(){d1.apply(this,arguments);const el=$("docs");if(!el)return;el.querySelectorAll(".bkg-frm.nolink").forEach(b=>{const s=[...b.querySelectorAll(".d")].pop();if(s&&/controlled/i.test(b.textContent))s.textContent="Ask your FOS"});if(!U||!U.items)return;
+  const L=Object.entries(U.items).filter(([,v])=>v&&v.newer);if(!L.length||el.querySelector(".updbox"))return;
+  const h=`<div class="updbox">${I("bell")}<div><b>Newer editions found</b>${L.map(([n,v])=>`<p><a href="${esc(v.url)}" target="_blank" rel="noopener">${esc(n)}</a>: dated ${esc(v.date||"?")}.${v.note?" "+esc(v.note.replace(/^SS:\s*/,"")):""}${v.where&&/aesip/.test(v.where)?" CAC needed to download (AESIP).":""}</p>`).join("")}<p class="hint">The app still uses the older edition until Fede updates it.</p></div></div>`;
+  const first=el.querySelector("h2");(first&&first.nextElementSibling||first).insertAdjacentHTML("afterend",h)};
+fetch("updates.json?t="+Math.floor(Date.now()/36e5),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{U=j;if(view==="sheet")drawDocs()}).catch(()=>{});
+})()}catch(e){console.error("v74",e)}
+
 }</script>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 <style id="v70">
@@ -2131,5 +2142,10 @@ body:has(#who.on) #tabbar,body:has(#splash) #tabbar{display:none}
 button.book{border:0;text-align:left;font:inherit;cursor:pointer;width:100%}
 .book .upd{position:absolute;top:6px;right:6px;background:#c62a1f;color:#fff;font:700 10px "Source Sans 3",sans-serif;letter-spacing:.06em;text-transform:uppercase;padding:2px 6px;border-radius:999px}
 .upchk{display:flex;align-items:center;gap:6px;margin-top:-6px}
+</style>
+<style id="v74">
+.updbox{display:flex;gap:12px;background:#2a1f12;border:1px solid rgba(217,164,65,.45);border-radius:16px;padding:14px;margin:8px 0 18px;color:var(--on)}
+.updbox>i{font-size:26px;color:var(--gold);flex:none}
+.updbox b{font:700 17px Oswald,sans-serif}.updbox p{margin:6px 0 0;font-size:15px}.updbox a{color:#f2c14e;font-weight:700}
 </style>
 </body></html>
