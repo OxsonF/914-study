@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en" data-skin="castiron"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Connelly Crew 92G</title>
-<link rel="manifest" href="manifest.json?v=67"><meta name="theme-color" content="#1d1a14"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Connelly Crew"><link rel="icon" href="img/icon-192.png?v=67" type="image/png"><link rel="apple-touch-icon" id="ati" sizes="180x180" href="apple-touch-icon.png?v=67">
+<link rel="manifest" href="manifest.json?v=83"><meta name="theme-color" content="#1d1a14"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Connelly Crew"><link rel="icon" href="img/icon-192.png?v=83" type="image/png"><link rel="apple-touch-icon" id="ati" sizes="180x180" href="apple-touch-icon.png?v=83">
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
 <script>try{var k=localStorage.getItem("92gSkin");document.documentElement.dataset.skin=(["castiron","whites","butcher","tomato","copper","sesame","navy","blueflame","steel","cooler","ube","matcha"].indexOf(k)>=0)?k:"castiron"}catch(e){}</script>
 <style>
@@ -2289,6 +2289,57 @@ rankPop=function(i){if(inBoard()){held=i;return}if(inDuel()||inSquad())return ba
 const be0=brdEnd;brdEnd=function(){const r=be0.apply(this,arguments);if(held!=null){const i=held;held=null;setTimeout(()=>rp0(i),900)}return r};
 })()}catch(e){console.error("v82c",e)}
 
+
+/* ===== v83: data safety — snapshots before resets, restore, daily backup, per-phone copy ===== */
+try{(function(){
+const SNAPK=["stats","leaderboard","duels","misses","qstats","diff","suggestions","custom"],KEEP=14;
+const fmt=t=>{const d=new Date(t);return d.toLocaleDateString(undefined,{month:"short",day:"numeric"})+" "+d.toLocaleTimeString(undefined,{hour:"numeric",minute:"2-digit"})};
+let BK=null,BKMSG="";/* cached list */
+async function snap(why){if(!FB||!isAdmin())return false;try{const db=await fbReady();const data={};for(const k of SNAPK){data[k]=(await db.ref(k).once("value")).val()||null}
+  const id=String(Date.now());await db.ref("backups/"+id).set({at:Date.now(),by:ME,why:String(why||"Manual").slice(0,80),data:JSON.stringify(data)});
+  const all=(await db.ref("backups").once("value")).val()||{};const ids=Object.keys(all).sort();while(ids.length>KEEP){await db.ref("backups/"+ids.shift()).remove()}
+  BK=null;return true}catch(e){console.error("snap",e);return false}}
+window.__snap=snap;
+async function markReset(who){try{const db=await fbReady();await db.ref("meta/reset/"+who).set(Date.now())}catch(e){}}
+/* every reset button takes a snapshot first */
+const tw0=twoStep;twoStep=function(btn,label,fn){if(!btn)return tw0(btn,label,fn);if(!/reset|clear|remove/i.test(label))return tw0(btn,label,fn);
+  return tw0(btn,label,async()=>{const old=btn.textContent;btn.textContent="Saving a backup…";const ok=await snap("Before: "+label+(btn.id&&/^r[rsp]\d+$/.test(btn.id)?" ("+ROSTER[+btn.id.slice(2)]+")":""));
+    if(!ok){btn.textContent="Backup failed. Not reset.";setTimeout(()=>btn.textContent=label,3500);return}
+    if(/^r[rs]\d+$/.test(btn.id||""))markReset(ROSTER[+btn.id.slice(2)]);else if(/score|everyone/i.test(label))markReset("_all");
+    btn.textContent=old;fn()})};
+const ra0=resetAll;resetAll=async function(){const m=$("rsmsg");if(ME!==ADMIN||!isAdmin()||(($("rstype")||{}).value||"").trim().toUpperCase()!=="RESET")return ra0.apply(this,arguments);
+  m.textContent="Saving a backup first…";const ok=await snap("Before: Reset everything");if(!ok){m.textContent="Backup failed, so nothing was reset. Check your connection and try again.";return}
+  if([...document.querySelectorAll(".rsx input:checked")].some(x=>x.dataset.r==="stats"))markReset("_all");return ra0.apply(this,arguments)};
+/* restore */
+async function restore(id){const db=await fbReady();const b=(await db.ref("backups/"+id).once("value")).val();if(!b)throw new Error("missing");
+  await snap("Before restoring "+fmt(b.at));const data=JSON.parse(b.data||"{}");for(const k of SNAPK){if(k in data)await db.ref(k).set(data[k])}await db.ref("meta/reset/_all").set(Date.now())}
+/* admin panel section */
+function paintBk(){const host=$("adm");if(!host||!isAdmin())return;let sec=$("bksec");if(!sec){sec=document.createElement("div");sec.id="bksec";sec.className="bksec";host.appendChild(sec)}
+  const L=BK||[];sec.innerHTML=`<h3>Backups</h3><p class="hint">A backup is saved automatically before any reset and once a day. The last ${KEEP} are kept. Restoring puts scores, squad points, challenges, missed questions, suggestions and added questions back the way they were.</p>
+  <div class="ctl" style="margin:6px 0"><button class="btn sm" id="bknow">Back up now</button></div><p class="hint" id="bkmsg">${esc(BKMSG)}</p>
+  ${BK===null?`<p class="hint">Loading backups…</p>`:L.length?L.map(([id,b])=>`<div class="bkrow"><div><b>${fmt(b.at)}</b><small>${esc(b.why||"")} · by ${esc(b.by||"?")}</small></div><button class="btn sm ghost" data-bk="${id}">Restore</button></div>`).join(""):`<p class="hint">No backups yet.</p>`}`;
+  $("bknow").onclick=async()=>{$("bkmsg").textContent="Saving…";const ok=await snap("Manual backup");BKMSG=ok?"Backup saved.":"Backup failed. Check your connection.";loadBk()};
+  sec.querySelectorAll("[data-bk]").forEach(b=>{let arm=0;b.onclick=async()=>{if(!arm){arm=1;b.textContent="Tap again to restore";setTimeout(()=>{arm=0;b.textContent="Restore"},4000);return}
+    b.disabled=true;b.textContent="Restoring…";try{await restore(b.dataset.bk);BKMSG="Restored. The data from just before the restore was backed up too."}catch(e){BKMSG="Restore failed: "+(e.message||e)}loadBk()}})}
+async function loadBk(){try{const db=await fbReady();const v=(await db.ref("backups").once("value")).val()||{};BK=Object.entries(v).sort((a,b)=>b[1].at-a[1].at)}catch(e){BK=[]}paintBk()}
+new MutationObserver(()=>{if(view==="admin"&&$("adm")&&!$("bksec")){paintBk();if(BK===null)loadBk()}}).observe(document.body,{childList:true,subtree:true});
+/* daily automatic backup when an admin opens the app */
+let dailyDone=false;async function daily(){if(dailyDone||!FB||!isAdmin())return;dailyDone=true;try{const db=await fbReady();const v=(await db.ref("backups").once("value")).val()||{};const last=Math.max(0,...Object.values(v).map(b=>b.at||0));if(Date.now()-last>20*3600e3)await snap("Daily backup")}catch(e){dailyDone=false}}
+setTimeout(daily,8000);setInterval(daily,3600e3);
+/* each phone keeps a copy of its own player's answer counts, and puts back answers that never reached the server */
+const MK=()=>"92gMine_"+ME,getM=()=>{try{return JSON.parse(localStorage.getItem(MK())||"null")}catch(e){return null}},putM=m=>{try{localStorage.setItem(MK(),JSON.stringify(m))}catch(e){}};
+const rec0=recordAnswer;recordAnswer=function(ok){const r=rec0.apply(this,arguments);try{if(ME&&!ADMTESTW){const m=getM()||{answered:0,correct:0};m.answered=(m.answered||0)+1;if(ok)m.correct=(m.correct||0)+1;m.at=Date.now();putM(m)}}catch(e){}return r};
+let healed=false;async function heal(){if(healed||!FB||!ME)return;const srv=STATS[ME];if(!Object.keys(STATS).length)return;healed=true;const m=getM();const s=srv||{};
+  if(!m){putM({answered:s.answered||0,correct:s.correct||0,at:0});return}
+  try{const db=await fbReady();const rs=(await db.ref("meta/reset").once("value")).val()||{};const rt=Math.max(rs._all||0,rs[ME]||0);
+    const da=(m.answered||0)-(s.answered||0),dc=(m.correct||0)-(s.correct||0);
+    if(rt>(m.at||0)){putM({answered:s.answered||0,correct:s.correct||0,at:0});return}/* an admin reset happened after this phone's last answer */
+    if(da>0&&da<=500){const u={answered:INC(da)};if(dc>0){u.correct=INC(dc);u.rp=INC(dc)}await db.ref("stats/"+ME).update(u);
+      const t=document.createElement("div");t.className="healt";t.textContent=`Saved ${da} answer${da===1?"":"s"} from this phone that hadn't reached the server.`;document.body.appendChild(t);setTimeout(()=>t.remove(),5000)}
+    else putM({answered:Math.max(m.answered||0,s.answered||0),correct:Math.max(m.correct||0,s.correct||0),at:m.at||0})}catch(e){healed=false}}
+const pm0=paintMe;paintMe=function(){const r=pm0.apply(this,arguments);try{if(ME&&STATS[ME]){if(!healed)heal();else{const m=getM(),s=STATS[ME];if(m&&s){if((s.answered||0)>(m.answered||0)||(s.correct||0)>(m.correct||0)){m.answered=Math.max(m.answered||0,s.answered||0);m.correct=Math.max(m.correct||0,s.correct||0);putM(m)}}}}}catch(e){}return r};
+})()}catch(e){console.error("v83",e)}
+
 }</script>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 <style id="v70">
@@ -2567,5 +2618,11 @@ button.book{border:0;text-align:left;font:inherit;cursor:pointer;width:100%}
 <style id="v82d">
 .fb>b.nv{display:block!important;font:700 20px Oswald,sans-serif;margin-bottom:6px}.fb>b.nv.ok{color:#2f9e4f}.fb>b.nv.no{color:#d23b26}
 .numrow.rng{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center}.numrow.rng .btn{grid-column:1/-1}.numrow.rng .rto{font-weight:700;color:var(--sub)}
+</style>
+<style id="v83">
+.bksec{margin-top:18px;padding-top:12px;border-top:2px solid var(--line)}
+.bkrow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;margin:6px 0;border-radius:12px;box-shadow:inset 0 0 0 1px var(--line)}
+.bkrow b{display:block;font-size:15px}.bkrow small{color:var(--sub);font-size:13px}
+.healt{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:350;max-width:92vw;padding:10px 14px;border-radius:12px;background:#1d3b25;color:#e8ffe9;font-size:14px;box-shadow:0 8px 20px rgba(0,0,0,.4)}
 </style>
 </body></html>
