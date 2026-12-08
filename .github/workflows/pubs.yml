@@ -1,0 +1,27 @@
+name: Check manuals and forms
+on:
+  schedule:
+    - cron: "23 9 * * *"
+  workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/pubs.yml"
+      - "tools/check_pubs.py"
+permissions:
+  contents: write
+concurrency:
+  group: pubs
+  cancel-in-progress: false
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check APD and DoD forms
+        run: python3 tools/check_pubs.py
+      - name: Commit results
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A forms updates.json forms.json
+          git diff --cached --quiet || (git commit -m "Daily manuals and forms check" && git pull --rebase && git push)
