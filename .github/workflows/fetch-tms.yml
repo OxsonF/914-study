@@ -1,0 +1,45 @@
+name: Add TM PDFs (one time)
+on:
+  push:
+    paths: ['.github/workflows/fetch-tms.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download, join and check
+        run: |
+          set -e
+          dl() { curl -fsSL --retry 3 -o "$2" "https://drive.usercontent.google.com/download?id=$1&export=download&confirm=t"; }
+          dl 1xXGus0y5SfplA0bQk1n2ipch5eiyHM_E FIELD_HYGIENE_AND_SANITATION_.pdf
+          dl 17NVnpeeddbozmDb9OOcsSCVi1OAlT_vp CK_manual_1.pdf
+          dl 1xkSqhMZrxG7b8cWaKg-60GteHTASWDpt a0; dl 1X0vbBZZPzAabCwyWb3-cdH0J35kpzNed a1; dl 11izd9YeMJIdTsOAb27i8osasa_HHSUa1 a2; dl 1fCno6wGAv1RIOOJs47m4yX71zeOaNFtY a3
+          cat a0 a1 a2 a3 > AK_manual.pdf
+          dl 1JV2EPuEjDRkmqTjDF1MccbP4YcFN7lKT m0; dl 1NChx6Han8qSDKPsZU2o8-4A2J5qrgknz m1
+          cat m0 m1 > MODERN_BURNER_UNIT_MBU0ANSN_7310-01-452-8137.pdf
+          dl 1RZTPn_uDE-HN22wNnk7VtOucEEm9xcYE f0; dl 1FXAJ-HRivou6fMS3RuLPg9z-IcCMhiW0 f1
+          cat f0 f1 > TM-10-7360-211-13-and-P.pdf
+          dl 1Y-fq9BABocxHLae3iVB8NAhXDlwp9C5B k0; dl 1LUFrg99C6RTjJN1lM6f_SZkdmlidgr2m k1; dl 1alQXuCZHr3b-N9IqlnTjzmwTliBC4IYG k2
+          cat k0 k1 k2 > tm10-7360-206-13.pdf
+          rm a0 a1 a2 a3 m0 m1 f0 f1 k0 k1 k2
+          cat > sums.txt <<'EOF'
+          c003e8d9d359a40511dbf24c86c8cbd95182f2a2b604bbe3fc40301573f7a74a  AK_manual.pdf
+          38e59fe71b617f2d30eed7fb7c394ae12db507853f8a2ce92b8f068be8b00a08  CK_manual_1.pdf
+          2091fa361057f8d8450889738b69a7b5916c926879037974ff47049107985b06  FIELD_HYGIENE_AND_SANITATION_.pdf
+          c0f9b050095b12643294048d95e27da6647e735ab7e5278f6c81bef0b8095fb9  MODERN_BURNER_UNIT_MBU0ANSN_7310-01-452-8137.pdf
+          6f9c0b2b136fb7b41d25576ecf883e841f2a7885d9831c6030cc4ccd8b570bcc  TM-10-7360-211-13-and-P.pdf
+          b2eb416027d2e70e14ab6dd63b87d9bc3a69caa0272842aaf3b3dd20a82e8c32  tm10-7360-206-13.pdf
+          EOF
+          sed -i 's/^ *//' sums.txt
+          sha256sum -c sums.txt
+          rm sums.txt
+      - name: Commit PDFs
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add *.pdf
+          git commit -m "Add TM PDFs for passage links"
+          git push
