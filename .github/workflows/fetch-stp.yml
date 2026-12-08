@@ -1,0 +1,31 @@
+name: Add STP PDFs (one time)
+on:
+  push:
+    paths: ['.github/workflows/fetch-stp.yml']
+permissions:
+  contents: write
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download, join and check
+        run: |
+          set -e
+          dl() { curl -fsSL --retry 3 -o "$2" "https://drive.usercontent.google.com/download?id=$1&export=download&confirm=t"; }
+          dl 1xU0LM_PLcxo3vOyGa9jEnncnVW4aRk6K s0; dl 1OVNIZc-HzT-BeRdD0aiLIs3r06C1I_np s1; dl 1haroFvSE19bw2k4RDR4f5lVUizpiHepe s2
+          cat s0 s1 s2 > STP_10-92G.pdf
+          dl 1xTCgVq--l3oEiKfO5Q741lwAwxg_1gTY t0; dl 1zFhSXZpjUfgQ5kTsh5qey8dCc18s0gyq t1; dl 1o4SZvklF6Lzryj3X5BTx_xE3Kd9Fafo5 t2; dl 1j6L7-sf1tbMx4r5S3RgDSTEmyHA1USdD t3; dl 1FL2Sd4u2l65nFHEUOc5PXsVn2RILl56t t4
+          cat t0 t1 t2 t3 t4 > STP_10-92G_2-5.pdf
+          rm s0 s1 s2 t0 t1 t2 t3 t4
+          echo "d6388a815375710b59cff7b129fa0cf1919fd52b91e69646e379eebc8cbc115a  STP_10-92G.pdf" > sums.txt
+          echo "681d3374fa08613c77e36c5287e247d93d793bb36e5a5caa9e81ea57c4939b98  STP_10-92G_2-5.pdf" >> sums.txt
+          sha256sum -c sums.txt
+          rm sums.txt
+      - name: Commit PDFs
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add STP_10-92G.pdf STP_10-92G_2-5.pdf
+          git commit -m "Add STP 10-92G PDFs"
+          git push
