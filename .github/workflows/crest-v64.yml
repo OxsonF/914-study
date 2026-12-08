@@ -1,0 +1,24 @@
+name: Replace unit crest (one time)
+on:
+  push:
+    paths: ['.github/workflows/crest-v64.yml']
+permissions:
+  contents: write
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download and unpack
+        run: |
+          set -e
+          curl -fsSL --retry 3 -o pack.tgz "https://drive.usercontent.google.com/download?id=1Fyrt5F2YXZbH3YnmI1FEEH1TYA363lpQ&export=download&confirm=t"
+          echo "3470b78cd52d7f6c74cc0ea59eff3a232795e78b2d6c8b16d479437208da5fa9  pack.tgz" | sha256sum -c -
+          tar xzf pack.tgz && rm pack.tgz
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add img
+          git commit -m "Use the correct unit crest"
+          git push
