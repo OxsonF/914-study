@@ -25,6 +25,9 @@ jobs:
           get 6650947 2105 mkt_setup
           get 4688539 1808 poultry_temp
           get 6650942 2105 ifc_line
+          pip install -q pillow
+          python3 -c "from PIL import Image; Image.open('img/real/ifc_line.jpg').rotate(-90, expand=True).save('img/real/ifc_line.jpg', quality=92)"
+          (magick img/real/ifc_line.jpg -rotate 90 img/real/ifc_line.jpg || convert img/real/ifc_line.jpg -rotate 90 img/real/ifc_line.jpg)
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add img/real
