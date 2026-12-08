@@ -1,0 +1,24 @@
+name: Unit crest v3 (one time)
+on:
+  push:
+    paths: ['.github/workflows/crest-v67.yml']
+permissions:
+  contents: write
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download and unpack
+        run: |
+          set -e
+          curl -fsSL --retry 3 -o pack.tgz "https://drive.usercontent.google.com/download?id=186tSvIf_wpDU9VW7OTo0hAaqO58FUCXV&export=download&confirm=t"
+          echo "a7918188c8c29f6bd4a501575d7f8a95f318937a36ce579e20f33e9952779751  pack.tgz" | sha256sum -c -
+          tar xzf pack.tgz && rm pack.tgz
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add img
+          git commit -m "Unit crest: Victory_.png"
+          git push
