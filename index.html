@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en" data-skin="castiron"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Connelly Crew 92G</title>
-<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#1d1a14"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Connelly Crew"><link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" id="ati" href="icon.svg">
+<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#1d1a14"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Connelly Crew"><link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" id="ati" href="img/icon-180.png">
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
 <script>try{var k=localStorage.getItem("92gSkin");document.documentElement.dataset.skin=(["castiron","whites","butcher","tomato","copper","sesame","navy","blueflame","steel","cooler","ube","matcha"].indexOf(k)>=0)?k:"castiron"}catch(e){}</script>
 <style>
@@ -29,7 +29,134 @@ h1,h2,h3,.btn,.nav button,.big,.code,.oz{font-family:Oswald,Impact,sans-serif;le
 button{font:inherit;cursor:pointer;color:inherit}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #ffd27a;outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .wrap{max-width:780px;margin:0 auto;padding:14px max(4vw,14px) 48px}
-</style></head><body><div class="wrap">
+</style><link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/duotone/style.css">
+<style id="v63">
+/* v63 visuals: crest, splash, icons, mission cards, online bubbles, bookshelf, dog tags, ceremony, interactive mode */
+.ph-duotone{line-height:1}
+#nav button span i,.gico i{font-size:22px}
+.gico i{font-size:46px}
+.crest img{width:40px;height:auto;display:block;filter:drop-shadow(0 2px 3px rgba(0,0,0,.45))}
+#menubtn.crest{padding:0;background:transparent;border:0}
+/* splash */
+#splash{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:radial-gradient(70% 55% at 50% 40%,#3a2418,#120d0a 70%);transition:opacity .5s ease,visibility .5s}
+#splash.off{opacity:0;visibility:hidden}
+#splash .sin{text-align:center;color:#f6e7c8}
+#splash img{width:min(62vw,300px);height:auto;animation:spl 1.1s cubic-bezier(.2,1.4,.4,1) both;filter:drop-shadow(0 10px 30px rgba(255,90,20,.35))}
+#splash b{display:block;margin-top:14px;font:700 clamp(26px,8vw,38px) Oswald,Impact,sans-serif;letter-spacing:.08em;animation:sup .6s .35s both}
+#splash small{display:block;font:600 13px "Source Sans 3",sans-serif;letter-spacing:.22em;color:#f2b04e;animation:sup .6s .5s both}
+@keyframes spl{from{opacity:0;transform:scale(.6) rotate(-6deg)}to{opacity:1;transform:none}}
+@keyframes sup{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+/* view transitions */
+.view.on{animation:vin .28s ease both}
+@keyframes vin{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+/* mission cards in the menu */
+.missions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:10px}
+#nav .missions button{flex-direction:column;align-items:flex-start;justify-content:flex-end;gap:2px;min-height:96px;padding:10px 12px;border-radius:14px;position:relative;overflow:hidden;font:700 16px Oswald,Impact,sans-serif;letter-spacing:.02em;background:linear-gradient(150deg,color-mix(in srgb,var(--acc) 85%,#000),color-mix(in srgb,var(--acc) 45%,#000));color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 3px 8px rgba(0,0,0,.3)}
+#nav .missions button::after{content:attr(data-d);font:500 12px/1.25 "Source Sans 3",sans-serif;letter-spacing:0;opacity:.85;order:3}
+#nav .missions button span{position:absolute;right:8px;top:6px;width:auto;opacity:.95}
+#nav .missions button span i{font-size:34px}
+#nav .missions button[aria-pressed=true]{outline:3px solid #ffd27a;outline-offset:-3px;background:linear-gradient(150deg,color-mix(in srgb,var(--acc) 95%,#fff 5%),color-mix(in srgb,var(--acc) 55%,#000))}
+#nav .missions button:nth-child(2){background:linear-gradient(150deg,#2f6b4f,#173326)}
+#nav .missions button:nth-child(3){background:linear-gradient(150deg,#5b4a8a,#2a2045)}
+#nav .missions button:nth-child(4){background:linear-gradient(150deg,#8a6a1e,#3e2f0b)}
+#nav .missions button:nth-child(5){background:linear-gradient(150deg,#245a8a,#0f2a43)}
+#nav .missions button:nth-child(6){background:linear-gradient(150deg,#a33c1a,#4a1708)}
+.nlab{font:600 12px "Source Sans 3",sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);margin:6px 4px}
+/* topic icons on tags */
+.tag i.ph-duotone{font-size:15px;margin-right:4px;vertical-align:-2px}
+/* online bubbles */
+#online{gap:12px;padding:4px 2px 10px}
+#online .ob{flex:none;display:flex;flex-direction:column;align-items:center;gap:3px;width:62px;background:none;border:0;padding:0;color:var(--on)}
+#online .ob .bb{position:relative;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;font-size:26px;background:radial-gradient(circle at 35% 30%,color-mix(in srgb,var(--card) 90%,#fff),var(--card));color:var(--ink);box-shadow:0 0 0 2px var(--bg),0 0 0 4px #3ecf6a,0 3px 8px rgba(0,0,0,.35)}
+#online .ob .bb::after{content:"";position:absolute;right:-1px;bottom:1px;width:13px;height:13px;border-radius:50%;background:#3ecf6a;border:2px solid var(--bg)}
+#online .ob .bb .rkb{position:absolute;left:-6px;top:-6px;width:22px;height:22px}
+#online .ob .bb .rkb svg{width:22px;height:22px}
+#online .ob b{font:600 12px "Source Sans 3",sans-serif;max-width:62px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#online .ob small{font-size:10.5px;color:var(--mute);max-width:62px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:-3px}
+#online .olab{flex:none;display:flex;flex-direction:column;justify-content:center;font:700 11px "Source Sans 3",sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);writing-mode:vertical-rl;transform:rotate(180deg)}
+#online .oe{display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:12px;background:var(--bg2);font-size:14px}
+/* insignia polish */
+.rkb svg,.rki svg,#rkbig svg,.cflip svg,.dt svg{filter:drop-shadow(0 1px 0 rgba(0,0,0,.55)) drop-shadow(0 0 1px rgba(0,0,0,.4))}
+/* bookshelf */
+.shelf{position:relative;display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:14px 12px;padding:6px 6px 18px;margin-bottom:22px}
+.shelf::after{content:"";position:absolute;left:-4px;right:-4px;bottom:0;height:12px;border-radius:3px;background:linear-gradient(#8a5a33,#5a3a1e);box-shadow:0 6px 10px rgba(0,0,0,.35)}
+.book{position:relative;aspect-ratio:3/4;border-radius:4px 8px 8px 4px;padding:10px 8px 8px 14px;display:flex;flex-direction:column;color:#f8f1e3;background:var(--bk,#5b3a1f);box-shadow:inset 6px 0 0 rgba(0,0,0,.28),inset 7px 0 0 rgba(255,255,255,.08),0 4px 8px rgba(0,0,0,.35);text-decoration:none;overflow:hidden}
+.book::before{content:"";position:absolute;left:14px;right:8px;top:8px;height:2px;background:rgba(255,255,255,.35)}
+.book b{font:700 15px/1.1 Oswald,Impact,sans-serif;letter-spacing:.02em;margin-top:8px;overflow-wrap:anywhere}
+.book .t{font:600 11.5px/1.25 "Source Sans 3",sans-serif;opacity:.9;margin-top:6px}
+.book .d{margin-top:auto;font:600 10.5px/1.2 "Source Sans 3",sans-serif;opacity:.75}
+.book .op{position:absolute;right:6px;bottom:6px;font-size:18px}
+.book.nolink{filter:saturate(.4) brightness(.85)}
+.bkg-core{--bk:linear-gradient(160deg,#8e1b16,#4e0c09)}
+.bkg-tm{--bk:linear-gradient(160deg,#3d5229,#1d2a12)}
+.bkg-stp{--bk:linear-gradient(160deg,#1f4a7a,#0d2440)}
+.bkg-oth{--bk:linear-gradient(160deg,#6b5a48,#3a2f24)}
+/* dog tag */
+.dt{position:relative;margin:4px auto 14px;width:min(100%,330px);aspect-ratio:1.75/1;border-radius:26px;padding:16px 22px 14px 44px;background:linear-gradient(135deg,#f3f5f6 0%,#b9c0c5 30%,#eef1f3 52%,#9ea6ac 75%,#dde2e5 100%);box-shadow:inset 0 0 0 2px rgba(255,255,255,.7),inset 0 0 0 4px rgba(0,0,0,.12),0 6px 14px rgba(0,0,0,.4);color:#2b3036;font:700 14px/1.35 "Courier New",ui-monospace,monospace;letter-spacing:.06em;text-transform:uppercase;text-shadow:0 1px 0 rgba(255,255,255,.8),0 -1px 0 rgba(0,0,0,.25)}
+.dt::before{content:"";position:absolute;left:16px;top:50%;width:14px;height:14px;margin-top:-7px;border-radius:50%;background:var(--card);box-shadow:inset 0 2px 3px rgba(0,0,0,.45)}
+.dt::after{content:"";position:absolute;right:-1px;top:38%;width:10px;height:24%;border-radius:8px 0 0 8px;background:var(--card)}
+.dt .l1{font-size:18px}
+.dt .rk{position:absolute;right:26px;top:14px;width:44px;height:44px}
+.dt .rk svg{width:44px;height:44px}
+.dtwrap{perspective:600px}.dtwrap .dt{animation:dtin .6s cubic-bezier(.2,1.3,.4,1) both}
+@keyframes dtin{from{transform:rotateX(60deg) translateY(-20px);opacity:0}to{transform:none;opacity:1}}
+/* promotion ceremony */
+#cer{position:fixed;inset:0;z-index:300;display:none;place-items:center;background:radial-gradient(60% 45% at 50% 35%,rgba(255,215,120,.25),transparent 70%),rgba(8,10,14,.92);overflow:hidden}
+#cer.on{display:grid}
+#cer .cin{position:relative;z-index:2;text-align:center;color:#fff;padding:20px;max-width:420px}
+#cer h2{margin:0;font:700 clamp(30px,9vw,44px) Oswald,Impact,sans-serif;letter-spacing:.14em;color:#ffd27a;animation:sup .5s .1s both}
+#cer .who{font:600 15px "Source Sans 3",sans-serif;letter-spacing:.2em;text-transform:uppercase;color:#cfd6df;animation:sup .5s .2s both}
+.cflip{width:190px;height:190px;margin:18px auto;perspective:800px}
+.cflip .in{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform 1s cubic-bezier(.3,1.5,.4,1)}
+.cflip.flp .in{transform:rotateY(180deg)}
+.cflip .f{position:absolute;inset:0;border-radius:50%;display:grid;place-items:center;backface-visibility:hidden;background:radial-gradient(circle at 35% 30%,#2c3f6b,#0e1a33);border:5px solid #d9b45a;box-shadow:0 0 0 3px #3b2c08,0 0 40px rgba(255,200,80,.45)}
+.cflip .f svg{width:126px;height:126px}
+.cflip .b{transform:rotateY(180deg)}
+#cer .nw{font:700 22px Oswald,Impact,sans-serif;letter-spacing:.04em;animation:sup .5s 1.2s both}
+#cer .nx{color:#cfd6df;font-size:14px;margin:6px 0 16px;animation:sup .5s 1.4s both}
+#cer .btn{animation:sup .5s 1.6s both}
+.cf{position:absolute;top:-12px;width:9px;height:14px;border-radius:2px;animation:cff linear forwards}
+@keyframes cff{to{transform:translateY(110vh) rotate(720deg)}}
+/* crew promotion toast */
+#ptst{position:fixed;left:50%;top:12px;transform:translate(-50%,-140%);z-index:280;display:flex;align-items:center;gap:10px;padding:10px 16px 10px 10px;border-radius:14px;background:#14213d;color:#fff;box-shadow:0 8px 24px rgba(0,0,0,.45);border:2px solid #d9b45a;transition:transform .45s cubic-bezier(.3,1.4,.5,1);max-width:92vw}
+#ptst.on{transform:translate(-50%,0)}
+#ptst svg{width:40px;height:40px;flex:none}
+#ptst b{display:block;font:700 15px Oswald,sans-serif;letter-spacing:.03em}
+#ptst small{color:#cfd6df}
+/* interactive mode */
+.ihub{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+.ihub button{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-height:120px;padding:14px;border:0;border-radius:16px;color:#fff;text-align:left;box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 4px 10px rgba(0,0,0,.3);position:relative;overflow:hidden}
+.ihub button i{font-size:38px;margin-bottom:auto}
+.ihub button b{font:700 18px Oswald,Impact,sans-serif;letter-spacing:.02em}
+.ihub button small{font-size:13px;opacity:.88;line-height:1.25}
+.ihub button[disabled]{filter:grayscale(.8);opacity:.6;cursor:default}
+.ih1{background:linear-gradient(150deg,#3d5229,#1a2410)}.ih2{background:linear-gradient(150deg,#1f4a7a,#0b1f38)}.ih3{background:linear-gradient(150deg,#b23a1e,#4f1407)}.ih4{background:linear-gradient(150deg,#8a6a1e,#3a2b07)}.ih5{background:linear-gradient(150deg,#5b4a8a,#241a3d)}.ih6{background:linear-gradient(150deg,#2f6b4f,#11291e)}
+.ipic{position:relative;margin:10px 0;border-radius:12px;overflow:hidden;background:#fff;border:2px solid var(--line)}
+.ipic img{display:block;width:100%;height:auto;max-height:52vh;object-fit:contain;background:#fff}
+.ipic .hs{position:absolute;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 3px rgba(0,0,0,.5);pointer-events:none;animation:hsp .5s cubic-bezier(.3,1.6,.5,1) both}
+.ipic .hs.ok{background:rgba(47,160,80,.55)}.ipic .hs.no{background:rgba(200,40,30,.55)}
+@keyframes hsp{from{transform:scale(.2);opacity:0}to{transform:none;opacity:1}}
+.ipic.tap{cursor:crosshair}
+.stamp{display:inline-block;margin:4px 0 8px;padding:2px 14px;border:4px solid currentColor;border-radius:8px;font:700 28px Oswald,Impact,sans-serif;letter-spacing:.12em;transform:rotate(-8deg);animation:stp .35s cubic-bezier(.3,1.8,.5,1) both}
+.stamp.sgo{color:#1f7a3a}.stamp.sng{color:#b3261e}
+@keyframes stp{from{transform:rotate(-8deg) scale(2.2);opacity:0}to{transform:rotate(-8deg) scale(1);opacity:1}}
+.thermo{display:flex;gap:16px;align-items:stretch;margin:10px 0}
+.thermo svg{flex:none;width:92px;height:340px}
+.thermo .tc{flex:1;display:flex;flex-direction:column;justify-content:center;gap:10px}
+.thermo .rd{font:700 clamp(44px,13vw,64px) Oswald,Impact,sans-serif;line-height:1;color:var(--ink)}
+.thermo input[type=range]{width:100%;accent-color:var(--acc)}
+.thermo .nb{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.thermo .nb button{min-height:44px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:700 16px Oswald,sans-serif}
+.dscene{margin:10px 0;padding:14px 10px;border-radius:14px;background:linear-gradient(#cfe3c4,#a9c79a);border:2px solid var(--line)}
+.dscene .row{display:flex;align-items:center;gap:8px}
+.dscene .obj{flex:none;width:70px;text-align:center;color:#1f2a17;font:600 12px/1.2 "Source Sans 3",sans-serif}
+.dscene .obj i{display:block;font-size:40px;margin:0 auto 2px}
+.dscene .tape{flex:1;position:relative;height:30px;border-radius:6px;background:repeating-linear-gradient(90deg,#f4d03f 0 9px,#2b2b2b 9px 10px),#f4d03f;box-shadow:inset 0 -3px 0 rgba(0,0,0,.2);transform-origin:left;animation:tpe .7s ease both}
+@keyframes tpe{from{transform:scaleX(0)}to{transform:none}}
+.dscene .tl{position:absolute;left:50%;top:-30px;transform:translateX(-50%);white-space:nowrap;padding:2px 10px;border-radius:8px;background:#1f2a17;color:#fff;font:700 15px Oswald,sans-serif}
+.iscore{font:700 clamp(48px,14vw,72px) Oswald,Impact,sans-serif;line-height:1;color:var(--ink)}
+</style>
+</head><body><div class="wrap">
 <style>
 .top{display:flex;align-items:center;gap:12px;margin-bottom:10px}
 .crest{flex:none;width:48px;height:48px;border-radius:14px;background:var(--card);display:grid;place-items:center;box-shadow:0 4px 0 rgba(0,0,0,.25)}
@@ -1563,6 +1690,130 @@ start();drawClock();paintMe();listen();
   const v=VIEW[m||"endless"]||"play";if(o&&o===v&&(v==="play"||v==="cards")){$("v-"+v).classList.remove("gated");try{sessionStorage.setItem("92gOpen",v)}catch(e){}}
   if(v==="play"&&mode==="endless"&&r){t=r.t||0;right=Math.min(r.right||0,t);streak=r.streak||0;if(r.c!=null&&B[r.c]){sel=new Set();done=false;cur=mk(r.c,0);render();armQ()}else stats()}RUNOK=true;saveRun()})();
 if(ME&&FB){fbReady().then(async db=>{let ok=false;try{const v=(await db.ref("sess/"+UID()).once("value")).val();ok=!!v&&v.n===ME}catch(e){ok=false}if(ok)startPresence();else{const n=ME;ME="";LS.del("92gMe");ADM=false;try{sessionStorage.removeItem("92gAdm")}catch(e){}paintMe();pickScreen("Quick security update: tap your name and enter your PIN one more time.")}}).catch(()=>startPresence())}else if(ME)startPresence();else if(!GUEST)pickScreen();
+
+/* ===== v63: visuals, ceremony, dog tags, interactive mode ===== */
+try{(function(){
+const ICO=(n,c)=>`<i class="ph-duotone ph-${n}${c?" "+c:""}" aria-hidden="true"></i>`;
+/* --- shared gold gradient for insignia --- */
+if(!document.getElementById("rkdefs")){const d=document.createElement("div");d.innerHTML=`<svg id="rkdefs" width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="rkG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff1b8"/><stop offset=".35" stop-color="#f2c14e"/><stop offset=".7" stop-color="#c8901f"/><stop offset="1" stop-color="#8a5c0c"/></linearGradient></defs></svg>`;document.body.appendChild(d.firstChild)}
+const insig0=insig;
+insig=function(i,cls){let s=insig0(i,cls);s=s.split('fill="#f2c14e" stroke="#7a5c12" stroke-width="1"').join('fill="url(#rkG)" stroke="#4a3006" stroke-width=".9"').split('fill="#f2c14e" stroke="#7a5c12"').join('fill="url(#rkG)" stroke="#4a3006"');
+  if(i===0)s=s.replace(/<circle[^>]*\/>/,'<circle cx="20" cy="20" r="13" fill="none" stroke="url(#rkG)" stroke-width="2.5" stroke-dasharray="4 3"/><text x="20" y="24" text-anchor="middle" font-size="10" font-weight="700" fill="#f2c14e" font-family="Oswald,sans-serif">PVT</text>');
+  return s};
+/* --- header crest --- */
+const mb=$("menubtn");if(mb)mb.innerHTML=`<img src="img/crest-sm.webp" alt="" width="40" height="51">`;
+/* --- splash (once per visit) --- */
+let seenSplash=false;try{seenSplash=sessionStorage.getItem("92gSplash")==="1";sessionStorage.setItem("92gSplash","1")}catch(e){}
+if(!seenSplash){const sp=document.createElement("div");sp.id="splash";sp.innerHTML=`<div class="sin"><img src="img/crest.webp" alt="914th QM Victory Is Served crest"><b>CONNELLY CREW</b><small>914TH QM · 92G BOARD PREP</small></div>`;document.body.appendChild(sp);
+  const kill=()=>{sp.classList.add("off");setTimeout(()=>sp.remove(),600)};setTimeout(kill,1700);sp.onclick=kill}
+/* --- nav: remove Challenge, icons, mission cards, Interactive --- */
+const nav=$("nav"),dl=nav.querySelector('[data-m="duel"]');if(dl)dl.remove();
+const NI={endless:"repeat",cards:"cards",num:"hash",brd:"medal",squad:"users-three",inter:"hand-tap",board:"trophy",suggest:"lightbulb",study:"crosshair",sheet:"books",allq:"list-checks",nco:"chart-bar",qb:"flask",admin:"wrench"};
+const ND={endless:"Nonstop questions",cards:"Flip and self-check",num:"Exact numbers",brd:"Mock promotion board",squad:"Play live with the crew",inter:"Pictures, parts, temps"};
+const ib=document.createElement("button");ib.dataset.m="inter";ib.setAttribute("aria-pressed","false");ib.innerHTML="<span></span>Interactive";nav.querySelector('[data-m="squad"]').after(ib);
+VIEW.inter="inter";MODES.inter="Interactive";STUDY.add("inter");
+nav.querySelectorAll("button").forEach(b=>{const s=b.querySelector("span"),k=NI[b.dataset.m];if(s&&k)s.innerHTML=ICO(k)});
+const ms=document.createElement("div");ms.className="missions";["endless","cards","num","brd","squad","inter"].forEach(m=>{const b=nav.querySelector(`[data-m="${m}"]`);if(b){b.dataset.d=ND[m];ms.appendChild(b)}});
+const lb1=document.createElement("div");lb1.className="nlab";lb1.textContent="Missions";const lb2=document.createElement("div");lb2.className="nlab";lb2.textContent="Crew & tools";
+nav.prepend(lb1,ms,lb2);
+document.querySelectorAll(".gico").forEach(g=>{const t=g.textContent;g.innerHTML=ICO(t.includes("🃏")?"cards":"repeat")});
+/* nav click wiring for the new button (mirrors the menu handler) */
+ib.onclick=()=>{closeDrawer();try{sessionStorage.setItem("92gNav","inter");sessionStorage.removeItem("92gOpen")}catch(e){}$("where").textContent="Interactive";
+  nav.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===ib));document.querySelectorAll(".view").forEach(s=>s.classList.toggle("on",s.id==="v-inter"));
+  studyStop();menu.classList.remove("on");$("psgov").classList.remove("on");view="inter";curMode="Interactive";if(pres)pres.update({mode:curMode});interHub()};
+/* --- topic icons on tags --- */
+const TI={};const TICO={jr:"identification-badge",nco:"shield-star",eq:"truck-trailer",ak:"cooking-pot",food:"thermometer-simple",dist:"ruler",smoke:"cigarette"};for(const k in LBL)TI[LBL[k]]=TICO[k];
+const tagIco=root=>{(root.querySelectorAll?root:document).querySelectorAll(".tag").forEach(t=>{if(t.dataset.ic)return;const k=TI[t.textContent.trim()];t.dataset.ic=1;if(k)t.insertAdjacentHTML("afterbegin",ICO(k))})};
+new MutationObserver(ms=>{for(const m of ms)for(const n of m.addedNodes)if(n.nodeType===1)tagIco(n.parentNode||n)}).observe(document.body,{childList:true,subtree:true});tagIco(document);
+/* --- online bubbles --- */
+renderOnline=function(){const el=$("online");if(!ME){el.innerHTML="";return}
+  if(FB&&!CONNOK){el.innerHTML=`<div class="oe">${ICO("wifi-slash")} Reconnecting… your crew list will update when you're back online.</div>`;return}
+  const o=Object.entries(PEERS).filter(([n])=>n!==ME);
+  el.innerHTML=o.length?`<span class="olab">Online</span>`+o.map(([n,p])=>`<button class="ob" data-ch="${esc(n)}" title="Tap to challenge ${esc(n)}"><span class="bb">${esc(avOf(n))}${rkB(n)}</span><b>${esc(n)}</b><small>${esc(p&&p.mode||"")}</small></button>`).join(""):`<div class="oe">${ICO("users")} Nobody else from the crew is online right now.</div>`;
+  el.querySelectorAll("[data-ch]").forEach(b=>b.onclick=()=>challengeMenu(b.dataset.ch))};
+/* --- dog tags --- */
+const accOf=n=>{const s=STATS[n]||{};return s.answered?Math.round((s.correct||0)/s.answered*100)+"%":"–"};
+window.__dogTag=n=>{const i=rIdx(rpOf(n));return `<div class="dtwrap"><div class="dt"><span class="rk">${insig(i)}</span><div class="l1">${esc(n)}</div><div>${RK[i][1]}</div><div>${RK[i][0]} · ${RK[i][2]} · 92G</div><div>${rpOf(n)} PTS · ACC ${accOf(n)}</div><div>CHALLENGES ${esc(wlOf(n))}</div></div></div>`};
+const cm0=challengeMenu;challengeMenu=function(only){cm0(only);if(only&&mc.querySelector(".chq")){const q=mc.querySelector(".chq"),av=q.querySelector(".av"),h=q.querySelector("h2"),p=q.querySelector("p.hint");[av,h,p].forEach(x=>x&&x.remove());q.insertAdjacentHTML("afterbegin",__dogTag(only))}};
+const om0=openMenu;openMenu=function(){om0();if(ME&&mc.firstElementChild)mc.insertAdjacentHTML("afterbegin",__dogTag(ME))};$("mebtn").onclick=openMenu;
+/* --- promotion ceremony --- */
+const cer=document.createElement("div");cer.id="cer";cer.setAttribute("role","dialog");cer.setAttribute("aria-label","Promotion");document.body.appendChild(cer);
+rankPop=function(i){const old=Math.max(0,i-1),nx=RK[i+1],p=rpOf(ME);
+  cer.innerHTML=`<div class="cin"><div class="who">${esc(ME||"Soldier")} · Connelly Crew</div><h2>PROMOTED</h2><div class="cflip"><div class="in"><div class="f">${insig(old)}</div><div class="f b">${insig(i)}</div></div></div><div class="nw">${RK[i][1]} · ${RK[i][0]} (${RK[i][2]})</div><div class="nx">${nx?`${nx[3]-p} more correct answers to ${nx[0]}`:"Top rank reached. Hooah."}</div><button class="btn" id="cerx">Hooah!</button></div>`;
+  const cols=["#f2c14e","#ffffff","#3ecf6a","#e24a2f","#5aa0ff"];for(let k=0;k<70;k++){const c=document.createElement("i");c.className="cf";c.style.cssText=`left:${Math.random()*100}%;background:${cols[k%5]};animation-duration:${2.2+Math.random()*2}s;animation-delay:${.9+Math.random()*1.2}s`;cer.appendChild(c)}
+  cer.classList.add("on");sfx("rank");try{navigator.vibrate&&navigator.vibrate([80,60,80,60,160])}catch(e){}
+  setTimeout(()=>{const f=cer.querySelector(".cflip");f&&f.classList.add("flp")},700);
+  const x=()=>cer.classList.remove("on");$("cerx").onclick=x;cer.onclick=e=>{if(e.target===cer)x()}};
+/* --- crew promotion alerts --- */
+const pt=document.createElement("div");pt.id="ptst";pt.setAttribute("aria-live","polite");document.body.appendChild(pt);const PQ=[];let ptOn=false;
+const ptNext=()=>{if(ptOn||!PQ.length)return;ptOn=true;const [n,i]=PQ.shift();pt.innerHTML=`${insig(i)}<div><b>${esc(n)} promoted to ${RK[i][0]}</b><small>${RK[i][1]} · ${RK[i][2]}</small></div>`;pt.classList.add("on");setTimeout(()=>{pt.classList.remove("on");setTimeout(()=>{ptOn=false;ptNext()},500)},4200)};
+const rkWatch=()=>{if(!ME)return;let seen={};try{seen=JSON.parse(LS.get("92gRkSeen","{}"))||{}}catch(e){}let ch=false;
+  for(const n of ROSTER){if(!STATS[n])continue;const i=rIdx(rpOf(n));if(seen[n]===undefined){seen[n]=i;ch=true}else if(i>seen[n]){if(n!==ME)PQ.push([n,i]);seen[n]=i;ch=true}}
+  if(ch)LS.set("92gRkSeen",JSON.stringify(seen));ptNext()};
+const pm0=paintMe;paintMe=function(){pm0();try{rkWatch()}catch(e){}};
+/* --- bookshelf manuals page --- */
+const GRPC=["bkg-core","bkg-tm","bkg-stp","bkg-oth"];
+docCard=function(d){const g=DOCGRP.findIndex(([,,f])=>f(d));const inner=`<b>${esc(d[0])}</b><span class="t">${esc(d[1])}</span><span class="d">${esc(d[2]||"")}</span>${d[3]?`<span class="op">${ICO("book-open")}</span>`:""}`;
+  return d[3]?`<a class="book ${GRPC[g]||"bkg-oth"}" href="${d[3]}" target="_blank" rel="noopener" title="Open ${esc(d[0])}">${inner}</a>`:`<div class="book nolink ${GRPC[g]||"bkg-oth"}">${inner}</div>`};
+drawDocs=function(){const used=new Set();$("docs").innerHTML=`<h2>Manuals in the app</h2><p class="hint">Tap a manual to open it.</p>`+DOCGRP.map(([t,h,f])=>{const L=DOCS.filter(d=>!used.has(d)&&f(d));L.forEach(d=>used.add(d));return L.length?`<h3>${t}</h3>${h?`<p class="hint">${h}</p>`:""}<div class="shelf">${L.map(docCard).join("")}</div>`:""}).join("")};
+/* ===== Interactive mode ===== */
+const sec=document.createElement("section");sec.className="view";sec.id="v-inter";sec.innerHTML=`<div class="card ticket" id="icard" aria-live="polite"></div><div class="ctl" id="ictl"></div>`;$("v-squad").after(sec);
+const AKTM="TM 10-7360-230-13&P",MBUTM="TM 10-7310-281-13&P";
+const GEAR=[["eq_mkt","Mobile Kitchen Trailer (MKT)","TM 10-7360-206-13, WP 0001"],["eq_ck","Containerized Kitchen (CK)","TM 10-7360-226-13&P, WP 0001, Figure 1"],["eq_mbu","Modern Burner Unit (MBU)",MBUTM+", WP 0002, Figure 1"],["eq_ibd","Insulated beverage dispensers",AKTM+", WP 0005, Figure 5"],["eq_ifc","Insulated food containers (IFCs)",AKTM+", WP 0005, Figure 2"],["eq_pot","Cooking pot and cradle on an MBU",AKTM+", WP 0005, Figure 8"],["eq_grid","Griddle on an MBU",AKTM+", WP 0005, Figure 8"]];
+const GEARX=["Food Sanitation Center (FSC)","Tray Ration Heater (TRH)","M59 field range","Kitchen, Company Level Field Feeding (KCLFF)"];
+const TAPS={tp_mbu:{src:MBUTM+", WP 0004, Table 1",cap:"MBU control panel",h:{START:[.12,.56],STOP:[.12,.66],FUEL:[.12,.76],POWER:[.12,.86],KNOB:[.49,.43],RUN:[.79,.48],WARM:[.79,.53],FUELING:[.79,.58],LOWFUEL:[.79,.63],VOLT:[.79,.68],SERVICE:[.79,.72],HOURS:[.82,.84]},
+   q:[["START","Tap the button that starts the burner."],["STOP","Tap the button that shuts the burner down."],["FUEL","Tap the button that starts fueling."],["POWER","Tap the main power on/off button."],["KNOB","Tap the control that adjusts the firing rate."],["RUN","Tap the light that shows the burner is operating."],["WARM","Tap the light that shows the burner is warming up."],["FUELING","Tap the light that shows the tank is filling or full."],["LOWFUEL","Tap the light that shows the low-fuel shutdown sequence is active."],["VOLT","Tap the light that shows incorrect voltage."],["SERVICE","Tap the light that shows a mechanical malfunction."],["HOURS","Tap the display that shows total hours of operation."]]},
+ tp_inv:{src:AKTM+", WP 0004, Figure 3",cap:"AK power inverter",h:{PWR:[.545,.646],GREEN:[.445,.796],RED:[.33,.796],CB:[.42,.63]},
+   q:[["PWR","Tap the switch that controls power to the TRH."],["GREEN","Tap the light that shows proper power from the NATO slave receptacle."],["RED","Tap the light that warns the vehicle battery is low."],["CB","Tap the breaker that restores power to the inverter after an overload."]]},
+ tp_brn:{src:AKTM+", WP 0004, Figure 4",cap:"TRH burner assembly",h:{FUELFLOW:[.567,.532],AIR:[.79,.17]},
+   q:[["FUELFLOW","Tap the control that should be set to M (it controls burner fuel flow)."],["AIR","Tap the control that should be set to 10 (it controls burner air flow)."]]},
+ tp_trh:{src:AKTM+", WP 0004, Figure 2",cap:"TRH electrical control box",h:{TOGGLE:[.354,.258],PULL:[.43,.53]},
+   q:[["TOGGLE","Tap the switch that selects the TRH operating mode."],["PULL","Tap the switch that controls power to the TRH."]]}};
+const DKEY=[[/latrine|toilet/i,"toilet","Latrine"],[/ground water|water source|bodies of water|water used/i,"drop","Water source"],[/dining/i,"fork-knife","Dining area"],[/garbage/i,"trash","Garbage pit"],[/sleeping/i,"bed","Sleeping area"],[/fuel storage|refuel/i,"gas-can","Fuel"],[/burners?|incinerator/i,"fire","Burner"],[/tents/i,"tent","Tents"],[/vehicle/i,"truck","Vehicles"],[/smok/i,"cigarette","Smoking"],[/kitchen|food operation|Food Sanitation Center/i,"cooking-pot","Kitchen"],[/border|unit area/i,"flag","Unit border"],[/obstacle/i,"tree","Obstacles"],[/entrance/i,"flag","Entrance"]];
+const firstT=a=>{const m=String(a).match(/^(-?\d+)\s*°F/);return m?+m[1]:null};
+const tempQs=()=>B.map((r,i)=>i).filter(i=>{const r=B[i];return r&&r[1]==="one"&&r[3].length===1&&firstT(r[3][0])!==null&&!/ to -?\d+\s*°F/.test(r[3][0])});
+const distQs=()=>B.map((r,i)=>i).filter(i=>{const r=B[i];return r&&r[1]==="one"&&r[3].length===1&&/\b\d+\s*(feet|ft|yards|m)\b/.test(r[3][0])&&!/\bx\b|square|deep/.test(r[3][0])&&r[3][0].length<40});
+let IQ={deck:[],k:0,ok:0,type:""};
+function interHub(){$("ictl").innerHTML="";const nt=tempQs().length,nd=distQs().length;let np=0;for(const k in TAPS)np+=TAPS[k].q.length;
+  $("icard").className="card ticket";$("icard").innerHTML=`<span class="tag">${ICO("hand-tap")}Interactive</span><h2>Pick a mission</h2><p class="hint">Learn by looking. Every picture comes from the TMs. Correct answers count toward your rank.</p>
+  <div class="ihub"><button class="ih1" data-t="gear">${ICO("truck-trailer")}<b>Name that gear</b><small>${GEAR.length} pictures from the TMs</small></button><button class="ih2" data-t="tap">${ICO("hand-tap")}<b>Tap the part</b><small>${np} controls on real panels</small></button><button class="ih3" data-t="temp">${ICO("thermometer-simple")}<b>Thermometer</b><small>Set the right temp · ${nt} drills</small></button><button class="ih4" data-t="dist">${ICO("ruler")}<b>Distance drill</b><small>Measure it out · ${nd} drills</small></button><button class="ih6" data-t="mix">${ICO("shuffle")}<b>Mixed mission</b><small>10 of everything</small></button><button class="ih5" disabled>${ICO("clipboard-text")}<b>Army forms</b><small>Coming soon</small></button></div>`;
+  $("icard").querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>interStart(b.dataset.t))}
+function deckOf(t){const g=GEAR.map(x=>({t:"gear",g:x})),p=[];for(const k in TAPS)TAPS[k].q.forEach(q=>p.push({t:"tap",img:k,q}));const tq=tempQs().map(i=>({t:"temp",i})),dq=distQs().map(i=>({t:"dist",i}));
+  if(t==="gear")return shuf(g);if(t==="tap")return shuf(p).slice(0,10);if(t==="temp")return shuf(tq).slice(0,10);if(t==="dist")return shuf(dq).slice(0,10);
+  return shuf([...shuf(g).slice(0,3),...shuf(p).slice(0,3),...shuf(tq).slice(0,2),...shuf(dq).slice(0,2)])}
+function interStart(t){IQ={deck:deckOf(t),k:0,ok:0,type:t};studyStart&&studyStart();interQ()}
+function iHead(){return `<div class="stats" style="color:var(--sub)"><span>Question ${IQ.k+1} of ${IQ.deck.length}</span><span>${IQ.ok} right</span></div>`}
+function iDone(ok,expl,src,qi){IQ.done=true;if(ok){IQ.ok++;sfx("ok")}else sfx("bad");try{recordAnswer(ok,qi!=null?qd(qi):undefined);if(qi!=null)trackQ(qi,ok)}catch(e){}
+  const c=$("icard");c.insertAdjacentHTML("beforeend",`<div class="stamp ${ok?"sgo":"sng"}">${ok?"GO":"NO-GO"}</div><p>${expl}</p><p class="hint" style="font-size:13px">${ICO("book-open")} ${esc(src)}</p>`);
+  $("ictl").innerHTML=`<button class="btn" id="inx">${IQ.k+1<IQ.deck.length?"Next":"See results"}</button><button class="btn ghost" id="iquit">Missions</button>`;$("inx").onclick=()=>{IQ.k++;interQ()};$("iquit").onclick=interHub;c.scrollIntoView({block:"nearest"})}
+function interQ(){IQ.done=false;const d=IQ.deck[IQ.k],c=$("icard");$("ictl").innerHTML=`<button class="btn ghost" id="iquit">Missions</button>`;$("iquit").onclick=interHub;
+  if(!d){const p=Math.round(IQ.ok/Math.max(1,IQ.deck.length)*100);try{studyStop()}catch(e){}c.innerHTML=`<span class="tag">${ICO("hand-tap")}Mission complete</span><div class="iscore">${IQ.ok}/${IQ.deck.length}</div><div class="stamp ${p>=70?"sgo":"sng"}">${p>=70?"GO":"NO-GO"}</div><p>${p>=90?"Outstanding. Board ready on this.":p>=70?"Solid. Run it again to lock it in.":"Run it again. Every rep counts."}</p>`;$("ictl").innerHTML=`<button class="btn" id="iag">Run it again</button><button class="btn ghost" id="iquit">Missions</button>`;$("iag").onclick=()=>interStart(IQ.type);$("iquit").onclick=interHub;return}
+  if(d.t==="gear"){const [img,ans,src]=d.g,opts=shuf([ans,...shuf([...GEAR.map(x=>x[1]).filter(x=>x!==ans),...GEARX]).slice(0,3)]);
+    c.innerHTML=iHead()+`<span class="tag">${ICO("truck-trailer")}Name that gear</span><h2>What is this?</h2><div class="ipic"><img src="img/${img}.jpg" alt="Equipment drawing from the TM"></div>`+opts.map(o=>`<button class="opt" data-o="${esc(o)}">${esc(o)}</button>`).join("");
+    c.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{if(IQ.done)return;const ok=b.dataset.o===ans;c.querySelectorAll(".opt").forEach(x=>{if(x.dataset.o===ans)x.classList.add(ok||x!==b?"right":"missed");if(x===b&&!ok)x.classList.add("wrong")});iDone(ok,`Answer: <b>${esc(ans)}</b>.`,src)});return}
+  if(d.t==="tap"){const T=TAPS[d.img],[key,prompt]=d.q;
+    c.innerHTML=iHead()+`<span class="tag">${ICO("hand-tap")}Tap the part · ${esc(T.cap)}</span><h2>${esc(prompt)}</h2><div class="ipic tap" id="ipic"><img src="img/${d.img}.jpg" alt="${esc(T.cap)}"></div><p class="hint">Tap right on the picture.</p>`;
+    const pic=$("ipic");pic.onclick=e=>{if(IQ.done)return;const r=pic.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;let best=null,bd=9;for(const k in T.h){const [hx,hy]=T.h[k],dd=Math.hypot(hx-x,(hy-y)*r.height/r.width);if(dd<bd){bd=dd;best=k}}
+      const ok=best===key&&bd<.16,[ax,ay]=T.h[key];if(!ok)pic.insertAdjacentHTML("beforeend",`<span class="hs no" style="left:${x*100}%;top:${y*100}%"></span>`);pic.insertAdjacentHTML("beforeend",`<span class="hs ok" style="left:${ax*100}%;top:${ay*100}%"></span>`);
+      iDone(ok,ok?"Right on target.":"The green circle marks the right spot.",T.src)};return}
+  const r=B[d.i];
+  if(d.t==="temp"){const ans=firstT(r[3][0]);let v=70;const Y=t=>290-(Math.max(-30,Math.min(220,t))+30)/250*270;
+    const svg=()=>{let tk="";for(let t=-30;t<=220;t+=10){const y=Y(t);tk+=`<line x1="58" x2="${t%50===0?70:65}" y1="${y}" y2="${y}" stroke="#555" stroke-width="1"/>`+(t%50===0?`<text x="74" y="${y+4}" font-size="11" fill="#555" font-family="Oswald,sans-serif">${t}</text>`:"")}
+      const zone=IQ.done?`<rect x="30" y="${Y(135)}" width="30" height="${Y(41)-Y(135)}" fill="rgba(220,50,30,.18)"/><text x="2" y="${(Y(135)+Y(41))/2}" font-size="9" fill="#b3261e" font-family="Oswald,sans-serif" transform="rotate(-90 8 ${(Y(135)+Y(41))/2})">DANGER ZONE</text>`:"";
+      return `<svg viewBox="0 0 92 340" aria-hidden="true">${zone}<rect x="36" y="12" width="20" height="290" rx="10" fill="#fff" stroke="#888" stroke-width="2"/><rect x="41" y="${Y(v)}" width="10" height="${305-Y(v)}" rx="5" fill="#d8321e"/><circle cx="46" cy="312" r="20" fill="#d8321e" stroke="#888" stroke-width="2"/>${tk}${IQ.done?`<line x1="28" x2="64" y1="${Y(ans)}" y2="${Y(ans)}" stroke="#1f7a3a" stroke-width="3"/>`:""}</svg>`};
+    const draw=()=>{$("thv").innerHTML=svg();$("thr").textContent=v+"°F";$("thi").value=v};
+    c.innerHTML=iHead()+`<span class="tag">${ICO("thermometer-simple")}Thermometer</span><h2>${esc(cleanQ(r[2]))}</h2><div class="thermo"><span id="thv"></span><div class="tc"><div class="rd" id="thr"></div><input type="range" id="thi" min="-30" max="220" step="1" aria-label="Temperature"><div class="nb"><button data-d="-5">−5</button><button data-d="-1">−1</button><button data-d="1">+1</button><button data-d="5">+5</button></div><button class="btn" id="thgo">Lock it in</button></div></div>`;
+    draw();$("thi").oninput=e=>{if(IQ.done)return;v=+e.target.value;draw()};c.querySelectorAll(".nb button").forEach(b=>b.onclick=()=>{if(IQ.done)return;v=Math.max(-30,Math.min(220,v+ +b.dataset.d));draw()});
+    $("thgo").onclick=()=>{if(IQ.done)return;const ok=v===ans;IQ.done=true;draw();IQ.done=false;$("thgo").remove();iDone(ok,`Answer: <b>${esc(r[3][0])}</b>${ok?"":` (you set ${v}°F)`}.${r[5]?" "+esc(r[5]):""}`,(r[7]||"")+(r[8]?", "+r[8]:""),d.i)};return}
+  if(d.t==="dist"){const q=r[2],hits=[];for(const [re,ic,lab] of DKEY){const m=q.match(re);if(m&&!hits.some(h=>h[1]===ic))hits.push([m.index,ic,lab])}hits.sort((a,b)=>a[0]-b[0]);const A=hits[0]||[0,"flag","Here"],Bx=hits[1]||[0,"flag","There"],ans=r[3][0],opts=shuf([ans,...r[4]]);
+    c.innerHTML=iHead()+`<span class="tag">${ICO("ruler")}Distance drill</span><h2>${esc(cleanQ(q))}</h2><div class="dscene"><div class="row"><div class="obj">${ICO(A[1])}${esc(A[2])}</div><div class="tape" id="tape"><span class="tl" id="tl">?</span></div><div class="obj">${ICO(Bx[1])}${esc(Bx[2])}</div></div></div>`+opts.map(o=>`<button class="opt" data-o="${esc(o)}">${esc(o)}</button>`).join("");
+    c.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{if(IQ.done)return;const ok=b.dataset.o===ans;c.querySelectorAll(".opt").forEach(x=>{if(x.dataset.o===ans)x.classList.add(ok||x!==b?"right":"missed");if(x===b&&!ok)x.classList.add("wrong")});const t=$("tape");t.style.animation="none";void t.offsetWidth;t.style.animation="";$("tl").textContent=ans;
+      iDone(ok,`Answer: <b>${esc(ans)}</b>.${r[5]?" "+esc(r[5]):""}`,(r[7]||"")+(r[8]?", "+r[8]:""),d.i)});return}}
+window.__inter={interHub,deckOf,tempQs,distQs};
+try{if(sessionStorage.getItem("92gNav")==="inter")ib.click()}catch(e){}
+try{renderOnline();if(view==="sheet")drawDocs()}catch(e){}
+})()}catch(e){console.error("v63",e)}
+
 }</script>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </body></html>
