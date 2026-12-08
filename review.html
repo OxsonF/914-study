@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Interactive photo review</title>
+<style>
+body{margin:0;background:#0e0b0a;color:#f6f1ea;font:16px/1.45 system-ui,-apple-system,Segoe UI,sans-serif}
+main{max-width:720px;margin:0 auto;padding:18px 14px 60px}
+h1{font-size:26px;margin:4px 0 4px}.lead{color:#b9ad9f;margin:0 0 18px}
+.it{background:#fbf8f3;color:#1b1714;border-radius:16px;overflow:hidden;margin:0 0 18px;box-shadow:0 10px 28px rgba(0,0,0,.35)}
+.ph{position:relative}.ph img{display:block;width:100%}
+.tgt{position:absolute;border:3px solid #ffd400;border-radius:10px;box-shadow:0 0 0 9999px rgba(0,0,0,.35)}
+.tgt span{position:absolute;top:-28px;left:-3px;background:#ffd400;color:#000;font:700 12px system-ui;padding:3px 8px;border-radius:6px;white-space:nowrap}
+.bd{padding:14px 16px 16px}.n{display:inline-block;background:#c62a1f;color:#fff;font-weight:800;border-radius:8px;padding:2px 9px;margin-right:6px}
+.kind{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#6b6058}
+.q{font-weight:800;font-size:19px;margin:6px 0 10px}
+ul{list-style:none;padding:0;margin:0 0 10px;display:grid;gap:6px}li{padding:9px 12px;border:2px solid #e7dfd4;border-radius:10px}
+li.ok{border-color:#4caf50;background:#e3f4df;font-weight:700}li.ok::after{content:"  ✓ correct"}
+.why{background:#f4efe7;border-radius:10px;padding:10px 12px;font-size:15px}.cr{font-size:12.5px;color:#6b6058;margin-top:8px}
+</style></head><body><main>
+<h1>Interactive photo review</h1>
+<p class="lead">Nothing here is in the app yet. Reply with the numbers to keep, fix or cut. The yellow box shows exactly where the tap has to land. All photos are U.S. Army, public domain, from DVIDS.</p>
+<div id="list"></div></main>
+<script>
+const IT=[
+{img:"mkt_whole",kind:"Pick one",q:"Which field kitchen is this?",opts:["Mobile Kitchen Trailer (MKT)","Containerized Kitchen (CK)","Assault Kitchen (AK)","Food Sanitation Center (FSC)"],ok:0,why:"Trailer-mounted kitchen with a canvas cover and fold-down stairs. It feeds up to 300 and sets up in about 30 minutes with 4 specialists and a supervisor (ATP 4-41, para 5-3).",cr:"Photo by Dee Crawford, Training Support Activity Europe, 30 Mar 2016 (DVIDS 2500427)"},
+{img:"ck_whole",kind:"Pick one",q:"Which field kitchen is this?",opts:["Mobile Kitchen Trailer (MKT)","Containerized Kitchen (CK)","Assault Kitchen (AK)","Food Sanitation Center (FSC)"],ok:1,why:"Built in an 8 x 8 x 20 ft ISO container with expanding sides. It supports about 800 Soldiers per meal (ATP 4-41, paras 5-10 and 5-11).",cr:"Photo by 1st Lt. Harrison Gold, 807th Medical Command, 6 Mar 2022 (DVIDS 7080875)"},
+{img:"ak_whole",kind:"Pick one",q:"Which field kitchen is this?",opts:["Mobile Kitchen Trailer (MKT)","Containerized Kitchen (CK)","Assault Kitchen (AK)","Kitchen, Company Level Field Feeding (KCLFF)"],ok:2,why:"Two cooks, a Tray Ration Heater and insulated food containers. It heats UGR-H&S for up to 250 Soldiers (ATP 4-41, paras 5-24 to 5-27).",cr:"Photo by Sgt. Victor Ayala, 210th Mobile Public Affairs Detachment, 9 Jul 2015 (DVIDS 2052720)"},
+{img:"mkt_inside",kind:"Pick one",q:"This is the inside of which field kitchen?",opts:["Mobile Kitchen Trailer (MKT)","Containerized Kitchen (CK)","Assault Kitchen (AK)","Food Sanitation Center (FSC)"],ok:0,why:"Stock pots on the cabinet ranges under the MKT's canvas roof, open to the outside.",cr:"Photo by Dee Crawford, Training Support Activity Europe, 30 Mar 2016 (DVIDS 2500432)"},
+{img:"ck_inside",kind:"Pick one",q:"This is the inside of which field kitchen?",opts:["Mobile Kitchen Trailer (MKT)","Containerized Kitchen (CK)","Assault Kitchen (AK)","Food Sanitation Center (FSC)"],ok:1,why:"Enclosed, lit container with a serving line and cook center. The CK cook center holds 4 MBUs, a griddle, a steam table and two cook pots (ATP 4-41, para 5-13).",cr:"Photo by 1st Lt. Harrison Gold, 807th Medical Command, 6 Mar 2022 (DVIDS 7080872)"},
+{img:"mbu_carry",kind:"Tap it",q:"This cook just fueled a burner for the MKT. Tap the burner. What is it called?",opts:["Modern Burner Unit (MBU)","Babington Airtronic burner","M2 burner","Tray Ration Heater (TRH)"],ok:0,box:{x:9,y:46,w:23,h:29,label:"Tap here: the MBU"},why:"The MBU is the heat source for the KCLFF, MKT, CK and FSC. It burns JP-8 or approved diesel and weighs 58 pounds fully fueled (ATP 4-41, para 5-34; MBU TM).",cr:"Photo by Dee Crawford, Training Support Activity Europe, 30 Mar 2016 (DVIDS 2500424)"},
+{img:"ak_whole",kind:"Tap it",q:"Tap the part that heats the rations in this Assault Kitchen.",opts:["Tray Ration Heater (TRH)","Insulated food container","Ice chest","Modern Burner Unit (MBU)"],ok:0,box:{x:3,y:44,w:33,h:52,label:"Tap here: the TRH"},why:"The Tray Ration Heater heats the UGR-H&S tray packs in the Assault Kitchen (ATP 4-41, para 5-27).",cr:"Photo by Sgt. Victor Ayala, 210th Mobile Public Affairs Detachment, 9 Jul 2015 (DVIDS 2052720)"}];
+document.getElementById("list").innerHTML=IT.map((t,i)=>`<section class="it"><div class="ph"><img src="img/real/${t.img}.jpg" alt="">${t.box?`<div class="tgt" style="left:${t.box.x}%;top:${t.box.y}%;width:${t.box.w}%;height:${t.box.h}%"><span>${t.box.label}</span></div>`:""}</div><div class="bd"><span class="n">${i+1}</span><span class="kind">${t.kind}</span><div class="q">${t.q}</div><ul>${t.opts.map((o,k)=>`<li class="${k===t.ok?"ok":""}">${o}</li>`).join("")}</ul><div class="why">${t.why}</div><div class="cr">${t.cr}</div></div></section>`).join("");
+</script></body></html>
