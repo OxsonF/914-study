@@ -1,0 +1,37 @@
+name: Build home screen icons (one time)
+on:
+  push:
+    paths: [".github/workflows/icons.yml"]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  icons:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          python3 -m pip install -q --break-system-packages pillow || python3 -m pip install -q pillow
+          python3 - <<'PY'
+          from PIL import Image, ImageDraw
+          src = Image.open("img/crest.webp").convert("RGBA")
+          bb = src.getbbox(); src = src.crop(bb)
+          def make(n, fill, path):
+              bg = Image.new("RGBA", (n, n), (0, 0, 0, 255))
+              d = ImageDraw.Draw(bg)
+              for r in range(n, 0, -2):  # dark radial glow, matches the app
+                  t = r / n
+                  c = (int(29 + 40 * (1 - t)), int(22 + 18 * (1 - t)), int(18 + 8 * (1 - t)), 255)
+                  d.ellipse([n/2 - r*0.75, n*0.42 - r*0.75, n/2 + r*0.75, n*0.42 + r*0.75], fill=c)
+              s = src.copy(); s.thumbnail((int(n*fill), int(n*fill)), Image.LANCZOS)
+              bg.alpha_composite(s, ((n - s.width)//2, (n - s.height)//2))
+              bg.convert("RGB").save(path, optimize=True)
+          make(180, 0.86, "apple-touch-icon.png")
+          make(192, 0.86, "img/icon-192.png")
+          make(512, 0.86, "img/icon-512.png")
+          make(512, 0.70, "img/icon-maskable.png")
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add apple-touch-icon.png img/icon-192.png img/icon-512.png img/icon-maskable.png
+          git diff --cached --quiet || (git commit -m "Home screen icons: crest on solid dark background" && git pull --rebase && git push)
