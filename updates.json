@@ -1,0 +1,130 @@
+{
+ "checked": "7 Dec 2026, 11:34 PM ET",
+ "items": {
+  "TB MED 530": {
+   "date": "1 March 2019",
+   "iso": "2019-03-01",
+   "newer": false,
+   "url": "https://armypubs.army.mil/ProductMaps/PubForm/Details.aspx?PUB_ID=1006236",
+   "pdf": "https://armypubs.army.mil/epubs/DR_pubs/DR_a/pdf/web/ARN15052_TB_MED_530_FINAL.pdf",
+   "base": "https://armypubs.army.mil/epubs/DR_pubs/DR_a/pdf/web/ARN15052_TB_MED_530_FINAL.pdf",
+   "note": "",
+   "where": ""
+  },
+  "AR 30-22": {
+   "date": "17 July 2019",
+   "iso": "2019-07-17",
+   "newer": false,
+   "url": "https://armypubs.army.mil/ProductMaps/PubForm/Details.aspx?PUB_ID=1004219",
+   "pdf": "https://armypubs.army.mil/epubs/DR_pubs/DR_a/ARN41937-AR_30-22-001-WEB-3.pdf",
+   "base": "https://armypubs.army.mil/epubs/DR_pubs/DR_a/ARN41937-AR_30-22-001-WEB-3.pdf",
+   "note": "",
+   "where": ""
+  },
+  "DA Pam 30-22": {
+   "date": "17 July 2019",
+   "iso": "2019-07-17",
+   "newer": false,
+   "url": "https://armypubs.army.mil/ProductMaps/PubForm/Details.aspx?PUB_ID=1005556",
+   "pdf": "https://armypubs.army.mil/epubs/DR_pubs/DR_a/ARN41863-PAM_30-22-001-WEB-1.pdf",
+   "base": "https://armypubs.army.mil/epubs/DR_pubs/DR_a/ARN41863-PAM_30-22-001-WEB-1.pdf",
+   "note": "",
+   "where": ""
+  },
+  "ATP 4-41": {
+   "date": "31 December 2015",
+   "iso": "2015-12-31",
+   "newer": false,
+   "url": "https://armypubs.army.mil/ProductMaps/PubForm/Details.aspx?PUB_ID=105894",
+   "pdf": "https://armypubs.army.mil/epubs/DR_pubs/DR_a/ARN43434-ATP_4-41-001-WEB-3.pdf",
+   "base": "https://armypubs.army.mil/epubs/DR_pubs/DR_a/ARN43434-ATP_4-41-001-WEB-3.pdf",
+   "note": "",
+   "where": ""
+  },
+  "ATP 4-25.12": {
+   "date": "30 April 2014",
+   "iso": "2014-04-30",
+   "newer": false,
+   "url": "https://armypubs.army.mil/ProductMaps/PubForm/Details.aspx?PUB_ID=104111",
+   "pdf": "https://armypubs.army.mil/epubs/DR_pubs/DR_a/ARN44577-ATP_4-25.12-002-WEB-3.pdf",
+   "base": "https://armypubs.army.mil/epubs/DR_pubs/DR_a/ARN44577-ATP_4-25.12-002-WEB-3.pdf",
+   "note": "",
+   "where": ""
+  },
+  "AR 600-63": {
+   "date": "15 April 2026",
+   "iso": "2026-04-15",
+   "newer": false,
+   "url": "https://armypubs.army.mil/ProductMaps/PubForm/Details.aspx?PUB_ID=1032874",
+   "pdf": "https://armypubs.army.mil/epubs/DR_pubs/DR_a/ARN46332-AR_600-63-000-WEB-1.pdf",
+   "base": "https://armypubs.army.mil/epubs/DR_pubs/DR_a/ARN46332-AR_600-63-000-WEB-1.pdf",
+   "note": "",
+   "where": ""
+  },
+  "TC 4-02.3": {
+   "date": "6 May 2015",
+   "iso": "2015-05-06",
+   "newer": false,
+   "url": "https://armypubs.army.mil/ProductMaps/PubForm/Details.aspx?PUB_ID=105251",
+   "pdf": "https://armypubs.army.mil/epubs/DR_pubs/DR_a/pdf/web/tc4_02x3.pdf",
+   "base": "https://armypubs.army.mil/epubs/DR_pubs/DR_a/pdf/web/tc4_02x3.pdf",
+   "note": "",
+   "where": ""
+  },
+  "TM 10-7360-206-13": {
+   "date": "31 March 2002",
+   "iso": "2002-03-31",
+   "newer": false,
+   "url": "https://armypubs.army.mil/ProductMaps/PubForm/Details.aspx?PUB_ID=32795",
+   "pdf": "",
+   "base": "",
+   "note": "",
+   "where": ""
+  },
+  "TM 10-7360-226-13&P": {
+   "date": "31 December 2023",
+   "iso": "2023-12-31",
+   "newer": true,
+   "url": "https://armypubs.army.mil/ProductMaps/PubForm/Details.aspx?PUB_ID=1027986",
+   "pdf": "",
+   "base": "",
+   "note": "The CK operator manual is now TM 10-7360-226-10, with field maintenance in TM 10-7360-226-23-1 and -23-2.",
+   "where": "https://login.aesip.army.mil/portal/faces/home"
+  },
+  "TM 10-7360-211-13&P": {
+   "date": "3 August 2006",
+   "iso": "2006-08-03",
+   "newer": false,
+   "url": "https://armypubs.army.mil/ProductMaps/PubForm/Details.aspx?PUB_ID=68741",
+   "pdf": "",
+   "base": "",
+   "note": "",
+   "where": ""
+  },
+  "TM 10-7310-281-13&P": {
+   "date": "15 September 2026",
+   "iso": "2026-09-15",
+   "newer": true,
+   "url": "https://armypubs.army.mil/ProductMaps/PubForm/Details.aspx?PUB_ID=1033851",
+   "pdf": "",
+   "base": "",
+   "note": "SS: TM 10-7310-281-13&P dated 15 September 2026 supersedes TM 10-7310-281-13&P dated 17 May 2010, including all changes.",
+   "where": "https://login.aesip.army.mil/portal/faces/home"
+  },
+  "TM 10-7360-230-13&P": {
+   "date": "20 December 2014",
+   "iso": "2014-12-20",
+   "newer": false,
+   "url": "https://armypubs.army.mil/ProductMaps/PubForm/Details.aspx?PUB_ID=85410",
+   "pdf": "",
+   "base": "",
+   "note": "",
+   "where": "https://login.aesip.army.mil/portal/faces/home"
+  }
+ },
+ "errors": [
+  "DD Form 200: HTTP Error 403: Forbidden",
+  "DD Form 577: HTTP Error 403: Forbidden",
+  "DD Form 1131: HTTP Error 403: Forbidden"
+ ]
+}
