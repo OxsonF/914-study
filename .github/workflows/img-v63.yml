@@ -1,0 +1,43 @@
+name: Add app images (one time)
+on:
+  push:
+    paths: ['.github/workflows/img-v63.yml']
+permissions:
+  contents: write
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download and unpack
+        run: |
+          set -e
+          curl -fsSL --retry 3 -o pack.tgz "https://drive.usercontent.google.com/download?id=1tg4EGQHvAcgBQVQo58T3frU0yhrQv1lt&export=download&confirm=t"
+          echo "6827c75349e4a9fed894577900d4cfc8f2453a53795eae971c2b1260e2311c08  pack.tgz" | sha256sum -c -
+          tar xzf pack.tgz && rm pack.tgz
+          cat > manifest.json <<'EOF'
+          {
+            "name": "Connelly Crew 92G",
+            "short_name": "Connelly Crew",
+            "description": "92G board study for the Connelly Crew",
+            "start_url": "./",
+            "scope": "./",
+            "display": "standalone",
+            "background_color": "#1c1a19",
+            "theme_color": "#1d1a14",
+            "icons": [
+              { "src": "img/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+              { "src": "img/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+              { "src": "img/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+            ]
+          }
+          EOF
+          sed -i 's/^          //' manifest.json
+          python3 -c "import json;json.load(open('manifest.json'))"
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add img manifest.json
+          git commit -m "Add crest, icons and Interactive mode pictures"
+          git push
