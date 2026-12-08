@@ -150,7 +150,7 @@ html[data-skin=whites] .me,html[data-skin=sesame] .me{color:#fff}
 <nav id="nav">
 <button data-m="endless" aria-pressed="true"><span>🔁</span>Endless study</button>
 <button data-m="cards" aria-pressed="false"><span>🃏</span>Flashcards</button>
-<button data-m="num" aria-pressed="false"><span>🔢</span>Number drills</button>
+<button data-m="num" aria-pressed="false"><span>🔢</span>Number drills</button> <button data-m="brd" aria-pressed="false"><span>🎖️</span>Board mode</button>
 <button data-m="squad" aria-pressed="false"><span>🎮</span>Squad game</button>
 <button data-m="board" aria-pressed="false"><span>🏆</span>Leaderboard</button>
 <button data-m="suggest" aria-pressed="false"><span>💡</span>Suggestions</button>
@@ -325,7 +325,7 @@ label{font-weight:600;font-size:15px}
 .gmodes{text-align:left;border-top:1px solid #2e2722;padding-top:14px;margin-top:8px;font-size:14px;opacity:.85}
 .gabout{display:block;margin:10px auto 0;background:none;border:0;color:#7d7267;font-size:13px;text-decoration:underline;text-underline-offset:3px;padding:6px 10px}
 .gabout[aria-expanded=true]{color:#a89b8d}.gmodes h3{color:#fff;margin:0 0 8px;font:700 18px Oswald,sans-serif}.gmodes div{display:flex;flex-direction:column;padding:8px 0;border-bottom:1px solid #221c18}.gmodes b{color:#efe6dc}.gmodes span{color:#a89b8d;font-size:14px}
-.sbtn{width:100%;background:transparent;border:0;padding:4px 2px;cursor:pointer;text-align:left}.sbtn::after{content:"▾ tap for Easy / Medium / Hard";font-weight:400;font-size:12px;opacity:.8;flex-basis:100%}
+.sbtn{width:100%;background:transparent;border:0;padding:4px 2px;cursor:pointer;text-align:left}body:has(#menu.on) #admfab,body:has(#psgov.on) #admfab,body:has(#who.on) #admfab{display:none}body:has(#admfab:not([hidden])){padding-bottom:84px}#admfab{width:46px;height:46px;font-size:20px;right:10px;bottom:10px;opacity:.9}@media(max-width:520px){.view.gated .gate{padding:18px 14px 20px;min-height:0}.gico{font-size:30px}.gate h2{font-size:26px;margin:2px 0 4px}.gate>.gin>p{margin-bottom:12px;font-size:15px}.glv{margin-bottom:18px;gap:6px}.glv button{padding:8px 12px}.glv button span{font-size:13px}.go{width:118px;height:118px;font-size:28px;margin:2px auto 26px}}#adm input[type=checkbox]{width:24px;height:24px;flex:none;accent-color:var(--acc)}.docs a{display:inline-block;padding:10px 0;min-height:24px}.akabc{background:none;border:0;color:inherit;opacity:.7;text-decoration:underline;font-size:13px;padding:8px 0;margin:0}.brdset{display:grid;gap:14px;margin:10px 0 4px}.brdset label{font-weight:700;display:grid;gap:6px}.brdseg{display:flex;flex-wrap:wrap;gap:6px}.brdseg button{flex:1 1 0;min-height:44px;border-radius:12px;border:2px solid var(--line);background:transparent;color:inherit;font-weight:700;font-size:15px}.brdseg button[aria-pressed=true]{border-color:var(--acc);color:var(--acc)}.brdwho{display:flex;align-items:center;gap:10px;margin:4px 0 10px;font-size:14px;opacity:.85}.brdwho b{font-size:15px}.brdbar{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin:6px 0 12px}.brdbar i{display:block;height:100%;background:var(--acc);transition:width .2s linear}.brdscore{font:700 56px Oswald,sans-serif;line-height:1;margin:6px 0}.brdpass{display:inline-block;font-weight:800;padding:4px 12px;border-radius:12px;color:#fff}.brdtop{display:grid;grid-template-columns:1fr auto;gap:4px 12px;font-size:14px;margin:10px 0}.gstbox{margin-top:16px;padding-top:14px;border-top:1px solid var(--line);text-align:center}.gstbox .btn{width:100%}.gstbox .hint{font-size:13px;margin:8px 0 0}.sbtn::after{content:"▾ See your score by level";font-weight:400;font-size:12px;opacity:.8;flex-basis:100%}
 .sbtn[aria-expanded=true]::after{content:"▴ hide"}
 .dpanel{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 12px}
 .dpanel div{background:var(--bg2);border-radius:12px;padding:10px;text-align:center}.dpanel b{display:block;font:700 26px Oswald,sans-serif}.dpanel small{color:var(--mute);display:block}
@@ -406,6 +406,7 @@ table{border-collapse:collapse}
 td b{white-space:nowrap}
 @media(max-width:600px){#v-sheet table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px}.stack td{display:flow-root;border:0;padding:3px 10px;padding-inline-start:8.5em}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;font-weight:700}.stack td:empty{display:none}}
 </style>
+<section class="view" id="v-brd"><div class="card ticket" id="brdcard"></div><div class="ctl" id="brdctl"></div></section>
 <section class="view" id="v-num"><div class="card ticket" id="numcard"></div><button class="btn ghost" id="numall" style="margin-top:14px;width:100%">📋 See all number questions</button></section>
 <section class="view" id="v-allq"><div id="qrev"></div></section>
 <section class="view" id="v-sheet">
@@ -744,7 +745,8 @@ const B=[
 ["eq", "one", "What are the two authorized ice storage chest sizes for the field?", ["200-pound and 400-pound"], ["100-pound and 200-pound", "150-pound and 300-pound", "250-pound and 500-pound"], "The 200-pound chest is used with the KCLFF-E (Kitchen, Company Level Field Feeding – Enhanced).", 0, "ATP 4-41", "para 5-51", "hard"],
 ["food", "one", "Once food reaches its minimum internal (core) cooking temperature, how long must it hold that temperature?", ["15 seconds"], ["1 second", "1 minute", "5 minutes"], "Poultry 165°F, ground meat 155°F, fish and whole cuts of meat 145°F: each for 15 seconds.", 0, "TB MED 530", "§ 3-401.11", "medium"],
 ["food", "one", "Reheated leftovers for hot holding must reach 165°F for how long?", ["15 seconds"], ["1 second", "2 minutes", "1 hour"], "And they must get there within 2 hours.", 0, "TB MED 530", "§ 3-403.11", "medium"],
-["food", "one", "Ground meat can be cooked to 158°F instead of 155°F. How long must it hold 158°F?", ["Less than 1 second (instantaneous)"], ["15 seconds", "1 minute", "3 minutes"], "The hotter the meat gets, the shorter the hold time.", 0, "TB MED 530", "§ 3-401.11, Table 3-1", "hard"]
+["food", "one", "Ground meat can be cooked to 158°F instead of 155°F. How long must it hold 158°F?", ["Less than 1 second (instantaneous)"], ["15 seconds", "1 minute", "3 minutes"], "The hotter the meat gets, the shorter the hold time.", 0, "TB MED 530", "§ 3-401.11, Table 3-1", "hard"],
+["eq", "one", "On a full fuel tank at the maximum setting, how long will a Modern Burner Unit (MBU) run?", ["4 hours"], ["2 hours", "8 hours", "13 hours"], "About 13 hours on the minimum setting. The newer MBU-V3 runs 5 hours on max and 20 hours on min. The usable tank holds 2 gallons.", 0, "TM 10-7310-281-13&P", "WP 0002, Equipment data", "medium"]
 ];
 const BASE=B.length;
 const LBL={jr:"E1–E4",nco:"E5–E7",eq:"Field equipment",ak:"Assault Kitchen",food:"Rations & temps",dist:"Distances & sanitation",smoke:"Smoking & tobacco"},W={jr:1,nco:3,eq:3,ak:3,food:2,dist:3,smoke:2,cust:3};
@@ -778,6 +780,7 @@ PSG[7]=[12, 4, "WARNING ⟦The MBU weighs approximately 58 pounds fully fueled�
 PSG[12]=[4, 16, "These publications ⟦direct commanders of all company-sized units to establish, train, equip, and deploy unit field sanitation teams⟧. Note."];
 PSG[14]=[4, 60, "The inspection criteria listed on ⟦Department of the Army Form 5457 (Potable Water Container Inspection)⟧ can serve as a general guide for inspecting all unit bulk water storage containers. 3-93."];
 PSG[60]=[4, 80, "Latrines must be-  Located at least 300 feet downwind and downhill from unit food service facilities and at least ⟦100 feet from any unit ground water source⟧.  Latrines are not dug to the ground water level or in places where pit contents may drain into the water source."];
+PSG[B.findIndex(r=>r[2].startsWith("On a full fuel tank at the maximum setting"))]=[12,39,"FUEL CAPACITY (Usable): 2 US gal. Rate of fuel consumption: operating at maximum firing rate 0.34 gal/hr; minimum firing rate 0.1 gal/hr. ⟦MBU continuous operation (full fuel tank) (setting max, min): 4 hrs; 13 hrs⟧. MBU-V3 continuous operation (full fuel tank) (setting max, min): 5 hrs; 20 hrs."];ELAB[B.findIndex(r=>r[2].startsWith("On a full fuel tank at the maximum setting"))]=["How long does an MBU burn on one tank?","A full 2-gallon tank runs the MBU about 4 hours on the highest setting and about 13 hours on the lowest. The newer MBU-V3 gets 5 to 20 hours.","MBU: 4 hours on high."];
 PSG[62]=[4, 80, " ⟦Built at least 100 feet from border of the unit billeting areas⟧ but within a reasonable distance for easy access for troops.  A handwashing device is installed outside each latrine enclosure; these devices should be easy to operate and kept full of water."];
 PSG[69]=[4, 87, "When a trench or pit latrine ⟦has been filled to within one foot of the surface⟧, or when it is to be abandoned, it must be closed (see figure 5-19). The contents of the pit, the side walls, and the ground surface (to a distance of two feet from the side walls) should be sprayed with an approved insecticide."];
 PSG[75]=[5, 37, "However, the designated areas will be ⟦at least 50 feet from common points of entry/exit⟧ and will not be located in areas that are commonly used by nonsmokers."];PSG[76]=[5, 37, "⟦Tobacco use is prohibited in all DA-occupied workplaces except for designated smoking areas⟧."];
@@ -864,9 +867,10 @@ function setAdm(on){ADM=on;try{on?sessionStorage.setItem("92gAdm","1"):sessionSt
   if(!on&&(view==="admin"||view==="board"||view==="nco"||view==="qb"))showPlay("Endless");else if(view==="play"&&cur)render();if(view==="admin")drawAdmin();if(view==="allq")drawQrev();if(view==="suggest")drawSugList()}
 async function hash(name,pin){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(name+":"+pin+":914crew"));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
 const who=$("who"),wc=$("whocard");
+let GUEST=LS.get("92gGuest","")==="1";
 function pickScreen(msg){who.classList.add("on");
-  wc.innerHTML=`<span class="tag">Connelly Crew</span><h2>Who are you?</h2><p>Pick your name to start. Your answers and study time count toward the crew leaderboard.</p>${msg?`<p style="color:var(--acc);font-weight:700">${esc(msg)}</p>`:""}<div class="names">${ROSTER.map(n=>`<button data-n="${esc(n)}">${avH(n,"s")}${esc(n)}</button>`).join("")}</div>`;
-  wc.querySelectorAll(".names button").forEach(b=>b.onclick=()=>pinScreen(b.dataset.n))}
+  wc.innerHTML=`<span class="tag">Connelly Crew</span><h2>Who are you?</h2><p>Pick your name to start. Your answers and study time count toward the crew leaderboard.</p>${msg?`<p style="color:var(--acc);font-weight:700">${esc(msg)}</p>`:""}<div class="names">${ROSTER.map(n=>`<button data-n="${esc(n)}">${avH(n,"s")}${esc(n)}</button>`).join("")}</div><div class="gstbox"><button class="btn ghost" id="gstgo">📖 Study as a guest</button><p class="hint">No sign-in needed. You can use Endless study, Flashcards, Number drills and Board mode, but your answers won't count toward the crew's stats and your progress stays on this phone only.</p></div>`;
+  wc.querySelectorAll(".names button").forEach(b=>b.onclick=()=>pinScreen(b.dataset.n));$("gstgo").onclick=()=>{GUEST=true;LS.set("92gGuest","1");who.classList.remove("on");paintMe()}}
 async function pinScreen(name){if(!FB){login(name);return}
   wc.innerHTML=`<span class="tag">${esc(name)}</span><h2>Checking…</h2>`;let stored=null;
   try{const db=await fbReady();stored=(await db.ref("users/"+name+"/pin").once("value")).val()}catch(e){pickScreen("Couldn't connect. Check your signal and try again.");return}
@@ -885,10 +889,10 @@ function avatarScreen(first){who.classList.add("on");let pick=avOf(ME);
     wc.querySelectorAll(".avs button").forEach(b=>b.onclick=()=>{pick=b.dataset.a;draw()});
     $("avgo").onclick=async()=>{USERS[ME]=USERS[ME]||{};USERS[ME].avatar=pick;if(FB)try{const db=await fbReady();await db.ref("users/"+ME+"/avatar").set(pick);if(pres)pres.update({av:pick})}catch(e){}who.classList.remove("on");paintMe();renderOnline()};
     if($("avbk"))$("avbk").onclick=()=>who.classList.remove("on")};draw()}
-function login(name,isNew){ME=name;LS.set("92gMe",name);who.classList.remove("on");paintMe();startPresence();
+function login(name,isNew){ME=name;LS.set("92gMe",name);GUEST=false;LS.del("92gGuest");who.classList.remove("on");paintMe();startPresence();
   if(isNew||!(USERS[name]&&USERS[name].avatar))avatarScreen(true)}
-function logout(){ADM=false;try{sessionStorage.removeItem("92gAdm")}catch(e){}studyStop();stopPresence();ME="";LS.del("92gMe");paintMe();pickScreen()}
-function paintMe(){$("mename").textContent=ME||"Sign in";$("meav").textContent=ME?avOf(ME):"👤";$("merk").innerHTML=ME?rkB(ME):"";document.querySelector('[data-m=admin]').hidden=!isAdmin();document.querySelector('[data-m=nco]').hidden=!isAdmin();document.querySelector('[data-m=qb]').hidden=!isAdmin();document.querySelector('[data-m=board]').hidden=!isAdmin();$("admfab").hidden=!isAdmin();if(!isAdmin())$("admtp").hidden=true;renderOnline()}
+function logout(){ADM=false;try{sessionStorage.removeItem("92gAdm")}catch(e){}studyStop();stopPresence();ME="";LS.del("92gMe");H={};HIST=[];PFOR="";PAT=0;LS.del("92gMiss");LS.del("92gHist2");LS.del("92gProgFor");LS.del("92gProgAt");paintRv();paintMe();pickScreen()}
+function paintMe(){$("mename").textContent=ME||(GUEST?"Guest":"Sign in");$("meav").textContent=ME?avOf(ME):"👤";$("merk").innerHTML=ME?rkB(ME):"";document.querySelector('[data-m=admin]').hidden=!isAdmin();document.querySelector('[data-m=nco]').hidden=!isAdmin();document.querySelector('[data-m=qb]').hidden=!isAdmin();document.querySelector('[data-m=board]').hidden=!isAdmin();$("admfab").hidden=!isAdmin();if(!isAdmin())$("admtp").hidden=true;renderOnline()}
 
 /* ---------- Profile menu & themes ---------- */
 const menu=$("menu"),mc=$("menucard");
@@ -911,12 +915,12 @@ const akPath=()=>ME===ADMIN?"adminkey":"adminkeys/"+ME;
 async function admPanel(){const p=$("dadmp");if(!p.hidden){p.hidden=true;return}p.hidden=false;p.innerHTML="<p>Checking…</p>";let stored=null;
   try{const db=await fbReady();stored=(await db.ref(akPath()).once("value")).val()}catch(e){p.innerHTML='<p class="m">Couldn\'t connect. Try again.</p>';return}
   const isNew=!stored;
-  p.innerHTML=`<p>${isNew?"Create an admin pass key (at least 4 characters). You'll need it each time you turn on Admin Mode.":"Enter your admin pass key."}</p><input type="password" id="ak1" autocomplete="off" placeholder="pass key">${isNew?'<input type="password" id="ak2" autocomplete="off" placeholder="type it again">':""}<p class="m" id="akm"></p><button id="akgo">${isNew?"Save and turn on":"Unlock"}</button>`;
-  $("ak1").focus();const go=async()=>{const a=$("ak1").value.trim(),m=$("akm");if(a.length<4){m.textContent="At least 4 characters.";return}
-    if(isNew){if($("ak2").value.trim()!==a){m.textContent="Pass keys don't match.";return}try{const db=await fbReady();await db.ref(akPath()).set(await hash(ME,"admin:"+a))}catch(e){m.textContent="Couldn't save. Try again.";return}}
+  p.innerHTML=`<p>${isNew?"Create an admin pass key (at least 4 numbers). You'll need it each time you turn on Admin Mode.":"Enter your admin pass key."}</p><input type="password" id="ak1" inputmode="numeric" pattern="[0-9]*" autocomplete="off" placeholder="pass key">${isNew?'<input type="password" id="ak2" inputmode="numeric" pattern="[0-9]*" autocomplete="off" placeholder="type it again">':'<button type="button" class="akabc" id="akabc">My pass key has letters</button>'}<p class="m" id="akm"></p><button id="akgo">${isNew?"Save and turn on":"Unlock"}</button>`;
+  $("ak1").focus();const go=async()=>{const a=$("ak1").value.trim(),m=$("akm");if(a.length<4){m.textContent=isNew?"At least 4 numbers.":"At least 4 characters.";return}
+    if(isNew){if(!/^[0-9]+$/.test(a)){m.textContent="Numbers only.";return}if($("ak2").value.trim()!==a){m.textContent="Pass keys don't match.";return}try{const db=await fbReady();await db.ref(akPath()).set(await hash(ME,"admin:"+a))}catch(e){m.textContent="Couldn't save. Try again.";return}}
     else if(await hash(ME,"admin:"+a)!==stored){m.textContent="Wrong pass key.";$("ak1").value="";return}
     p.hidden=true;setAdm(true);paintAdmBtn()};
-  $("akgo").onclick=go;p.querySelectorAll("input").forEach(i=>i.onkeydown=e=>{if(e.key==="Enter")go()})}
+  $("akgo").onclick=go;if($("akabc"))$("akabc").onclick=()=>{const i=$("ak1");i.removeAttribute("inputmode");i.removeAttribute("pattern");$("akabc").hidden=true;i.blur();setTimeout(()=>i.focus(),60)};p.querySelectorAll("input").forEach(i=>i.onkeydown=e=>{if(e.key==="Enter")go()})}
 $("dadm").onclick=()=>{if(!isAdmUser(ME))return;if(isAdmin()){setAdm(false);paintAdmBtn()}else admPanel()};
 function paintSnd(){$("dsnd").querySelector("span").textContent=MUTE?"🔇":"🔊";$("dsnd").querySelector("b").textContent=MUTE?"Sounds: Off":"Sounds: On"}paintSnd();
 $("dsnd").onclick=()=>{MUTE=!MUTE;try{localStorage.setItem("92gMute",MUTE?"1":"0")}catch(e){}paintSnd();if(!MUTE)sfx("ok")};
@@ -950,7 +954,7 @@ const FLAME='<svg viewBox="0 0 24 32" aria-hidden="true"><path class="fo" d="M12
 function statsSet(a,b){if(!$("sta"))$("stats").innerHTML=`<span id="sta"></span><span class="stk"><span class="flm out" id="flm">${FLAME}</span><span id="stb"></span></span>`;$("sta").textContent=a;$("stb").textContent=b;$("flm").className="flm "+(streak?"l"+(streak%5):"out")}
 document.querySelectorAll(".gabout").forEach(b=>b.onclick=()=>{const g=b.nextElementSibling,o=g.hidden;g.hidden=!o;b.setAttribute("aria-expanded",o);b.textContent=o?"Hide":"About";if(o)g.scrollIntoView({behavior:"smooth",block:"nearest"})});
 function paintGate(){document.querySelectorAll(".glv button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.g===DIFF))}
-document.querySelectorAll(".glv button").forEach(b=>b.onclick=()=>{const t=document.querySelector(`#diffseg button[data-d="${b.dataset.g}"]`);if(t)t.click();paintGate()});
+document.querySelectorAll(".glv button").forEach(b=>b.onclick=()=>{const t=document.querySelector(`#diffseg button[data-d="${b.dataset.g}"]`);if(t)t.click();paintGate();const g=b.closest(".gin").querySelector(".go");if(g){const r=g.getBoundingClientRect();if(r.bottom>innerHeight-10)g.scrollIntoView({behavior:"smooth",block:"center"})}});
 document.querySelectorAll(".go").forEach(b=>b.onclick=()=>{$("v-"+b.dataset.go).classList.remove("gated");try{sessionStorage.setItem("92gOpen",b.dataset.go)}catch(e){}if(b.dataset.go==="cards")cardsStart();studyStart();window.scrollTo(0,0)});
 setInterval(()=>{if(S.on&&Date.now()-S.last>60000)studyStop(S.last+60000);drawClock()},1000);
 setInterval(()=>{checkpoint();flush()},60000);
@@ -960,15 +964,15 @@ function recordAnswer(ok,diff){studyAnswer();if(diff&&SESS[diff]){SESS[diff][1]+
 
 /* ---------- Presence ---------- */
 let pres=null,conn=null,peerRef=null,curMode="Endless";let PRAW={},SOFF=0,HB=null,PCHK=null;const STALE=120000;const freshPeers=r=>{const now=Date.now()+SOFF,o={};for(const n in r){const p=r[n];if(!p)continue;if(!p.hb||now-p.hb<STALE)o[n]=p}return o};const setPeers=v=>{PRAW=v||{};PEERS=freshPeers(PRAW);renderOnline();if(view==="board")drawBoard()};async function presBeat(){if(!FB||!ME||!pres)return;try{const db=await fbReady();db.goOnline();await pres.update({mode:curMode,av:avOf(ME),hb:TS()});pres.onDisconnect().remove()}catch(e){}}async function presCheck(){if(!FB||!ME)return;try{const db=await fbReady();if(!peerRef){startPresence();return}const s=await db.ref("presence").once("value");setPeers(s.val())}catch(e){}}function presWake(){if(!ME||!FB)return;if(!pres){startPresence();return}presBeat();presCheck()}
-const MODES={qb:"Admin",nco:"Admin",num:"Number drills",study:"What to study",endless:"Endless",cards:"Flashcards",squad:"Squad game",sheet:"Study & sources",board:"Leaderboard",suggest:"Suggesting",admin:"Admin"};
+const MODES={brd:"Board mode",qb:"Admin",nco:"Admin",num:"Number drills",study:"What to study",endless:"Endless",cards:"Flashcards",squad:"Squad game",sheet:"Study & sources",board:"Leaderboard",suggest:"Suggesting",admin:"Admin"};
 async function startPresence(){if(!FB||!ME)return;try{const db=await fbReady();stopPresence();pres=db.ref("presence/"+ME);
   conn=db.ref(".info/connected");conn.on("value",s=>{if(s.val()&&pres){pres.onDisconnect().remove();pres.set({mode:curMode,av:avOf(ME),since:TS(),hb:TS()});presCheck()}});
   db.ref(".info/serverTimeOffset").on("value",o=>{SOFF=o.val()||0});
   peerRef=db.ref("presence");peerRef.on("value",s=>setPeers(s.val()));
   clearInterval(HB);HB=setInterval(presBeat,30000);clearInterval(PCHK);PCHK=setInterval(()=>{PEERS=freshPeers(PRAW);renderOnline();presCheck()},45000);
-  listenInvites();if(missRef)missRef.off();missRef=db.ref("misses/"+ME);missRef.on("value",s=>{MISS=s.val()||{};if(view==="study")drawStudy()})}catch(e){}}
+  listenInvites();if(missRef)missRef.off();missRef=db.ref("misses/"+ME);missRef.on("value",s=>{MISS=s.val()||{};progApply(MISS._prog);if(view==="study")drawStudy()})}catch(e){}}
 function stopPresence(){if(invRef)invRef.off();if(missRef)missRef.off();invRef=missRef=null;MISS={};if(pres){pres.remove();pres.onDisconnect().cancel()}if(conn)conn.off();if(peerRef)peerRef.off();clearInterval(HB);clearInterval(PCHK);HB=PCHK=null;pres=conn=peerRef=null;PEERS={};PRAW={}}
-document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")presWake()});window.addEventListener("focus",presWake);window.addEventListener("online",presWake);window.addEventListener("pageshow",presWake);
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")presWake();else if(pT)progPush()});window.addEventListener("focus",presWake);window.addEventListener("online",presWake);window.addEventListener("pageshow",presWake);
 function renderOnline(){const el=$("online");if(!ME){el.innerHTML="";return}const o=Object.entries(PEERS).filter(([n])=>n!==ME);
   el.innerHTML=o.length?`<span class="dot"></span><span style="flex:none">Online now</span>`+o.map(([n,p])=>`<button class="p" data-ch="${esc(n)}" title="Challenge ${esc(n)}">${avH(n,"s")}${esc(n)} <small>${wlOf(n)} · ${esc(p&&p.mode||"")}</small> <span class="chx">⚔️</span></button>`).join(""):`<span style="flex:none">Nobody else from the crew is online right now.</span>`;el.querySelectorAll("[data-ch]").forEach(b=>b.onclick=()=>challengeMenu(b.dataset.ch))}
 
@@ -985,7 +989,7 @@ async function listen(){if(!FB)return;try{const db=await fbReady();
 /* ---------- Solo quiz ---------- */
 let H={};try{H=JSON.parse(LS.get("92gMiss","{}"))}catch(e){}
 let L={};try{L=JSON.parse(LS.get("92gLess","{}"))}catch(e){}
-const key=i=>B[i][6]||i,saveH=()=>LS.set("92gMiss",JSON.stringify(H)),saveL=()=>LS.set("92gLess",JSON.stringify(L));
+const key=i=>B[i][6]||i,saveH=()=>{LS.set("92gMiss",JSON.stringify(H));progDirty()},saveL=()=>LS.set("92gLess",JSON.stringify(L));
 const wt=id=>(W[B[id][0]]||1)*(1+Math.min(H[key(id)]||0,3));
 let ALLOW=[],mode="endless",N=15,cur=null,sel=new Set(),done=false,t=0,right=0,streak=0,sched=new Map(),recent=[],miss=[],cat={},fixed=[],qtLimit=+LS.get("92gQT","0"),qDead=0,timedOut=false;
 $("qtsel").value=String(qtLimit);$("qtsel").onchange=e=>{qtLimit=+e.target.value;LS.set("92gQT",qtLimit);drawClock();if(cur&&!done)armQ()};
@@ -1043,8 +1047,7 @@ const ok=d=>d.opts.every((o,k)=>!!o.ok===sel.has(k));
 function fb(d){const g=!timedOut&&ok(d),ans=d.opts.filter(o=>o.ok).map(o=>esc(o.t)).join("; ");let nx="";
   if(mode==="endless")nx="";
   return `<div class="fb"><b>${g?"Correct!":timedOut?"Time's up.":"Not quite."}</b>${g?"":"Answer: "+ans}${d.note?`<small>${esc(d.note)}</small>`:""}${srcHtml(d.id)}${nx?`<small><i>${nx}</i></small>`:""}</div>`}
-let HIST=[],ADMTESTW=false;try{HIST=JSON.parse(sessionStorage.getItem("92gHist")||"[]")}catch(e){}
-function saveHist(){try{sessionStorage.setItem("92gHist",JSON.stringify(HIST))}catch(e){}paintRv()}
+let HIST=[],ADMTESTW=false;try{HIST=JSON.parse(LS.get("92gHist2","")||sessionStorage.getItem("92gHist")||"[]")}catch(e){} function saveHist(quiet){try{LS.set("92gHist2",JSON.stringify(HIST))}catch(e){}paintRv();if(!quiet)progDirty()}
 function paintRv(){const b=$("rvb");if(b){b.hidden=!HIST.length;b.textContent=`📝 Review questions (${HIST.length})`}}
 let RUNOK=false;function saveRun(){try{if(RUNOK&&view==="play"&&mode==="endless"&&!DRILL)sessionStorage.setItem("92gRun",JSON.stringify({t:t+(done&&cur?1:0),right,streak,c:cur&&!done?cur.id:null}))}catch(e){}}
 let RVF="all";
@@ -1063,7 +1066,7 @@ function check(){if(done)return;const d=cur;done=true;qDead=0;const g=!timedOut&
     if(!g)sched.set(d.id,{due:t+3,stage:1});else if(s&&s.stage===1)sched.set(d.id,{due:t+10,stage:2});else if(s&&s.stage===2)sched.set(d.id,{due:t+25,stage:3});else if(s)sched.delete(d.id);
     recent.push(d.id);if(recent.length>6)recent.shift()}
   else if(g&&H[key(d.id)]){H[key(d.id)]--;saveH()}
-  if(!ADMTESTW){HIST.unshift({i:d.id,q:d.q,g,to:timedOut,p:d.opts.filter((o,k)=>sel.has(k)).map(o=>o.t),a:d.opts.filter(o=>o.ok).map(o=>o.t)});if(HIST.length>40)HIST.length=40;saveHist()}ADMTESTW=false;
+  if(!ADMTESTW){HIST.unshift({t:Date.now(),i:d.id,q:d.q,g,to:timedOut,p:d.opts.filter((o,k)=>sel.has(k)).map(o=>o.t),a:d.opts.filter(o=>o.ok).map(o=>o.t)});if(HIST.length>40)HIST.length=40;saveHist()}ADMTESTW=false;
   render();saveRun()}
 function finish(){studyStop();const n=Math.max(t,1),p=Math.round(right/n*100);$("barw").style.display="none";$("stats").innerHTML=`<span>Round complete</span>`;$("card").className="card ticket";
   const seen=new Set(),um=miss.filter(d=>!seen.has(d.id)&&seen.add(d.id));
@@ -1226,7 +1229,7 @@ async function allTime(){card.innerHTML=`<span class="tag">Squad game wins</span
 let sortBy="correct";
 const XP=new Set();
 const dpct=(r,k)=>{const d=r.byDiff&&r.byDiff[k];return d&&d.answered?`${Math.round((d.correct||0)/d.answered*100)}% <small>(${d.correct||0}/${d.answered})</small>`:"–"};
-function drawBoard(){if(!isAdmin()){$("lbbody").innerHTML=`<span class="tag">Leaderboard</span><h2>Admin only</h2><p class="hint">Fede keeps the crew leaderboard.</p>`;return}const rows=ROSTER.map(n=>({n,...(STATS[n]||{})})).sort((a,b)=>(b[sortBy]||0)-(a[sortBy]||0)||(b.correct||0)-(a.correct||0));
+function drawBoard(){$("lbsort").hidden=!isAdmin();if(!isAdmin()){$("lbbody").innerHTML=`<span class="tag">Leaderboard</span><h2>Admin only</h2><p class="hint">Fede keeps the crew leaderboard.</p>`;return}const rows=ROSTER.map(n=>({n,...(STATS[n]||{})})).sort((a,b)=>(b[sortBy]||0)-(a[sortBy]||0)||(b.correct||0)-(a.correct||0));
   $("lbbody").innerHTML=`<span class="tag">Connelly Crew</span><h2>${sortBy==="correct"?"Most correct answers":"Most time studying"}</h2><table class="lbt"><thead><tr><th></th><th>Soldier</th><th class="n">Correct</th><th class="n acc">Accuracy</th><th class="n">Time</th></tr></thead><tbody>${rows.map((r,i)=>`<tr class="row ${r.n===ME?"mine":""}" data-n="${esc(r.n)}" aria-expanded="${XP.has(r.n)}"><td class="medal">${["🥇","🥈","🥉"][i]||i+1}</td><td><span class="nm">${avH(r.n,"s")}${esc(r.n)} <small class="rkn">${RK[rIdx(rpOf(r.n))][0]} · ${wlOf(r.n)}</small>${PEERS[r.n]?'<span class="dot" title="Online"></span>':""}</span></td><td class="n">${r.correct||0}</td><td class="n acc">${r.answered?Math.round((r.correct||0)/r.answered*100):0}%</td><td class="n">${fmtHM(r.seconds)}</td></tr>`+(XP.has(r.n)?`<tr class="xp"><td></td><td colspan="4">Easy ${dpct(r,"easy")} · Medium ${dpct(r,"medium")} · Hard ${dpct(r,"hard")}</td></tr>`:"")).join("")}</tbody></table><p class="hint">Tap a soldier to see their Easy, Medium and Hard accuracy. Every answer counts: Endless study, flashcards and squad games. Study time runs from your first answer (or Start) and pauses after a minute without an answer.</p>`;$("lbbody").querySelectorAll("tr.row").forEach(tr=>tr.onclick=()=>{const n=tr.dataset.n;XP.has(n)?XP.delete(n):XP.add(n);drawBoard()})}
 document.querySelectorAll("#lbsort button").forEach(b=>b.onclick=()=>{sortBy=b.dataset.s;document.querySelectorAll("#lbsort button").forEach(x=>x.setAttribute("aria-pressed",x===b));drawBoard()});
 
@@ -1283,7 +1286,7 @@ const RSX=[["stats","Scores, ranks, study time and challenge win–loss records"
 async function resetAll(){const m=$("rsmsg");if(ME!==ADMIN||!isAdmin()){m.textContent="Only Fede can do this.";return}if(($("rstype").value||"").trim().toUpperCase()!=="RESET"){m.textContent="Type RESET in the box first.";return}
   const pick=[...document.querySelectorAll(".rsx input:checked")].map(x=>x.dataset.r);if(!pick.length){m.textContent="Pick at least one thing to reset.";return}
   m.textContent="Resetting…";$("rsgo").disabled=true;let bad=[];
-  try{const db=await fbReady();for(const p of pick){if(p==="local")continue;try{const ks=p==="misses"?ROSTER.slice():Object.keys((await db.ref(p).once("value")).val()||{});await Promise.all(ks.map(k=>db.ref(p+"/"+k).remove()))}catch(e){bad.push(p)}}}catch(e){bad.push("connection")}
+  try{const db=await fbReady();for(const p of pick){if(p==="local")continue;try{const ks=p==="misses"?ROSTER.slice():Object.keys((await db.ref(p).once("value")).val()||{});await Promise.all(ks.map(k=>db.ref(p+"/"+k).remove()));if(p==="misses")await Promise.all(ks.map(k=>db.ref("misses/"+k+"/_prog").set({h:"{}",hist:"[]",at:Date.now(),dev:"reset"})))}catch(e){bad.push(p)}}}catch(e){bad.push("connection")}
   if(pick.includes("local")){try{Object.keys(localStorage).filter(k=>k.startsWith("92g")&&k!=="92gMe").forEach(k=>localStorage.removeItem(k));["92gHist","92gRun","92gNav","92gOpen"].forEach(k=>sessionStorage.removeItem(k))}catch(e){}}
   m.textContent=bad.length?"Done, but these didn't reset: "+bad.join(", ")+". Try again.":"Everything you picked was reset."+(pick.includes("local")?" Reloading…":"");$("rsgo").disabled=false;
   if(!bad.length&&pick.includes("local"))setTimeout(()=>location.reload(),1200)}
@@ -1296,23 +1299,22 @@ try{const c=document.createElement("canvas");c.width=c.height=180;const x=c.getC
 $("dinst").onclick=async()=>{const p=$("dinstp");if(INSTEV){INSTEV.prompt();const r=await INSTEV.userChoice.catch(()=>null);INSTEV=null;p.hidden=false;p.innerHTML=r&&r.outcome==="accepted"?"<p>Installed. Look for Connelly Crew on your home screen.</p>":"<p>No problem. Tap again any time.</p>";return}
   const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);p.hidden=!p.hidden;
   p.innerHTML=ios?"<p><b>iPhone:</b> open this page in <b>Safari</b>, tap the <b>Share</b> button (square with an arrow), then <b>Add to Home Screen</b>.</p>":"<p><b>Android:</b> tap the browser's <b>⋮</b> menu, then <b>Install app</b> or <b>Add to Home screen</b>.</p>"};
-function drawAdmin(){const el=$("adm");if(!isAdmin()){el.innerHTML="<p>Admin only.</p>";return}
+var ADMQO3=false;function drawAdmin(){const el=$("adm");if(!isAdmin()){el.innerHTML="<p>Admin only.</p>";return}
   const allS=Object.entries(SUGS).filter(([,x])=>x).sort((a,b)=>(b[1].at||0)-(a[1].at||0)),rv=allS.filter(([,x])=>sStat(x)==="review").length,shown=allS.filter(([,x])=>sgF==="all"||sStat(x)===sgF),cust=Object.entries(CUST).filter(([,x])=>x&&x.q&&!x.cand);
   el.innerHTML=`<span class="tag">Admin · ${esc(ME)}</span><h2>Crew control</h2>
   <div class="sug review" style="cursor:pointer" id="admsuglink"><b>📬 Suggestions: ${rv} under review</b><div class="hint">Tap to open the review queue on the Suggestions page.</div></div>
-  <h3>Soldiers</h3><select class="sel admpick" data-g="sol" aria-label="Pick a soldier">${ROSTER.map((n,i)=>`<option value="${i}"${i===ADMSOL?" selected":""}>${esc(n)}</option>`).join("")}</select>${ROSTER.map((n,i)=>{const s=STATS[n]||{},u=USERS[n]||{};return `<div class="adm-row" data-g="sol" data-i="${i}"${i===ADMSOL?"":" hidden"}><span class="who">${avH(n,"s")}<span>${esc(n)} <small class="rkn" style="display:inline">${RK[rIdx(rpOf(n))][0]} · ${wlOf(n)}</small><small>${u.hasPin?"PIN set":"No PIN yet"} · ${s.correct||0}/${s.answered||0} correct · ${fmtHM(s.seconds)}${PEERS[n]?" · online":""}</small></span></span><select class="sel rksel" id="rk${i}" aria-label="Set rank for ${esc(n)}">${RK.map((r,k)=>`<option value="${k}"${k===rIdx(rpOf(n))?" selected":""}>${r[0]} (${r[2]})</option>`).join("")}</select><button class="btn sm ghost" id="rr${i}">Reset rank</button><button class="btn sm" id="rs${i}">Reset scores</button><button class="btn sm ghost" id="rp${i}"${u.hasPin?"":" disabled"}>Reset PIN</button></div>`}).join("")}
+  <h3>Soldiers</h3><select class="sel admpick" data-g="sol" aria-label="Pick a soldier">${ROSTER.map((n,i)=>`<option value="${i}"${i===ADMSOL?" selected":""}>${esc(n)}</option>`).join("")}</select>${ROSTER.map((n,i)=>{const s=STATS[n]||{},u=USERS[n]||{};return `<div class="adm-row" data-g="sol" data-i="${i}"${i===ADMSOL?"":" hidden"}><span class="who">${avH(n,"s")}<span>${esc(n)} <small class="rkn" style="display:inline">${RK[rIdx(rpOf(n))][0]} · ${wlOf(n)}</small><small>${u.hasPin?"PIN set":"No PIN yet"} · ${s.correct||0}/${s.answered||0} correct · ${fmtHM(s.seconds)}${PEERS[n]?" · online":""}</small></span></span><select class="sel rksel" id="rk${i}" aria-label="Set rank for ${esc(n)}">${RK.map((r,k)=>`<option value="${k}"${k===rIdx(rpOf(n))?" selected":""}>${r[0]} (${r[2]})</option>`).join("")}</select><button class="btn sm ghost" id="rr${i}">Reset rank</button><button class="btn sm" id="rs${i}">Reset scores</button><button class="btn sm ghost" id="rp${i}"${u.hasPin?"":" disabled"}>Reset PIN</button>${ME===ADMIN&&n!==ADMIN?`<button class="btn sm${ADMINS[n]?" ghost":""}" id="ga${i}">${ADMINS[n]?"Remove admin":"Make admin"}</button>`:""}${ADMINS[n]||n===ADMIN?`<small class="hint" style="flex-basis:100%;margin:0">⭐ Admin</small>`:""}</div>`}).join("")}
   <h3>Add a crew member</h3><div class="qrbar"><input class="inp" id="crn" maxlength="24" placeholder="Last name, e.g. Smith"><button class="btn sm" id="cradd">Add</button></div><div id="crm" class="hint" style="min-height:20px"></div>
   ${EXTRA.length?`<p class="hint">Added by you: ${EXTRA.map((n,i)=>`${esc(n)} <button class="btn sm ghost" id="crx${i}">Remove</button>`).join(" ")}</p>`:""}
-  ${ME===ADMIN?`<h3>Admins</h3><p class="hint">Only you can see this. Admins get their own Admin Mode button and set their own pass key.</p><select class="sel admpick" data-g="adm" aria-label="Pick a soldier">${ROSTER.filter(n=>n!==ADMIN).map((n,i)=>`<option value="${i}"${i===ADMADM?" selected":""}>${esc(n)}${ADMINS[n]?" (admin)":""}</option>`).join("")}</select>${ROSTER.filter(n=>n!==ADMIN).map((n,i)=>`<div class="adm-row" data-g="adm" data-i="${i}"${i===ADMADM?"":" hidden"}><span class="who">${avH(n,"s")}<span>${esc(n)}<small>${ADMINS[n]?"Admin":"Soldier"}</small></span></span><button class="btn sm${ADMINS[n]?" ghost":""}" id="ga${i}">${ADMINS[n]?"Remove admin":"Make admin"}</button></div>`).join("")}`:""}
   <div class="ctl"><button class="btn ghost" id="rsall">Reset everyone's scores</button><button class="btn ghost" id="rsgame">Clear squad game points</button></div>
-  ${ME===ADMIN?`<div class="rsev"><h3>⚠️ Reset everything</h3><p class="hint">Wipes the crew's data so you can start fresh. Soldier accounts, PINs, avatars, admins and pass keys are kept so nobody gets locked out. This can't be undone.</p>
+  ${ME===ADMIN?`<details class="admdet rsev" id="admdet3"${ADMQO3?" open":""}><summary>⚠️ Reset everything</summary><p class="hint">Wipes the crew's data so you can start fresh. Soldier accounts, PINs, avatars, admins and pass keys are kept so nobody gets locked out. This can't be undone.</p>
    ${RSX.map(([k,t,on])=>`<label class="rsx"><input type="checkbox" data-r="${k}"${on?" checked":""}> ${t}</label>`).join("")}
-   <div class="numrow" style="margin-top:8px"><input class="inp" id="rstype" placeholder="Type RESET to confirm" autocomplete="off"><button class="btn" id="rsgo" style="background:#c62828">Reset everything</button></div><p class="hint" id="rsmsg"></p></div>`:""}
+   <div class="numrow" style="margin-top:8px"><input class="inp" id="rstype" placeholder="Type RESET to confirm" autocomplete="off"><button class="btn" id="rsgo" style="background:#c62828">Reset everything</button></div><p class="hint" id="rsmsg"></p></details>`:""}
   <details class="admdet" id="admdet1"${ADMQO1?" open":""}><summary>📋 All questions with crew stats</summary><p class="hint">Every question with crew stats (times shown, right, wrong). Move any question between Easy, Medium and Hard; changes apply for the whole crew right away.</p>
   <div class="dseg" id="admdf">${[["all","All questions"],["easy","Easy"],["medium","Medium"],["hard","Hard"],["moved","Moved"]].map(([v,n])=>`<button data-f="${v}" aria-pressed="${admDF===v}">${n}</button>`).join("")}</div>
   <div class="qrbar"><input class="inp" id="admqs" placeholder="Search questions" value="${esc(admQS)}"><select class="inp" id="admso" style="max-width:170px">${[["","Sort: default"],["miss","Most missed"],["acc","Lowest accuracy"],["shown","Most shown"],["least","Least shown"]].map(([v,n])=>`<option value="${v}"${admSO===v?" selected":""}>${n}</option>`).join("")}</select></div><div id="admq"></div></details>
   <details class="admdet" id="admdet2"${ADMQO2?" open":""}><summary>✍️ Crew questions in the game (${cust.length})</summary>${cust.length?cust.map(([k,x],i)=>`<div class="adm-row"><span class="who" style="font-weight:600">${esc(x.q)}<small>Answer: ${esc((x.c||[]).join("; "))} · from ${esc(x.by||"")}</small></span><button class="btn sm ghost" id="cr${i}">Remove</button></div>`).join(""):`<p class="hint">None yet. Approved suggestions show up here.</p>`}</details>`;
-  $("admdet1").ontoggle=e=>{ADMQO1=e.target.open};$("admdet2").ontoggle=e=>{ADMQO2=e.target.open};
+  $("admdet1").ontoggle=e=>{ADMQO1=e.target.open};if($("admdet3"))$("admdet3").ontoggle=e=>{ADMQO3=e.target.open};$("admdet2").ontoggle=e=>{ADMQO2=e.target.open};
   el.querySelectorAll(".admpick").forEach(p=>p.onchange=()=>{const g=p.dataset.g,v=+p.value;if(g==="sol")ADMSOL=v;else ADMADM=v;el.querySelectorAll(`.adm-row[data-g="${g}"]`).forEach(r=>r.hidden=+r.dataset.i!==v)});
   $("admsuglink").onclick=()=>document.querySelector('#nav [data-m="suggest"]').click();
   $("admdf").querySelectorAll("button").forEach(b=>b.onclick=()=>{admDF=b.dataset.f;$("admdf").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));drawAdmQ()});
@@ -1324,7 +1326,7 @@ function drawAdmin(){const el=$("adm");if(!isAdmin()){el.innerHTML="<p>Admin onl
       if(ROSTER.some(x=>x.toLowerCase()===n.toLowerCase())){m.textContent=n+" is already on the crew.";return}
       try{await db.ref("crew/"+n).set({by:ME,at:TS()});$("crn").value="";m.textContent=n+" added. They can sign in and make a PIN now."}catch(e){m.textContent="Couldn't add. Try again."}};
     EXTRA.forEach((n,i)=>twoStep($("crx"+i),"Remove",()=>db.ref("crew/"+n).remove()));
-    if(ME===ADMIN)ROSTER.filter(n=>n!==ADMIN).forEach((n,i)=>{const b=$("ga"+i);if(!b)return;if(ADMINS[n])twoStep(b,"Remove admin",()=>db.ref("admins/"+n).remove());else b.onclick=()=>db.ref("admins/"+n).set(true)});
+    if(ME===ADMIN)ROSTER.forEach((n,i)=>{if(n===ADMIN)return;const b=$("ga"+i);if(!b)return;if(ADMINS[n])twoStep(b,"Remove admin",()=>db.ref("admins/"+n).remove());else b.onclick=()=>db.ref("admins/"+n).set(true)});
     if($("rsgo"))$("rsgo").onclick=resetAll;
     twoStep($("rsall"),"Reset everyone's scores",()=>ROSTER.forEach(n=>db.ref("stats/"+n).remove()));
     twoStep($("rsgame"),"Clear squad game points",()=>db.ref("leaderboard").once("value").then(s=>s.forEach(c=>{c.ref.remove()})));
@@ -1335,6 +1337,20 @@ function drawAdmin(){const el=$("adm");if(!isAdmin()){el.innerHTML="<p>Admin onl
 const hsh=s=>{let h=5381;for(const ch of String(s))h=((h<<5)+h+ch.codePointAt(0))|0;return "q"+(h>>>0).toString(36)};
 const qk=i=>B[i][6]||hsh(B[i][2]);
 let MISS={},missRef=null,DRILL=null;
+const DEV=LS.get("92gDev","")||(()=>{const d=Math.random().toString(36).slice(2,10);LS.set("92gDev",d);return d})();
+let PAT=+LS.get("92gProgAt","0")||0,PFOR=LS.get("92gProgFor",""),pT=null;
+function progDirty(){if(!ME)return;PAT=Date.now();PFOR=ME;LS.set("92gProgAt",PAT);LS.set("92gProgFor",ME);clearTimeout(pT);pT=setTimeout(progPush,2500)}
+async function progPush(){clearTimeout(pT);if(!ME||!FB)return;try{const db=await fbReady();await db.ref(`misses/${ME}/_prog`).set({h:JSON.stringify(H),hist:JSON.stringify(HIST.slice(0,40)),at:PAT||Date.now(),dev:DEV})}catch(e){}}
+const pjs=(x,d)=>{try{return x?JSON.parse(x):d}catch(e){return d}};
+const histMerge=(a,b)=>{const m=new Map();[...a,...b].forEach(h=>{if(h&&h.q){const k=(h.t||0)+"|"+h.q;if(!m.has(k))m.set(k,h)}});return[...m.values()].sort((x,y)=>(y.t||0)-(x.t||0)).slice(0,40)};
+function progLocal(){LS.set("92gMiss",JSON.stringify(H));saveHist(true);LS.set("92gProgAt",PAT);LS.set("92gProgFor",PFOR)}
+function progApply(p){if(!ME)return;const rh=pjs(p&&p.h,{}),rs=pjs(p&&p.hist,[]),rat=(p&&p.at)||0;
+  if(!PFOR){for(const k in rh)H[k]=Math.max(H[k]||0,rh[k]||0);HIST=histMerge(HIST,rs);PFOR=ME;PAT=Math.max(Date.now(),rat);progLocal();progPush();return}
+  if(PFOR!==ME){H=rh;HIST=rs;PFOR=ME;PAT=rat;progLocal();return}
+  if(p&&p.dev===DEV&&rat===PAT)return;
+  if(rat>PAT){H=rh;HIST=p.dev==="reset"?[]:histMerge(rs,HIST);PAT=rat;progLocal();if(view==="study")drawStudy()}
+  else if(PAT>rat)progPush()}
+
 function trackQ(i,good){if(!ME||!FB||!B[i])return;fbReady().then(db=>db.ref(`misses/${ME}/${qk(i)}`).update(good?{right:INC(1)}:{miss:INC(1),last:TS()})).catch(()=>{})}
 function weakList(){const idx=new Map(B.map((q,i)=>[qk(i),i]));return Object.entries(MISS).map(([k,v])=>({i:idx.get(k),m:v.miss||0,r:v.right||0})).filter(x=>x.i!==undefined&&x.m>0&&x.m*2>=x.r).sort((a,b)=>(b.m/(b.m+b.r)-a.m/(a.m+a.r))||(b.m-a.m))}
 let qbF="new",qbS="all";const qbDiff={};
@@ -1489,16 +1505,56 @@ function drawQrev(){const el=$("qrev");const docs=[...new Set(B.map((r,i)=>r[0]=
   $("qrl").innerHTML=ids.map(i=>{const r=B[i];return `<div class="qr"><div class="q">${esc(cleanQ(r[2]))}</div><ul>${r[3].map(x=>`<li>${esc(x)}</li>`).join("")}</ul>${r[5]?`<div class="meta">${esc(r[5])}</div>`:""}<div class="meta">📖 ${esc(srcOf(i)||"No source listed")} · ${esc(LBL[r[0]]||"")} · <span class="dtag ${qd(i)}">${qd(i)}</span></div><div class="gorow">${psgOf(i)?`<button class="goto" data-i="${i}">Go to passage ›</button>`:""}${elBtn(i)}</div>${isAdmin()?`<div class="dmb qrdm"><span>Move to:</span>${dmvBtns(i)}</div>`:""}</div>`}).join("");
   $("qrl").querySelectorAll(".qrdm button").forEach(b=>b.onclick=()=>{setDiff(+b.dataset.i,b.dataset.v);b.parentNode.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));const tg=b.closest(".qr").querySelector(".dtag");if(tg){tg.className="dtag "+b.dataset.v;tg.textContent=b.dataset.v}})}
 
+/* ---------- Board mode ---------- */
+const BRDM=[["SGM","Board President"],["1SG","Board member"],["SFC","Board member"],["MSG","Board member"]];
+let BR={on:false,n:LS.get("92gBrdN","20"),t:LS.get("92gBrdT","45"),qs:[],k:0,ans:[],sel:null,dead:0,tick:null};
+function brdPick(n){const ids=B.map((_,i)=>i).filter(i=>B[i]&&B[i][3]&&B[i][3].length&&B[i][4]&&B[i][4].length);
+  const by={};ids.forEach(i=>{const d=qd(i)||"medium";(by[d]=by[d]||[]).push(i)});const want={easy:.25,medium:.45,hard:.3},out=[];
+  for(const d in want){const p=shuf(by[d]||[]);out.push(...p.slice(0,Math.round(n*want[d])))}
+  const rest=shuf(ids.filter(i=>!out.includes(i)));while(out.length<n&&rest.length)out.push(rest.pop());return shuf(out.slice(0,n)).map(i=>mk(i,0))}
+function brdStart(){clearInterval(BR.tick);BR.on=false;const el=$("brdcard");
+  el.innerHTML=`<span class="tag">🎖️ Board mode</span><h2>Mock promotion board</h2><p class="hint">The board asks mixed questions from every manual, easy to hard. Like a real board, you won't find out if you're right until the end. Then you get your score, what you missed and where to read up.</p>
+   <div class="brdset"><label>How many questions<div class="brdseg" id="brdn">${["10","20","30"].map(x=>`<button data-v="${x}" aria-pressed="${BR.n===x}">${x}</button>`).join("")}</div></label>
+   <label>Time per question<div class="brdseg" id="brdt">${[["30","30 sec"],["45","45 sec"],["60","1 min"],["0","No limit"]].map(([v,t])=>`<button data-v="${v}" aria-pressed="${BR.t===v}">${t}</button>`).join("")}</div></label></div>
+   <p class="hint" style="margin-top:12px">Pass mark is 70%. Stand tall, sound off, and take your time reading each question.</p>`;
+  $("brdctl").innerHTML=`<button class="btn" id="brdgo">Report to the board</button>`;
+  el.querySelectorAll("#brdn button").forEach(b=>b.onclick=()=>{BR.n=b.dataset.v;LS.set("92gBrdN",BR.n);brdStart()});
+  el.querySelectorAll("#brdt button").forEach(b=>b.onclick=()=>{BR.t=b.dataset.v;LS.set("92gBrdT",BR.t);brdStart()});
+  $("brdgo").onclick=()=>{BR.qs=brdPick(+BR.n);BR.k=0;BR.ans=[];BR.on=true;studyStart();brdQ()}}
+function brdQ(){const d=BR.qs[BR.k];if(!d){brdEnd();return}BR.sel=new Set();const lim=+BR.t;BR.dead=lim?Date.now()+lim*1000:0;const mem=BRDM[BR.k%BRDM.length];
+  const draw=()=>{const el=$("brdcard");
+    el.innerHTML=`<span class="tag">🎖️ Question ${BR.k+1} of ${BR.qs.length}</span>${d.ty==="multi"?'<span class="tag all">Select all that apply</span>':""}
+     <div class="brdwho"><span class="av s">🎖️</span><span><b>${mem[0]}</b> · ${mem[1]} asks:</span></div><h2>${esc(d.q)}</h2>
+     ${lim?`<div class="brdbar"><i id="brdbi" style="width:100%"></i></div>`:""}`+
+     d.opts.map((o,k)=>`<button class="opt${BR.sel.has(k)?" sel":""}" data-k="${k}" aria-pressed="${BR.sel.has(k)}"><span class="box"></span><span>${esc(o.t)}</span></button>`).join("");
+    el.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{const k=+b.dataset.k;if(d.ty==="one")BR.sel=new Set([k]);else BR.sel.has(k)?BR.sel.delete(k):BR.sel.add(k);draw();brdTick()});
+    $("brdctl").innerHTML=`<button class="btn" id="brdlk"${BR.sel.size?"":" disabled"}>${BR.k+1<BR.qs.length?"Lock in, next question":"Lock in, finish board"}</button><button class="btn ghost" id="brdq" style="margin-top:8px">Leave the board</button>`;
+    $("brdlk").onclick=()=>brdLock(false);$("brdq").onclick=()=>{if(confirmLeave())brdStart()}};
+  draw();clearInterval(BR.tick);if(lim)BR.tick=setInterval(brdTick,200);window.scrollTo(0,0)}
+function confirmLeave(){const b=$("brdq");if(b.dataset.sure){clearInterval(BR.tick);BR.on=false;return true}b.dataset.sure=1;b.textContent="Tap again to leave (this board won't count)";return false}
+function brdTick(){if(!BR.on||!BR.dead)return;if(view!=="brd"||document.hidden){BR.dead+=200;return}const rem=Math.max(0,BR.dead-Date.now()),i=$("brdbi");if(i)i.style.width=(rem/(+BR.t*1000)*100)+"%";if(rem<=0)brdLock(true)}
+function brdLock(to){clearInterval(BR.tick);const d=BR.qs[BR.k];if(!d)return;const ok=!to&&d.opts.every((o,k)=>!!o.ok===BR.sel.has(k));
+  BR.ans.push({d,ok,to,p:d.opts.filter((o,k)=>BR.sel.has(k)).map(o=>o.t)});recordAnswer(ok,d.diff);trackQ(d.id,ok);qBump(d.id,"shown");qBump(d.id,ok?"right":"wrong");
+  if(!ok){const k=key(d.id);H[k]=(H[k]||0)+1;saveH()}BR.k++;brdQ()}
+function brdEnd(){BR.on=false;clearInterval(BR.tick);const n=BR.ans.length,r=BR.ans.filter(a=>a.ok).length,pct=n?Math.round(r/n*100):0,pass=pct>=70;sfx(pass?"streak":"bad");
+  const top={};BR.ans.forEach(a=>{const t=LBL[a.d.lv]||"Other";top[t]=top[t]||[0,0];top[t][1]++;if(a.ok)top[t][0]++});
+  const miss=BR.ans.filter(a=>!a.ok);
+  $("brdcard").innerHTML=`<span class="tag">🎖️ Board results</span><div class="brdscore">${pct}%</div><span class="brdpass" style="background:${pass?"#2e7d32":"#b3261e"}">${pass?"GO: you passed the board":"NO GO: below 70%"}</span>
+   <p class="hint" style="margin-top:10px">${r} of ${n} right.</p><h3>By topic</h3><div class="brdtop">${Object.entries(top).sort((a,b)=>a[1][0]/a[1][1]-b[1][0]/b[1][1]).map(([t,[x,y]])=>`<span>${esc(t)}</span><b>${x}/${y}</b>`).join("")}</div>
+   ${miss.length?`<h3>What you missed</h3><ul class="rvl">${miss.map(a=>`<li class="w"><div class="rq">❌ ${esc(a.d.q)}</div><div class="ry">You: ${a.to&&!a.p.length?"ran out of time":esc(a.p.join("; ")||"(no answer)")}</div><div class="ra"><b>Answer:</b> ${esc(a.d.opts.filter(o=>o.ok).map(o=>o.t).join("; "))}</div><div class="hint" style="font-size:13px;margin:2px 0 0">${esc(srcOf(a.d.id))}</div>${elBtn(a.d.id)}</li>`).join("")}</ul>`:`<p>Perfect board. Nothing missed.</p>`}`;
+  $("brdcard").querySelectorAll("[data-e]").forEach(b=>b.onclick=()=>openElab(+b.dataset.e));
+  $("brdctl").innerHTML=`<button class="btn" id="brdag">Sit another board</button>`;$("brdag").onclick=brdStart;window.scrollTo(0,0)}
+
 /* ---------- Navigation ---------- */
 let view="play";
-const VIEW={study:"study",endless:"play",mine:"play",15:"play",25:"play",cards:"cards",squad:"squad",board:"board",suggest:"suggest",sheet:"sheet",admin:"admin",allq:"allq",num:"num",nco:"nco",qb:"qb"};
-const STUDY=new Set(["play","cards","squad","num"]);
+const VIEW={study:"study",endless:"play",mine:"play",15:"play",25:"play",cards:"cards",squad:"squad",board:"board",suggest:"suggest",sheet:"sheet",admin:"admin",allq:"allq",num:"num",nco:"nco",qb:"qb",brd:"brd"};
+const STUDY=new Set(["play","cards","squad","num","brd"]);
 document.querySelectorAll("#nav button").forEach(b=>b.onclick=()=>{const m=b.dataset.m;closeDrawer();if(m==="duel"){challengeMenu();return}try{sessionStorage.setItem("92gNav",m);sessionStorage.removeItem("92gOpen")}catch(e){}if(m==="endless")DRILL=null;$("where").textContent=(b.lastChild.textContent||"").trim();document.querySelectorAll("#nav button").forEach(x=>x.setAttribute("aria-pressed",x===b));
   const v=VIEW[m];document.querySelectorAll(".view").forEach(s=>s.classList.toggle("on",s.id==="v-"+v));
-  if(!STUDY.has(v)||v!==view)studyStop();view=v;curMode=MODES[m]||"";if(pres)pres.update({mode:curMode});
+  if(!STUDY.has(v)||v!==view)studyStop();if(m!=="duel"){menu.classList.remove("on");$("psgov").classList.remove("on")}view=v;curMode=MODES[m]||"";if(pres)pres.update({mode:curMode});
   if((v==="play"||v==="cards")&&!S.on)$("v-"+v).classList.add("gated");
   if(v==="play"){mode=m==="endless"||m==="mine"?"endless":"fixed";ALLOW=m==="mine"?B.map((_,i)=>i).filter(i=>i<18):(DRILL||[]);N=+m||15;start()}
-  if(v==="cards")cardsStart();if(v==="squad")squadStart();if(v==="board")drawBoard();if(v==="suggest")drawSugList();if(v==="admin")drawAdmin();if(v==="study")drawStudy();if(v==="sheet")drawDocs();if(v==="allq")drawQrev();if(v==="num")numStart();if(v==="nco")drawNCO();if(v==="qb")drawQB()});
+  if(v==="cards")cardsStart();if(v==="brd")brdStart();if(v==="squad")squadStart();if(v==="board")drawBoard();if(v==="suggest")drawSugList();if(v==="admin")drawAdmin();if(v==="study")drawStudy();if(v==="sheet")drawDocs();if(v==="allq")drawQrev();if(v==="num")numStart();if(v==="nco")drawNCO();if(v==="qb")drawQB()});
 $("gotoall").onclick=()=>document.querySelector('#nav [data-m="allq"]').click();
 
 start();drawClock();paintMe();listen();
@@ -1506,7 +1562,7 @@ start();drawClock();paintMe();listen();
   const b=m&&document.querySelector(`#nav [data-m="${m}"]`);if(b&&!b.hidden&&m!=="endless")b.click();
   const v=VIEW[m||"endless"]||"play";if(o&&o===v&&(v==="play"||v==="cards")){$("v-"+v).classList.remove("gated");try{sessionStorage.setItem("92gOpen",v)}catch(e){}}
   if(v==="play"&&mode==="endless"&&r){t=r.t||0;right=Math.min(r.right||0,t);streak=r.streak||0;if(r.c!=null&&B[r.c]){sel=new Set();done=false;cur=mk(r.c,0);render();armQ()}else stats()}RUNOK=true;saveRun()})();
-if(ME)startPresence();else pickScreen();
+if(ME)startPresence();else if(!GUEST)pickScreen();
 }</script>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </body></html>
