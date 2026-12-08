@@ -1,0 +1,24 @@
+name: Transparent app icons (one time)
+on:
+  push:
+    paths: ['.github/workflows/icon-v65.yml']
+permissions:
+  contents: write
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download and unpack
+        run: |
+          set -e
+          curl -fsSL --retry 3 -o pack.tgz "https://drive.usercontent.google.com/download?id=18ueE7mQSaBmp5D6FwNHyHHKBS5YuzDOr&export=download&confirm=t"
+          echo "2c3525720b59f461d8dc395eb6cc7e35a79022b59ae93ead37d534c44c4bc7c3  pack.tgz" | sha256sum -c -
+          tar xzf pack.tgz && rm pack.tgz
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add img
+          git commit -m "App icon: full crest, no background"
+          git push
