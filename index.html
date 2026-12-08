@@ -95,9 +95,12 @@ button{font:inherit;cursor:pointer;color:inherit}button:focus-visible,input:focu
 .dt{position:relative;margin:4px auto 14px;width:min(100%,330px);aspect-ratio:1.75/1;border-radius:26px;padding:16px 22px 14px 44px;background:linear-gradient(135deg,#f3f5f6 0%,#b9c0c5 30%,#eef1f3 52%,#9ea6ac 75%,#dde2e5 100%);box-shadow:inset 0 0 0 2px rgba(255,255,255,.7),inset 0 0 0 4px rgba(0,0,0,.12),0 6px 14px rgba(0,0,0,.4);color:#2b3036;font:700 14px/1.35 "Courier New",ui-monospace,monospace;letter-spacing:.06em;text-transform:uppercase;text-shadow:0 1px 0 rgba(255,255,255,.8),0 -1px 0 rgba(0,0,0,.25)}
 .dt::before{content:"";position:absolute;left:16px;top:50%;width:14px;height:14px;margin-top:-7px;border-radius:50%;background:var(--card);box-shadow:inset 0 2px 3px rgba(0,0,0,.45)}
 .dt::after{content:"";position:absolute;right:-1px;top:38%;width:10px;height:24%;border-radius:8px 0 0 8px;background:var(--card)}
-.dt .l1{font-size:18px}
-.dt .rk{position:absolute;right:26px;top:14px;width:44px;height:44px}
-.dt .rk svg{width:44px;height:44px}
+.dt .l1{font-size:clamp(22px,7vw,28px);line-height:1.1;margin:2px 0 4px}
+.dt .rk{display:block;width:40px;height:40px;margin:0 auto 2px}
+.dt .rk svg{width:40px;height:40px}
+.dt{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;aspect-ratio:auto;min-height:220px;padding:16px 30px 16px 40px;font-size:clamp(15px,4.4vw,18px);line-height:1.4}
+.dt .l2{font-size:clamp(16px,5vw,20px)}
+.dt .l5{font-size:13px;opacity:.75;margin-top:4px}
 .dtwrap{perspective:600px}.dtwrap .dt{animation:dtin .6s cubic-bezier(.2,1.3,.4,1) both}
 @keyframes dtin{from{transform:rotateX(60deg) translateY(-20px);opacity:0}to{transform:none;opacity:1}}
 /* promotion ceremony */
@@ -1733,9 +1736,9 @@ renderOnline=function(){const el=$("online");if(!ME){el.innerHTML="";return}
   el.querySelectorAll("[data-ch]").forEach(b=>b.onclick=()=>challengeMenu(b.dataset.ch))};
 /* --- dog tags --- */
 const accOf=n=>{const s=STATS[n]||{};return s.answered?Math.round((s.correct||0)/s.answered*100)+"%":"–"};
-window.__dogTag=n=>{const i=rIdx(rpOf(n));return `<div class="dtwrap"><div class="dt"><span class="rk">${insig(i)}</span><div class="l1">${esc(n)}</div><div>${RK[i][1]}</div><div>${RK[i][0]} · ${RK[i][2]} · 92G</div><div>${rpOf(n)} PTS · ACC ${accOf(n)}</div><div>CHALLENGES ${esc(wlOf(n))}</div></div></div>`};
+window.__dogTag=n=>{const i=rIdx(rpOf(n)),p=rpOf(n),nx=RK[i+1],st=STATS[n]||{};return `<div class="dtwrap"><div class="dt"><span class="rk">${insig(i)}</span><div class="l1">${esc(n)}</div><div class="l2">${RK[i][1]} · ${RK[i][2]}</div><div>${p} PTS · ${accOf(n)} ACC</div><div>${fmtHM(st.seconds)} STUDIED · ${esc(wlOf(n))}</div>${nx?`<div class="l5">${nx[3]-p} MORE TO ${nx[0]}</div>`:""}</div></div>`};
 const cm0=challengeMenu;challengeMenu=function(only){cm0(only);if(only&&mc.querySelector(".chq")){const q=mc.querySelector(".chq"),av=q.querySelector(".av"),h=q.querySelector("h2"),p=q.querySelector("p.hint");[av,h,p].forEach(x=>x&&x.remove());q.insertAdjacentHTML("afterbegin",__dogTag(only))}};
-const om0=openMenu;openMenu=function(){om0();if(ME&&mc.firstElementChild)mc.insertAdjacentHTML("afterbegin",__dogTag(ME))};$("mebtn").onclick=openMenu;
+const om0=openMenu;openMenu=function(){om0();if(ME&&mc.firstElementChild){const f=mc.firstElementChild;if(f&&f.tagName==="DIV"&&f.querySelector("h2"))f.remove();const rc=mc.querySelector(".rkcard");if(rc)rc.remove();mc.insertAdjacentHTML("afterbegin",__dogTag(ME))}};$("mebtn").onclick=openMenu;
 /* --- promotion ceremony --- */
 const cer=document.createElement("div");cer.id="cer";cer.setAttribute("role","dialog");cer.setAttribute("aria-label","Promotion");document.body.appendChild(cer);
 rankPop=function(i){const old=Math.max(0,i-1),nx=RK[i+1],p=rpOf(ME);
