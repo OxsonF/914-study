@@ -1494,7 +1494,7 @@ function duelTick(){return;const b=$("dqb");if(!DU||DU.state!=="active"||!DU.qt)
 
 /* ---------- Study & sources ---------- */
 function docCard(d){return `<div class="doc${d[4]?"":" x"}"><b>${esc(d[0])}</b><div class="t">${esc(d[1])}</div><div class="d">${esc(d[2]||"")}${d[5]?(d[2]?" · ":"")+esc(d[5]):""}</div>${d[3]?`<a href="${d[3]}" target="_blank" rel="noopener">Open PDF ↗</a>`:""}</div>`}
-const DOCGRP=[["Cook's Core Four","The four main references for Army food service.",d=>["TB MED 530","AR 30-22","DA Pam 30-22","ATP 4-41"].includes(d[0])],["Equipment TMs","Technical manuals for the field kitchens and burners.",d=>/^TM /.test(d[0])],["STPs","Soldier's Manuals and Trainer's Guides for MOS 92G.",d=>/^STP /.test(d[0])],["Other references","",()=>true]];
+const DOCGRP=[["Cook's Core Four","The four main references for Army food service.",d=>["TB MED 530","AR 30-22","DA Pam 30-22","ATP 4-41"].includes(d[0])],["Equipment TMs","Technical manuals for the field kitchens and burners.",d=>/^TM /.test(d[0])],["STPs","Soldier's Manuals and Trainer's Guides for MOS 92G.",d=>/^STP /.test(d[0])],["Other references","",d=>d[0]!=="Board study list"]];
 function drawDocs(){const used=new Set();$("docs").innerHTML=`<h2>Manuals in the app</h2><p class="hint">The manuals the questions, passages and explanations come from.</p>`+DOCGRP.map(([t,h,f])=>{const L=DOCS.filter(d=>!used.has(d)&&f(d));L.forEach(d=>used.add(d));return L.length?`<h3>${t}</h3>${h?`<p class="hint">${h}</p>`:""}<div class="docs">${L.map(docCard).join("")}</div>`:""}).join("")}
 let qrF="all",qrS="",qrD="all";
 function drawQrev(){const el=$("qrev");const docs=[...new Set(B.map((r,i)=>r[0]==="cust"?"Crew suggestion":(r[7]||"")))].filter(Boolean);
