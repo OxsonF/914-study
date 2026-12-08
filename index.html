@@ -2012,6 +2012,159 @@ const d2=drawDocs;drawDocs=function(){d2.apply(this,arguments);const el=$("docs"
 if(view==="sheet")drawDocs();
 })()}catch(e){console.error("v75",e)}
 
+/* ===== v77: cleanup pass (Study hub, no duplicate titles, slimmer library notice) ===== */
+try{(function(){
+const I=n=>`<i class="ph-duotone ph-${n}" aria-hidden="true"></i>`;const nav=$("nav"),tb=$("tabbar");
+const navClick=m=>{const b=nav.querySelector(`[data-m="${m}"]`);if(b)b.click()};
+/* 3: Study hub */
+const hub=document.createElement("section");hub.className="view";hub.id="v-hub";$("v-home").after(hub);
+const MODES=[["cards","cards","Flashcards","Flip and self-check"],["num","hash","Number drills","Exact temps, times, distances"],["brd","medal","Board mode","Mock promotion board"],["study","crosshair","What to study","Your weak spots"],["inter","hand-tap","Interactive","Pictures, parts, temps"]];
+function drawHub(){hub.innerHTML=`<button class="hm-go" id="hubGo"><span><b>Endless study</b><small>Questions keep coming until you stop</small></span>${I("play")}</button>
+  <div class="hm-ms">${MODES.filter(([m])=>{const b=nav.querySelector(`[data-m="${m}"]`);return b&&!b.hidden}).map(([m,ic,t,s])=>`<button data-hm="${m}">${I(ic)}<b>${t}</b><span>${s}</span></button>`).join("")}</div>`;
+  $("hubGo").onclick=()=>navClick("endless");hub.querySelectorAll("[data-hm]").forEach(b=>b.onclick=()=>navClick(b.dataset.hm))}
+function showHub(){closeDrawer();try{sessionStorage.setItem("92gNav","hub");sessionStorage.removeItem("92gOpen")}catch(e){}
+  studyStop();menu.classList.remove("on");nav.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed","false"));
+  document.querySelectorAll(".view").forEach(s=>s.classList.toggle("on",s===hub));view="hub";curMode="Study";try{if(pres)pres.update({mode:curMode})}catch(e){}
+  $("where").textContent="Study";drawHub();window.scrollTo(0,0)}
+const STUDY=new Set(["hub","play","cards","num","brd","inter","study"]);
+tb.onclick=e=>{const b=e.target.closest("button");if(!b)return;const k=b.dataset.t;
+  if(k==="home")window.__goHome();else if(k==="study")showHub();
+  else if(k==="squad"){if(view!=="squad")navClick("squad")}
+  else if(k==="lib"){if(view!=="sheet")navClick("sheet")}
+  else if(k==="me")openMenu()};
+function tabMark(){const on=document.querySelector(".view.on"),v=on?on.id.slice(2):"",mo=menu.classList.contains("on");
+  const t=mo?"me":v==="home"?"home":STUDY.has(v)?"study":(v==="squad"||v==="board")?"squad":(v==="sheet"||v==="allq")?"lib":"";
+  tb.querySelectorAll("button").forEach(b=>b.dataset.t===t?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current"))}
+const vo=new MutationObserver(tabMark);document.querySelectorAll(".view").forEach(s=>vo.observe(s,{attributes:true,attributeFilter:["class"]}));vo.observe(menu,{attributes:true,attributeFilter:["class"]});
+/* 10: What to study for guests */
+const ds0=drawStudy;drawStudy=function(){if(!ME){$("studybody").innerHTML=`<div class="emp">${I("crosshair")}<b>Sign in to see your weak spots</b><p class="hint">The app tracks which topics you miss and lists them here.</p><button class="btn" id="stdSign">Sign in</button></div>`;$("stdSign").onclick=()=>pickScreen();return}return ds0.apply(this,arguments)};
+/* 11: Suggestions in Profile */
+const om4=openMenu;openMenu=function(){om4();if(!ME)return;const st=mc.querySelector(".pm-set");if(st&&!$("pmIdea")){st.insertAdjacentHTML("afterend",`<button id="pmIdea" class="pmi">${I("lightbulb")}Send an idea${I("caret-right")}</button>`);$("pmIdea").onclick=()=>{menu.classList.remove("on");navClick("suggest")}}};
+$("mebtn").onclick=openMenu;
+/* 4, 7, 8: duplicate labels, leftover emoji, empty score chip */
+const DUP={allq:/^(question bank|all questions)$/i,suggest:/^suggestion box$/i,num:/^number drill$/i,brd:/^board mode$/i,squad:/^squad game$/i};
+const EMO=/^[\p{Extended_Pictographic}️⃣‍\s]+/u;
+function tidy(){const on=document.querySelector(".view.on");if(!on)return;const v=on.id.slice(2);
+  on.querySelectorAll(".tag").forEach(t=>{const tn=t.firstChild;if(tn&&tn.nodeType===3&&EMO.test(tn.nodeValue))tn.nodeValue=tn.nodeValue.replace(EMO,"");
+    const x=t.textContent.trim();if((DUP[v]&&DUP[v].test(x))||/^0\/0 right/.test(x))t.hidden=true});
+  if(v==="allq")on.querySelectorAll("h2").forEach(h=>{if(/^all questions$/i.test(h.textContent.trim()))h.hidden=true});
+  on.querySelectorAll(".meta").forEach(m=>{const tn=m.firstChild;if(tn&&tn.nodeType===3&&EMO.test(tn.nodeValue)){tn.nodeValue=tn.nodeValue.replace(EMO,"");m.insertAdjacentHTML("afterbegin",I("book-open"))}});
+  /* 9: crew online heading */
+  const oh=document.querySelector("#v-home .hm-on");if(oh)oh.hidden=!$("online").children.length}
+let tq=0;new MutationObserver(()=>{if(tq)return;tq=requestAnimationFrame(()=>{tq=0;tidy()})}).observe(document.body,{childList:true,subtree:true});
+/* 1, 5, 6: library */
+let U=null;
+const d3=drawDocs;drawDocs=function(){d3.apply(this,arguments);const el=$("docs");if(!el)return;
+  const h=el.querySelector("h2");if(h&&/Manuals in the app/.test(h.textContent)){h.hidden=true;const p=h.nextElementSibling;if(p&&p.tagName==="P"&&/Tap a manual/.test(p.textContent))p.hidden=true}
+  const old=el.querySelector(".updbox");if(old)old.remove();
+  const L=U&&U.items?Object.entries(U.items).filter(([,v])=>v&&v.newer):[];
+  if(L.length&&!el.querySelector(".upd2")){const ck=el.querySelector(".upchk");
+    const html=`<details class="upd2"><summary>${I("bell")}<b>${L.length} manual${L.length>1?"s have":" has"} a newer edition</b>${I("caret-down")}</summary>${L.map(([n,v])=>{let note=(v.note||"").replace(/^SS:\s*/,"");const m=note.match(/supersedes .*? dated ([^,.]+)/);if(m)note=`Replaces the ${m[1]} edition the app uses.`;return `<p><a href="${esc(v.url)}" target="_blank" rel="noopener">${esc(n)}</a>, ${esc(v.date||"")}. ${esc(note)}${v.where&&/aesip/.test(v.where)?" Needs a CAC to download.":""}</p>`}).join("")}<p class="hint">The app keeps using the older edition until Fede swaps it in.</p></details>`;
+    if(ck)ck.insertAdjacentHTML("beforebegin",html);else el.insertAdjacentHTML("beforeend",html)}};
+fetch("updates.json?t="+Math.floor(Date.now()/36e5),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{U=j;if(view==="sheet")drawDocs()}).catch(()=>{});
+let nm=null;try{nm=sessionStorage.getItem("92gNav")}catch(e){}
+if(nm==="hub")showHub();
+tabMark();tidy();
+})()}catch(e){console.error("v77",e)}
+
+/* ===== v78: push notifications (OneSignal) ===== */
+try{(function(){
+const APPID="";/* OneSignal App ID goes here */
+const I=n=>`<i class="ph-duotone ph-${n}" aria-hidden="true"></i>`;
+const standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
+const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
+let OS=null;
+if(APPID){const s=document.createElement("script");s.src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js";s.defer=true;document.head.appendChild(s);
+  window.OneSignalDeferred=window.OneSignalDeferred||[];
+  OneSignalDeferred.push(async O=>{try{await O.init({appId:APPID,serviceWorkerPath:"sw.js",serviceWorkerParam:{scope:location.pathname.replace(/[^/]*$/,"")},notifyButton:{enable:false},promptOptions:{autoPrompt:false}});OS=O;if(ME&&O.User.PushSubscription.optedIn){O.login(ME);O.User.addTag("name",ME)}}catch(e){console.warn("push",e)}})}
+const isOn=()=>!!(OS&&OS.Notifications.permission&&OS.User.PushSubscription.optedIn);
+function pushRow(){if(!APPID)return"";const can=!ios||standalone;
+  return `<button class="dtog pnt${isOn()?" on":""}" id="pmPush"><span>${I(isOn()?"bell-ringing":"bell-slash")}</span><b>Notifications: ${isOn()?"On":"Off"}</b></button>${can?"":`<p class="hint pnh">On iPhone, add the app to your Home Screen first (Share, then Add to Home Screen), open it from there, then turn this on.</p>`}`}
+async function togglePush(){if(!OS){alertLite("Notifications are still loading. Try again in a few seconds.");return}
+  if(ios&&!standalone){alertLite("Add the app to your Home Screen first, then open it from there.");return}
+  try{if(isOn()){await OS.User.PushSubscription.optOut()}else{await OS.Notifications.requestPermission();if(OS.Notifications.permission){await OS.User.PushSubscription.optIn();if(ME){await OS.login(ME);OS.User.addTags({name:ME,last:dayNum()})}}}}catch(e){console.warn(e)}
+  openMenu()}
+function alertLite(t){const p=$("pmPush");if(p)p.insertAdjacentHTML("afterend",`<p class="hint pnh">${esc(t)}</p>`)}
+const dayNum=()=>{const d=new Date();return String(d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate())};
+const om5=openMenu;openMenu=function(){om5();if(!ME||!APPID)return;const st=mc.querySelector(".pm-set");if(st&&!$("pmPush")){st.insertAdjacentHTML("afterbegin",pushRow());const b=$("pmPush");if(b)b.onclick=togglePush}};
+$("mebtn").onclick=openMenu;
+/* tell the daily reminder you already studied today */
+let tagged="";const ra1=recordAnswer;recordAnswer=function(){const r=ra1.apply(this,arguments);try{const d=dayNum();if(OS&&ME&&tagged!==d&&OS.User.PushSubscription.optedIn){tagged=d;OS.User.addTag("last",d)}}catch(e){}return r};
+})()}catch(e){console.error("v78",e)}
+
+/* ===== v79: Spoken board (hands-free, free keyword grading, optional AI grading) ===== */
+try{(function(){
+const AIURL="";/* Cloudflare Worker URL for Gemini grading goes here */
+const I=n=>`<i class="ph-duotone ph-${n}" aria-hidden="true"></i>`;
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition,TTS=window.speechSynthesis;
+const sec=document.createElement("section");sec.className="view";sec.id="v-voice";$("v-hub").after(sec);
+VIEW.voice="voice";
+const STOP=new Set("the a an and or of to in on for with at by from is are be it its that this as must should will can your you their".split(" "));
+const NUMW={zero:0,one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12,fifteen:15,twenty:20,thirty:30,forty:40,fifty:50,sixty:60,hundred:100};
+const norm=s=>String(s).toLowerCase().replace(/°|degrees?/g," ").replace(/[^a-z0-9\s.-]/g," ").replace(/\b([a-z]+)\b/g,w=>NUMW[w]!==undefined?String(NUMW[w]):w).replace(/\s+/g," ").trim();
+const keys=s=>norm(s).split(" ").filter(w=>w&&(/\d/.test(w)||(w.length>2&&!STOP.has(w))));
+const stem=w=>w.replace(/(ing|ed|es|s)$/,"");
+function hit(ans,said){const k=keys(ans);if(!k.length)return 0;const S=new Set(keys(said).map(stem)),sn=norm(said);
+  let n=0;k.forEach(w=>{if(/\d/.test(w)?new RegExp("\\b"+w.replace(/\./g,"\\.")+"\\b").test(sn):S.has(stem(w)))n++});
+  const nums=k.filter(w=>/\d/.test(w));if(nums.length&&!nums.every(w=>new RegExp("\\b"+w.replace(/\./g,"\\.")+"\\b").test(sn)))return Math.min(n/k.length,.4);return n/k.length}
+function grade(i,said){const q=B[i],good=q[3],bad=q[4]||[];
+  if(good.length===1){const g=hit(good[0],said),b=Math.max(0,...bad.map(x=>hit(x,said)));return {score:g>=.6&&g>b?1:g>.3&&g>b?.5:0}}
+  const got=good.filter(a=>hit(a,said)>=.5).length,wrong=bad.filter(a=>hit(a,said)>=.6).length;
+  const need=Math.max(1,Math.ceil(good.length*.6));return {score:wrong?0:got>=need?1:got>=Math.ceil(need/2)?.5:0,got}}
+let on=false,cur=-1,rec=null,pool=[],stat={n:0,r:0};
+function say(t){return new Promise(res=>{if(!TTS){res();return}TTS.cancel();const u=new SpeechSynthesisUtterance(t);u.rate=1;u.lang="en-US";u.onend=res;u.onerror=res;TTS.speak(u)})}
+function listen(){return new Promise(res=>{if(!SR){res(null);return}const r=new SR();rec=r;r.lang="en-US";r.interimResults=false;r.maxAlternatives=3;r.continuous=false;let out=null;
+  r.onresult=e=>{out=[...e.results[0]].map(a=>a.transcript).join(" | ")};r.onend=()=>{rec=null;res(out)};r.onerror=()=>{};try{r.start();setUI("listen")}catch(e){res(null)}})}
+function setUI(st,extra){const s=$("vcState");if(!s)return;s.dataset.st=st;s.innerHTML=st==="listen"?`${I("microphone")}<b>Listening…</b>`:st==="speak"?`${I("speaker-high")}<b>Reading the question</b>`:st==="check"?`${I("hourglass")}<b>Checking</b>`:st==="ok"?`${I("check-circle")}<b>Correct</b>`:st==="no"?`${I("x-circle")}<b>Not quite</b>`:st==="half"?`${I("circle-half")}<b>Partly right</b>`:`${I("microphone")}<b>Ready</b>`;if(extra!==undefined)$("vcSaid").textContent=extra}
+async function aiGrade(i,said){if(!AIURL)return null;try{const q=B[i];const r=await fetch(AIURL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({q:cleanQ(q[2]),answers:q[3],wrong:q[4]||[],said:said.slice(0,400)})});if(!r.ok)return null;const j=await r.json();return typeof j.correct==="boolean"?j:null}catch(e){return null}}
+function pick(){if(!pool.length){pool=B.map((_,i)=>i).filter(i=>DIFF==="all"||qd(i)===DIFF);for(let k=pool.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[pool[k],pool[j]]=[pool[j],pool[k]]}}return pool.pop()}
+async function ask(){if(!on)return;cur=pick();const q=B[cur];$("vcQ").textContent=cleanQ(q[2]);$("vcA").hidden=true;setUI("speak","");
+  await say(cleanQ(q[2])+(q[3].length>1?" Name as many as you can.":""));if(!on)return;
+  const heard=await listen();if(!on)return;
+  if(!heard){setUI("idle","Didn't catch that. Tap the mic to answer, or Skip.");$("vcMic").hidden=false;return}
+  const said=heard.split(" | ")[0];setUI("check","You said: “"+said+"”");
+  let g=grade(cur,heard),fb="";
+  if(g.score===.5||(g.score===0&&AIURL)){const a=await aiGrade(cur,said);if(a){g={score:a.correct?1:0};fb=a.feedback||""}}
+  const ok=g.score===1;stat.n++;if(ok)stat.r++;try{recordAnswer(ok,qd(cur))}catch(e){}
+  setUI(ok?"ok":g.score===.5?"half":"no");$("vcA").hidden=false;$("vcA").innerHTML=`<b>Answer:</b> ${q[3].map(esc).join("; ")}${fb?`<p>${esc(fb)}</p>`:""}<small>${esc(srcOf(cur)||"")}</small>`;$("vcScore").textContent=`${stat.r} of ${stat.n} right`;
+  await say((ok?"Correct. ":g.score===.5?"Partly right. ":"Not quite. ")+(fb?fb+" ":"")+(ok&&q[3].length===1?"":"The answer is "+q[3].join(", ")+"."));
+  if(on)setTimeout(ask,900)}
+function stop(){on=false;try{TTS&&TTS.cancel()}catch(e){}try{rec&&rec.abort()}catch(e){}const b=$("vcGo");if(b){b.innerHTML=`${I("play")}Start`;b.classList.remove("stop")}setUI("idle")}
+function draw(){const ok=!!SR&&!!TTS;
+  sec.innerHTML=`<div class="card vcard"><p class="hint">The phone reads each question out loud. Answer out loud, and it tells you if you got it right, then moves on. Works hands-free.</p>
+  ${ok?"":`<p class="vwarn">${I("warning")} This phone's browser can't listen. Try Chrome, or the home-screen app on Android. On iPhone, Safari usually works.</p>`}
+  <div class="vstate" id="vcState"></div><div class="vq" id="vcQ">Press Start when you're ready.</div><p class="vsaid" id="vcSaid"></p><div class="vans" id="vcA" hidden></div><p class="vscore" id="vcScore"></p>
+  <div class="vctl"><button class="btn" id="vcGo">${I("play")}Start</button><button class="btn ghost" id="vcMic" hidden>${I("microphone")}Answer</button><button class="btn ghost" id="vcSkip">${I("skip-forward")}Skip</button></div>
+  <p class="hint vnote">Difficulty follows your Study setting (${({easy:"Easy",medium:"Medium",hard:"Hard",all:"Mix"})[DIFF]||"Medium"}).${AIURL?" Close calls are double-checked by AI.":""}</p></div>`;setUI("idle");
+  $("vcGo").onclick=()=>{if(on){stop();return}on=true;$("vcGo").innerHTML=`${I("stop")}Stop`;$("vcGo").classList.add("stop");ask()};
+  $("vcSkip").onclick=()=>{if(!on){on=true;$("vcGo").innerHTML=`${I("stop")}Stop`;$("vcGo").classList.add("stop")}try{TTS.cancel()}catch(e){}try{rec&&rec.abort()}catch(e){}setTimeout(ask,200)};
+  $("vcMic").onclick=async()=>{$("vcMic").hidden=true;on=true;const heard=await listen();if(heard){cur=cur;/* regrade current */}stop();on=true;$("vcGo").innerHTML=`${I("stop")}Stop`;ask()}}
+function openVoice(){closeDrawer();studyStop();menu.classList.remove("on");document.querySelectorAll(".view").forEach(s=>s.classList.toggle("on",s===sec));view="voice";curMode="Spoken board";
+  try{sessionStorage.setItem("92gNav","voice")}catch(e){}$("where").textContent="Spoken board";stat={n:0,r:0};draw();window.scrollTo(0,0)}
+window.__openVoice=openVoice;
+/* hub card */
+new MutationObserver(()=>{const h=$("v-hub");if(h&&h.classList.contains("on")&&!h.querySelector("[data-vc]")){const g=h.querySelector(".hm-ms");if(g){g.insertAdjacentHTML("afterbegin",`<button data-vc="1">${I("microphone")}<b>Spoken board</b><span>Hands-free. Hear it, say it</span></button>`);g.querySelector("[data-vc]").onclick=openVoice}}}).observe($("v-hub"),{childList:true,attributes:true,attributeFilter:["class"]});
+/* stop talking when leaving */
+new MutationObserver(()=>{if(!sec.classList.contains("on")&&on)stop()}).observe(sec,{attributes:true,attributeFilter:["class"]});
+/* tab highlight */
+new MutationObserver(()=>{if(sec.classList.contains("on")){const b=$("tabbar").querySelector('[data-t="study"]');$("tabbar").querySelectorAll("button").forEach(x=>x.removeAttribute("aria-current"));b.setAttribute("aria-current","page")}}).observe(sec,{attributes:true,attributeFilter:["class"]});
+let nm=null;try{nm=sessionStorage.getItem("92gNav")}catch(e){}if(nm==="voice")openVoice();
+})()}catch(e){console.error("v79",e)}
+
+/* ===== v80: Beta (soft launch) - features only the admin sees until released ===== */
+try{(function(){
+/* Add a feature key here to soft-launch it; remove it to release to everyone. */
+const BETA=new Set(["voice","inter","push"]);
+window.__beta=k=>BETA.has(k);
+const chip='<em class="betachip">Beta</em>';
+function gate(){const adm=isAdmin();
+  const hub=$("v-hub");if(hub){[["voice","[data-vc]"],["inter",'[data-hm="inter"]']].forEach(([k,sel])=>{const b=hub.querySelector(sel);if(!b)return;if(BETA.has(k)){b.hidden=!adm;if(adm&&!b.querySelector(".betachip"))b.insertAdjacentHTML("beforeend",chip)}})}
+  const p=$("pmPush");if(p&&BETA.has("push")){p.hidden=!adm;const h=p.nextElementSibling;if(h&&h.classList.contains("pnh"))h.hidden=!adm;if(adm&&!p.querySelector(".betachip"))p.insertAdjacentHTML("beforeend",chip)}
+  if(!adm&&view==="voice"&&BETA.has("voice"))window.__goHome()}
+let gq=0;new MutationObserver(()=>{if(gq)return;gq=requestAnimationFrame(()=>{gq=0;gate()})}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:["class"]});
+gate();
+})()}catch(e){console.error("v80",e)}
+
 }</script>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 <style id="v70">
@@ -2184,4 +2337,37 @@ button.book{border:0;text-align:left;font:inherit;cursor:pointer;width:100%}
 .frow:active{transform:scale(.98)}.frow.off{opacity:.7}
 .frow[hidden]{display:none}
 </style>
+<style id="v77">
+#v-home .hm-h:not(.hm-on),#v-home .hm-ms{display:none}
+#gotoall{display:none!important}
+.updbox{display:none}
+#v-hub .hm-go{margin-top:4px}
+.emp{text-align:center;padding:18px 8px}.emp>i{font-size:40px;color:var(--acc)}.emp b{display:block;font:700 20px Oswald,sans-serif;margin:8px 0 4px}.emp .btn{margin-top:10px;width:100%}
+.upd2{background:#2a1f12;border:1px solid rgba(217,164,65,.4);border-radius:14px;padding:0 14px;margin:6px 0 14px;color:var(--on)}
+.upd2 summary{list-style:none;display:flex;align-items:center;gap:10px;min-height:50px;cursor:pointer}.upd2 summary::-webkit-details-marker{display:none}
+.upd2 summary i{font-size:22px;color:var(--gold)}.upd2 summary b{flex:1;font-size:15px}.upd2[open] summary .ph-caret-down{transform:rotate(180deg)}
+.upd2 p{margin:0 0 10px;font-size:14px}.upd2 a{color:#f2c14e;font-weight:700}
+.meta .ph-duotone{margin-right:4px;vertical-align:-.12em}
+.pm-list .pmi{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:0 14px;border-radius:14px;border:1px solid var(--line);background:#fff;color:var(--ink);font-weight:700;font-size:var(--t3);text-align:left}
+.pmi i:first-child{font-size:22px;color:var(--acc)}.pmi .ph-caret-right{margin-left:auto;color:var(--sub)}
+</style>
+<style id="v78">.pnh{margin:-2px 4px 4px;font-size:13px}</style>
+<style id="v79">
+.vcard{text-align:center}
+.vstate{display:inline-flex;align-items:center;gap:8px;padding:8px 16px;border-radius:999px;background:#f4efe7;margin:6px 0 12px;font-size:15px}
+.vstate i{font-size:22px;color:var(--sub)}
+.vstate[data-st=listen]{background:#fde2de}.vstate[data-st=listen] i{color:var(--acc);animation:vpulse 1s ease-in-out infinite}
+.vstate[data-st=ok]{background:#dff3d8}.vstate[data-st=ok] i{color:#2e7d32}.vstate[data-st=no] i{color:var(--acc)}.vstate[data-st=half]{background:#fbecc4}
+@keyframes vpulse{50%{transform:scale(1.25)}}
+.vq{font:700 22px/1.25 Oswald,sans-serif;margin:4px 0 10px}
+.vsaid{color:var(--sub);font-style:italic;min-height:1.2em}
+.vans{background:#f6f1ea;border-radius:12px;padding:12px;text-align:left;margin:8px 0}.vans small{display:block;color:var(--sub);margin-top:6px}.vans p{margin:6px 0 0}
+.vscore{font-weight:700;color:var(--sub)}
+.vctl{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.vctl #vcGo{grid-column:1/-1}.vctl .btn i{margin-right:6px}
+.btn.stop{background:#3a302a}
+.vctl #vcMic[hidden]+#vcSkip{grid-column:1/-1}
+.vwarn{background:#fbecc4;border-radius:12px;padding:10px;font-size:14px}
+</style>
+<style id="v80">.betachip{font-style:normal;font:700 10px "Source Sans 3",sans-serif;letter-spacing:.08em;text-transform:uppercase;background:#3d5a73;color:#fff;border-radius:999px;padding:2px 7px;margin-left:6px;align-self:flex-start}
+.hm-ms button .betachip{position:absolute;top:10px;right:10px;margin:0}.hm-ms button{position:relative}</style>
 </body></html>
