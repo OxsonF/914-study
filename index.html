@@ -1701,7 +1701,7 @@ insig=function(i,cls){let s=insig0(i,cls);s=s.split('fill="#f2c14e" stroke="#7a5
   if(i===0)s=s.replace(/<circle[^>]*\/>/,'<circle cx="20" cy="20" r="13" fill="none" stroke="url(#rkG)" stroke-width="2.5" stroke-dasharray="4 3"/><text x="20" y="24" text-anchor="middle" font-size="10" font-weight="700" fill="#f2c14e" font-family="Oswald,sans-serif">PVT</text>');
   return s};
 /* --- header crest --- */
-const mb=$("menubtn");if(mb)mb.innerHTML=`<img src="img/crest-sm.webp" alt="" width="40" height="51">`;
+
 /* --- splash (once per visit) --- */
 let seenSplash=false;try{seenSplash=sessionStorage.getItem("92gSplash")==="1";sessionStorage.setItem("92gSplash","1")}catch(e){}
 if(!seenSplash){const sp=document.createElement("div");sp.id="splash";sp.innerHTML=`<div class="sin"><img src="img/crest.webp" alt="914th QM Victory Is Served crest"><b>CONNELLY CREW</b><small>914TH QM · 92G BOARD PREP</small></div>`;document.body.appendChild(sp);
