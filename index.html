@@ -1945,6 +1945,37 @@ openDrawer=function(){openMenu()};
 $("mebtn").onclick=openMenu;
 })()}catch(e){console.error("v71",e)}
 
+/* ===== v73: titles, no header avatar, admin tools in Profile, library extras (All Questions, Forms, update badges) ===== */
+try{(function(){
+const I=n=>`<i class="ph-duotone ph-${n}" aria-hidden="true"></i>`;
+/* 1: one title per screen */
+const TT={home:"Connelly Crew",play:"Endless study",cards:"Flashcards",num:"Number drills",brd:"Board mode",squad:"Squad game",board:"Leaderboard",suggest:"Suggestions",study:"What to study",sheet:"Library",allq:"All questions",nco:"NCO dashboard",qb:"Question Builder",admin:"Admin",inter:"Interactive"};
+const setT=()=>{const on=document.querySelector(".view.on");if(!on)return;const t=TT[on.id.slice(2)];if(t&&$("where").textContent!==t)$("where").textContent=t};
+const to=new MutationObserver(setT);document.querySelectorAll(".view").forEach(s=>to.observe(s,{attributes:true,attributeFilter:["class"]}));to.observe($("where"),{childList:true,characterData:true,subtree:true});setT();
+/* 6: footer note */
+document.querySelectorAll("p").forEach(p=>{if(/^Every question shows its source/.test(p.textContent.trim()))p.hidden=true});
+/* 8: admin test tools into Profile */
+const om3=openMenu;openMenu=function(){om3();const a=mc.querySelector('[data-am="admin"]');if(a&&!$("pmTest")){a.insertAdjacentHTML("afterend",`<button id="pmTest">${I("sliders-horizontal")}Test panel (pop-ups, streaks)${I("caret-right")}</button>`);$("pmTest").onclick=()=>{menu.classList.remove("on");const p=$("admtp");if(p){p.hidden=false;$("admfab").setAttribute("aria-expanded","true")}}}};
+$("mebtn").onclick=openMenu;
+document.addEventListener("click",e=>{const p=$("admtp");if(p&&!p.hidden&&!p.contains(e.target)&&!e.target.closest("#pmTest"))p.hidden=true},true);
+/* library extras */
+let FORMS=null,UPD=null;
+const getJ=u=>fetch(u+"?t="+Math.floor(Date.now()/36e5),{cache:"no-store"}).then(r=>r.ok?r.json():null).catch(()=>null);
+const FALLBACK=[["DA Form 2028"],["DA Form 2062"],["DA Form 2404"],["DA Form 3032"],["DA Form 3034"],["DA Form 3161"],["DA Form 3234"],["DA Form 4552"],["DA Form 5913"],["DA Form 5914"],["DA Form 5988-E"],["DA Form 7454"],["DA Form 7455"],["DA Form 7589"],["DA Form 7800"],["DA Form 5560"],["DA Form 5560-1"],["DD Form 200"],["DD Form 362"],["DD Form 577"],["DD Form 1131"],["DD Form 1544"]];
+const formBook=f=>{const [n,t,file,date,url]=f,href=file||url,inner=`<b>${esc(n.replace(/ Form /," "))}</b><span class="t">${esc(t||"")}</span><span class="d">${esc(date||"")}</span>${href?`<span class="op">${I("file-text")}</span>`:""}`;
+  return href?`<a class="book bkg-frm" href="${esc(href)}" target="_blank" rel="noopener" title="Open ${esc(n)}">${inner}</a>`:`<div class="book nolink bkg-frm">${inner}<span class="d">Coming soon</span></div>`};
+const d0=drawDocs;drawDocs=function(){d0.apply(this,arguments);const el=$("docs");if(!el)return;
+  if(UPD&&UPD.items){el.querySelectorAll(".book").forEach(b=>{const n=(b.querySelector("b")||{}).textContent,u=UPD.items[n];if(u&&u.newer&&!b.querySelector(".upd"))b.insertAdjacentHTML("beforeend",`<span class="upd" title="Newer edition: ${esc(u.date||"")}">Update</span>`)})}
+  const h=el.querySelector("h2");
+  const crew=`<h3>Crew study guide</h3><p class="hint">Every question in the app with its answer and source.</p><div class="shelf"><button class="book bkg-crew" id="bkAllq"><b>All Questions</b><span class="t">${B.length} questions, answers and sources</span><span class="d">Connelly Crew</span><span class="op">${I("list-checks")}</span></button></div>`;
+  if(h)h.nextElementSibling.insertAdjacentHTML("afterend",crew);
+  const fl=(FORMS&&FORMS.forms)||FALLBACK;
+  el.insertAdjacentHTML("beforeend",`<h3>Forms</h3><p class="hint">Blank forms named in the questions and the manuals.</p><div class="shelf">${fl.map(formBook).join("")}</div>`+(UPD&&UPD.checked?`<p class="hint upchk">${I("arrows-clockwise")} Checked for new or updated manuals and forms: ${esc(UPD.checked)}</p>`:""));
+  const ab=$("bkAllq");if(ab)ab.onclick=()=>$("nav").querySelector('[data-m="allq"]').click()};
+Promise.all([getJ("forms.json"),getJ("updates.json")]).then(([f,u])=>{FORMS=f;UPD=u;if(view==="sheet")drawDocs()});
+if(view==="sheet")drawDocs();
+})()}catch(e){console.error("v73",e)}
+
 }</script>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 <style id="v70">
@@ -2090,5 +2121,15 @@ body:has(#who.on) #tabbar,body:has(#splash) #tabbar{display:none}
 .pm-set .dtog b{font-weight:700}.pm-set .dtog>span{font-size:22px;color:var(--acc);width:24px;text-align:center}
 .pm-set .dtog.on{border-color:var(--gold);background:#fbecc4}
 .pm-set .dadmp{background:#f6f1ea;color:var(--ink);border-radius:14px;padding:12px}
+</style>
+<style id="v73">
+.top .eyb,#mebtn{display:none!important}
+.hm-ms [data-go2=squad]{display:none}
+#admfab{display:none!important}
+.bkg-crew{--bk:linear-gradient(160deg,#c9962f,#7a5512)}
+.bkg-frm{--bk:linear-gradient(160deg,#3d5a73,#1f3346)}
+button.book{border:0;text-align:left;font:inherit;cursor:pointer;width:100%}
+.book .upd{position:absolute;top:6px;right:6px;background:#c62a1f;color:#fff;font:700 10px "Source Sans 3",sans-serif;letter-spacing:.06em;text-transform:uppercase;padding:2px 6px;border-radius:999px}
+.upchk{display:flex;align-items:center;gap:6px;margin-top:-6px}
 </style>
 </body></html>
