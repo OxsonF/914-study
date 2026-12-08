@@ -1750,7 +1750,7 @@ const ptNext=()=>{if(ptOn||!PQ.length)return;ptOn=true;const [n,i]=PQ.shift();pt
 const rkWatch=()=>{if(!ME)return;let seen={};try{seen=JSON.parse(LS.get("92gRkSeen","{}"))||{}}catch(e){}let ch=false;
   for(const n of ROSTER){if(!STATS[n])continue;const i=rIdx(rpOf(n));if(seen[n]===undefined){seen[n]=i;ch=true}else if(i>seen[n]){if(n!==ME)PQ.push([n,i]);seen[n]=i;ch=true}}
   if(ch)LS.set("92gRkSeen",JSON.stringify(seen));ptNext()};
-const pm0=paintMe;paintMe=function(){pm0();try{rkWatch()}catch(e){}};
+const pm0=paintMe;paintMe=function(){pm0();try{ib.hidden=!isAdmin();if(!isAdmin()&&view==="inter")nav.querySelector('[data-m="endless"]').click()}catch(e){}try{rkWatch()}catch(e){}};ib.hidden=!isAdmin();
 /* --- bookshelf manuals page --- */
 const GRPC=["bkg-core","bkg-tm","bkg-stp","bkg-oth"];
 docCard=function(d){const g=DOCGRP.findIndex(([,,f])=>f(d));const inner=`<b>${esc(d[0])}</b><span class="t">${esc(d[1])}</span><span class="d">${esc(d[2]||"")}</span>${d[3]?`<span class="op">${ICO("book-open")}</span>`:""}`;
@@ -1810,7 +1810,7 @@ function interQ(){IQ.done=false;const d=IQ.deck[IQ.k],c=$("icard");$("ictl").inn
     c.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{if(IQ.done)return;const ok=b.dataset.o===ans;c.querySelectorAll(".opt").forEach(x=>{if(x.dataset.o===ans)x.classList.add(ok||x!==b?"right":"missed");if(x===b&&!ok)x.classList.add("wrong")});const t=$("tape");t.style.animation="none";void t.offsetWidth;t.style.animation="";$("tl").textContent=ans;
       iDone(ok,`Answer: <b>${esc(ans)}</b>.${r[5]?" "+esc(r[5]):""}`,(r[7]||"")+(r[8]?", "+r[8]:""),d.i)});return}}
 window.__inter={interHub,deckOf,tempQs,distQs};
-try{if(sessionStorage.getItem("92gNav")==="inter")ib.click()}catch(e){}
+try{if(sessionStorage.getItem("92gNav")==="inter"&&isAdmin())ib.click()}catch(e){}
 try{renderOnline();if(view==="sheet")drawDocs()}catch(e){}
 })()}catch(e){console.error("v63",e)}
 
