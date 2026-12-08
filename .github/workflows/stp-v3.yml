@@ -1,0 +1,32 @@
+name: New STP PDFs (one time)
+on:
+  push:
+    paths: ['.github/workflows/stp-v3.yml']
+permissions:
+  contents: write
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download, join and check
+        run: |
+          set -e
+          dl() { curl -fsSL --retry 3 -o "$2" "https://drive.usercontent.google.com/download?id=$1&export=download&confirm=t"; }
+          dl 14XSsgPZViVpoNWJyDY-Uv5etxnWwzTMV s0; dl 13rO6LkQEuheF-UriISZUUnjbuYbt6c3I s1
+          cat s0 s1 > STP_10-92G_SL1.pdf
+          dl 1GBIwBWhwhcTqzOTWqxx-vIiZ2eJXzfWQ t0; dl 1R8m-5FZlD0qVC1wx8AN4H4VnM5gmHDJb t1; dl 1EME_4wrqCgllJiZ20h-8FG6-52bRfI9O t2
+          cat t0 t1 t2 > STP_10-92G_SL2-5.pdf
+          rm s0 s1 t0 t1 t2
+          echo "f6ba0ec74beb16deec70eb8bb618f25da887a4fefcbc7655afaba88334fc1943  STP_10-92G_SL1.pdf" > sums.txt
+          echo "707ac6b3061d84ff6109546544b89bde83b8c259f524b553e011990714c960c4  STP_10-92G_SL2-5.pdf" >> sums.txt
+          sha256sum -c sums.txt
+          rm sums.txt
+      - name: Commit PDFs
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git rm -q STP_10-92G.pdf STP_10-92G_2-5.pdf
+          git add STP_10-92G_SL1.pdf STP_10-92G_SL2-5.pdf
+          git commit -m "New STP PDFs (smaller, fast web view)"
+          git push
