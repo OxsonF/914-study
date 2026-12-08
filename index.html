@@ -435,7 +435,7 @@ td b{white-space:nowrap}
 <table class="stack"><thead><tr><th>What</th><th>Distance</th></tr></thead><tbody>
 <tr><td><b>Latrine to food service</b></td><td>At least 100 yards (90 m), downwind and downhill</td></tr>
 <tr><td><b>Latrine to water source</b></td><td>At least 100 ft (30 m)</td></tr>
-<tr><td><b>Latrine to unit border</b></td><td>Usually 30 yards (30 m)</td></tr>
+<tr><td><b>Latrine to unit border</b></td><td>At least 100 ft from the billeting area</td></tr>
 <tr><td><b>Garbage pit to kitchen</b></td><td>At least 90 ft (27 m)</td></tr>
 <tr><td><b>Garbage to water source</b></td><td>100 ft (30 m) per FM 4-25.12; 27 m per ATP 4-41 (2015)</td></tr>
 <tr><td><b>Food ops to latrines, waste</b></td><td>At least 300 ft (100 yd), uphill and upwind</td></tr>
@@ -787,6 +787,16 @@ PSG[75]=[5, 37, "However, the designated areas will be ⟦at least 50 feet from 
 ELAB[62]=["How far are latrines from the edge of the unit's living area?","ATP 4-25.12 says latrines are built at least 100 feet from the border of the unit billeting area, but still close enough for Soldiers to get to easily.","Latrine: 100 feet from the border."];
 const elBtn=i=>`<button class="goto elb" data-e="${i}">💡 Elaborate</button>`;
 const srcHtml=i=>{const t=srcOf(i);const p=psgOf(i);return (t?`<small class="src">📖 Source: ${esc(t)}</small>`:"")+`<div class="gorow">`+(p?`<button class="goto" data-i="${i}">Go to passage ›</button>`:"")+elBtn(i)+`</div>`};
+/* Heads up: places where the manuals word it differently or disagree (checked in the loaded manuals) */
+const CONFL=[[/Modern Burner Unit \(MBU\) weigh/i,"This is the original MBU. The newer MBU-V3 weighs 68 pounds fully fueled (39 pounds empty), per the same TM. Know which one your unit has."],
+[/^Latrines and toilets must be at least how far from the field food operation/i,"The manuals use different units here. TB MED 530 says 300 feet (100 yards). ATP 4-25.12 says 300 feet in para 5-42 but \"100 meters or more\" in para 2-69. 100 meters is about 330 feet. The app goes with 100 yards (300 feet)."],
+[/^How far must latrines be from any unit ground water source/i,"ATP 4-25.12 says 100 feet in para 5-42 and 30 meters in para 2-69. 30 meters is about 100 feet, so they agree."],
+[/^Minimum chlorine residual at the unit level/i,"1 ppm is the minimum. ATP 4-41 says to use 5 ppm when the medical authority directs it, and the FSC TM wants 5 ppm in FSC water. Same chlorine, different situations."],
+[/residual chlorine level\?|residual chlorine content/i,"This is just for FSC water. Drinking water at the unit level needs at least 1 ppm (ATP 4-41), or 5 ppm when the medical authority directs it."],
+[/^Hot-held food must stay at or above|received hot must be at/i,"TB MED 530 (the food code) says 135°F. ATP 4-25.12 still says food carried in insulated containers can be kept above 140°F, which is the older standard. The app goes with the food code: 135°F."],
+[/Food Sanitation Center \(FSC\) supports field kitchens/i,"The manuals disagree. ATP 4-41 para 5-28 says 800 Soldiers. ATP 4-41 para 2-38 and the FSC TM (TM 10-7360-211-13&P) say 400 troops. The app goes with 800 (para 5-28), but know both numbers."]];
+ELAB[7]=["How heavy is a fueled Modern Burner Unit (MBU)?","The MBU TM says a fully fueled MBU weighs about 58 pounds, so it takes two people to lift and move it safely.","58 lbs = 2 Soldiers."];
+const conflNotes=i=>{const r=B[i];if(!r)return[];return CONFL.filter(([re])=>re.test(r[2])).map(x=>x[1])};
 /* Name check: what people say at the unit vs. what the manuals say (verified in the loaded manuals) */
 const NAMES=[[/\bKP\b|kitchen police|kitchen patrol/i,"Lots of units say \"kitchen personnel\" for KP. The manuals spell it differently: AR 30-22 and ATP 4-41 say kitchen police, and TB MED 530 says Kitchen Patrol."],[/culinary specialist|food service specialist/i,"92Gs get called cooks at the unit. The manuals say culinary specialist, and some older wording, like ATP 4-41, still says food service specialist. They mean the same Soldier."],[/subsistence supply manager|\bSSM\b/i,"The subsistence supply manager (SSM) used to be called the troop issue subsistence officer. AR 30-22 notes the old name."]];
 const nameNotes=i=>{const r=B[i];if(!r)return[];const t=[r[2],...(r[3]||[]),r[5]||""].join(" ");return NAMES.filter(([re])=>re.test(t)).map(x=>x[1])};
@@ -795,7 +805,7 @@ function openElab(i,back){const r=B[i];if(!r)return;const ov=$("psgov"),e=elOf(i
   const p=psgOf(i),t=srcOf(i);
   $("psgcard").innerHTML=`<span class="tag">💡 Elaborate</span><h2>In plain words</h2><p class="elq">${esc(plain)}</p>
    <div class="ela"><b>The answer${r[3].length>1?"s":""}</b><ul>${r[3].map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>
-   <h3 class="elh">Why it's right</h3><p class="elw">${esc(why)}</p>${nameNotes(i).map(n=>`<div class="eltip elname"><b>📛 Name check</b><span>${esc(n)}</span></div>`).join("")}
+   <h3 class="elh">Why it's right</h3><p class="elw">${esc(why)}</p>${conflNotes(i).map(n=>`<div class="eltip elname elconf"><b>⚖️ Heads up: the manuals differ</b><span>${esc(n)}</span></div>`).join("")}${nameNotes(i).map(n=>`<div class="eltip elname"><b>📛 Name check</b><span>${esc(n)}</span></div>`).join("")}
    ${e&&r[5]&&!why.includes(r[5].slice(0,25))?`<p class="hint">Note: ${esc(r[5])}</p>`:""}
    ${tip?`<div class="eltip"><b>🧠 Remember it</b><span>${esc(tip)}</span></div>`:""}
    ${t?`<p class="hint">📖 ${esc(t)}</p>`:""}
