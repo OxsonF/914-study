@@ -38,10 +38,13 @@ button{font:inherit;cursor:pointer;color:inherit}button:focus-visible,input:focu
 .crest img{width:40px;height:auto;display:block;filter:drop-shadow(0 2px 3px rgba(0,0,0,.45))}
 #menubtn.crest{padding:0;background:transparent;border:0}
 /* splash */
-#splash{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:radial-gradient(70% 55% at 50% 40%,#3a2418,#120d0a 70%);transition:opacity .5s ease,visibility .5s}
+#splash{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:#120d0a;transition:opacity .5s ease,visibility .5s;overflow:hidden}
+#splash::before{content:"";position:absolute;inset:-20%;background:radial-gradient(closest-side at 50% 45%,rgba(255,110,30,.55),rgba(200,40,20,.28) 45%,rgba(18,13,10,0) 100%);animation:sglow 1.6s ease-out both}
+@keyframes sglow{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
+#splash .sin{position:relative}
 #splash.off{opacity:0;visibility:hidden}
 #splash .sin{text-align:center;color:#f6e7c8}
-#splash img{width:min(62vw,300px);height:auto;animation:spl 1.1s cubic-bezier(.2,1.4,.4,1) both;filter:drop-shadow(0 10px 30px rgba(255,90,20,.35))}
+#splash img{width:min(62vw,300px);height:auto;animation:spl 1.1s cubic-bezier(.2,1.4,.4,1) both}
 #splash b{display:block;margin-top:14px;font:700 clamp(26px,8vw,38px) Oswald,Impact,sans-serif;letter-spacing:.08em;animation:sup .6s .35s both}
 #splash small{display:block;font:600 13px "Source Sans 3",sans-serif;letter-spacing:.22em;color:#f2b04e;animation:sup .6s .5s both}
 @keyframes spl{from{opacity:0;transform:scale(.6) rotate(-6deg)}to{opacity:1;transform:none}}
