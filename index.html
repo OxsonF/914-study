@@ -1987,6 +1987,31 @@ const d1=drawDocs;drawDocs=function(){d1.apply(this,arguments);const el=$("docs"
 fetch("updates.json?t="+Math.floor(Date.now()/36e5),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{U=j;if(view==="sheet")drawDocs()}).catch(()=>{});
 })()}catch(e){console.error("v74",e)}
 
+/* ===== v75: forms live in one folder on the library shelf ===== */
+try{(function(){
+const I=n=>`<i class="ph-duotone ph-${n}" aria-hidden="true"></i>`;
+const ov=document.createElement("div");ov.className="overlay";ov.id="formsov";ov.innerHTML=`<div class="card fcard"></div>`;document.body.appendChild(ov);
+const fc=ov.firstChild;ov.onclick=e=>{if(e.target===ov)ov.classList.remove("on")};
+let LIST=[];
+function openForms(){fc.innerHTML=`<div class="fhd">${I("folder-open")}<div><span class="tag">Library</span><h2>Forms</h2><p class="hint">${LIST.length} blank forms named in the questions and manuals. Tap one to open it.</p></div></div>
+  <input class="fsrch" id="fsrch" type="search" placeholder="Search forms (number or name)" autocomplete="off">
+  <div class="flist" id="flist">${LIST.map(f=>f.href?`<a class="frow" href="${esc(f.href)}" target="_blank" rel="noopener"><b>${esc(f.n)}</b><span>${esc(f.t)}</span><small>${esc(f.d)}</small>${I("file-text")}</a>`:`<div class="frow off"><b>${esc(f.n)}</b><span>${esc(f.t)}</span><small>${esc(f.d)}</small></div>`).join("")}</div>
+  <div class="ctl"><button class="btn ghost" id="fx">Close</button></div>`;
+  $("fx").onclick=()=>ov.classList.remove("on");
+  $("fsrch").oninput=e=>{const q=e.target.value.trim().toLowerCase().replace(/\s+/g," ");fc.querySelectorAll(".frow").forEach(r=>{r.hidden=q&&!r.textContent.toLowerCase().replace(/\s+/g," ").includes(q)})};
+  ov.classList.add("on");ov.scrollTop=0}
+const d2=drawDocs;drawDocs=function(){d2.apply(this,arguments);const el=$("docs");if(!el)return;
+  const h=[...el.querySelectorAll("h3")].find(x=>x.textContent.trim()==="Forms");if(!h)return;
+  const shelf=h.nextElementSibling&&h.nextElementSibling.classList.contains("shelf")?h.nextElementSibling:h.nextElementSibling&&h.nextElementSibling.nextElementSibling;
+  if(shelf){LIST=[...shelf.querySelectorAll(".book")].map(b=>{const ds=[...b.querySelectorAll(".d")].map(x=>x.textContent);return{n:(b.querySelector("b")||{}).textContent||"",t:(b.querySelector(".t")||{}).textContent||"",d:ds.filter(Boolean).join(" · "),href:b.getAttribute("href")}});LIST.forEach(f=>f.n=f.n.replace(/^(DA|DD) /,"$1 Form "));
+    if(h.nextElementSibling!==shelf)h.nextElementSibling.remove();shelf.remove()}
+  h.remove();
+  const ab=$("bkAllq");if(ab&&!$("bkForms")){ab.insertAdjacentHTML("afterend",`<button class="book folder" id="bkForms"><b>Forms</b><span class="t">${LIST.length} blank forms: DA and DD</span><span class="d">Tap to open the folder</span><span class="op">${I("folder-open")}</span></button>`);
+    const sh=ab.closest(".shelf");const hh=sh&&sh.previousElementSibling,h3=hh&&hh.previousElementSibling;if(h3&&h3.tagName==="H3")h3.textContent="Study guide and forms";if(hh&&hh.tagName==="P")hh.textContent="All the questions, plus every blank form named in them."}
+  const fb=$("bkForms");if(fb)fb.onclick=openForms};
+if(view==="sheet")drawDocs();
+})()}catch(e){console.error("v75",e)}
+
 }</script>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 <style id="v70">
@@ -2147,5 +2172,18 @@ button.book{border:0;text-align:left;font:inherit;cursor:pointer;width:100%}
 .updbox{display:flex;gap:12px;background:#2a1f12;border:1px solid rgba(217,164,65,.45);border-radius:16px;padding:14px;margin:8px 0 18px;color:var(--on)}
 .updbox>i{font-size:26px;color:var(--gold);flex:none}
 .updbox b{font:700 17px Oswald,sans-serif}.updbox p{margin:6px 0 0;font-size:15px}.updbox a{color:#f2c14e;font-weight:700}
+</style>
+<style id="v75">
+.book.folder{--bk:linear-gradient(170deg,#e2c37f,#b88c3c);color:#3a2a10;border-radius:3px 10px 8px 8px;box-shadow:0 4px 8px rgba(0,0,0,.35);margin-top:10px;overflow:visible}
+.book.folder::before{left:0;right:auto;top:-10px;width:46%;height:12px;border-radius:6px 8px 0 0;background:#e2c37f}
+.book.folder .op{color:#7a5512}
+#formsov .fcard{width:min(640px,100%);padding:18px}
+.fhd{display:flex;gap:12px;align-items:flex-start}.fhd>i{font-size:34px;color:#b88c3c;margin-top:4px}.fhd h2{margin:4px 0 2px}.fhd .hint{margin:0}
+.fsrch{width:100%;min-height:46px;margin:14px 0 10px;padding:0 14px;border-radius:12px;border:1px solid var(--line);font:inherit;font-size:16px;background:#fff;color:var(--ink)}
+.flist{display:grid;gap:6px}
+.frow{display:grid;grid-template-columns:auto 1fr auto;grid-template-areas:"n n i" "t t i" "d d i";column-gap:10px;align-items:center;padding:10px 12px;border-radius:12px;background:#f6f1ea;color:var(--ink);text-decoration:none}
+.frow b{grid-area:n;font:700 16px Oswald,sans-serif}.frow span{grid-area:t;font-size:14px}.frow small{grid-area:d;font-size:12px;color:var(--sub)}.frow i{grid-area:i;font-size:22px;color:var(--acc)}
+.frow:active{transform:scale(.98)}.frow.off{opacity:.7}
+.frow[hidden]{display:none}
 </style>
 </body></html>
