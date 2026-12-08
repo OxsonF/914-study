@@ -1,0 +1,25 @@
+name: Fetch gear photos (one time)
+on:
+  push:
+    paths: [".github/workflows/photos.yml"]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  get:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          mkdir -p img/real
+          get(){ curl -fsSL -A "Mozilla/5.0" "https://d1ldvf68ux039x.cloudfront.net/thumbs/photos/$2/$1/1000w_q95.jpg" -o "img/real/$3.jpg"; file "img/real/$3.jpg"; }
+          get 2500427 1604 mkt_whole
+          get 2500432 1604 mkt_inside
+          get 2500424 1604 mbu_carry
+          get 7080875 2203 ck_whole
+          get 7080872 2203 ck_inside
+          get 2052720 1507 ak_whole
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add img/real
+          git diff --cached --quiet || (git commit -m "Add DVIDS gear photos (public domain) for review" && git pull --rebase && git push)
