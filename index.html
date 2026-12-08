@@ -1475,8 +1475,8 @@ function drawDuel(){if(!DU){dc.innerHTML="<p>Challenge ended.</p><div class='ctl
   if(DU.state==="declined"||DU.state==="cancelled"||DU.state==="left"){dc.innerHTML=head+`<h2 style="text-align:center">${DU.state==="declined"?esc(opn)+" declined.":DU.state==="left"?(DU.leaver===ME?"You left the challenge.":esc(DU.leaver||opn)+" left the challenge."):"Challenge cancelled."}</h2><div class="ctl"><button class="btn" id="dclose2">Close</button></div>`;$("dclose2").onclick=closeDuel;return}
   if(DU.state==="done"){const won=DU.win===me;recDuel(duelId,won);dc.innerHTML=head+`<div class="done"><div class="big">${won?"🥇":"🍳"}</div><h2>${won?"You won!":esc(opn)+" wins."}</h2><p>${ms} to ${os}</p></div><div class="ctl"><button class="btn" id="dre">Rematch</button><button class="btn ghost" id="dclose2">Close</button></div>`;$("dclose2").onclick=closeDuel;$("dre").onclick=()=>{closeDuel();challenge(opn)};return}
   const qn=DU.q,Q=DU.qs[qn%DU.qs.length],lock=DU.lock||{},res=DU.rw;
-  let body=`<span class="tag">Question ${qn+1}</span>${DU.qt?'<div class="tbar"><i id="dqb" style="width:100%"></i></div>':""}<h2>${esc(Q.q)}</h2>`+Q.o.map((o,k)=>{let c="opt";if(res&&k===Q.ok)c+=" right";if(myWrong&&myWrong.q===qn&&myWrong.k===k)c+=" wrong";return `<button class="${c}" data-k="${k}"${(res||lock[me])?" disabled":""}><span class="box"></span><span>${esc(o)}</span></button>`}).join("");
-  if(res)body+=`<div class="fb"><b>${res==="time"?"Time's up.":res==="none"?"You both missed it.":res===me?"You got it! +1":esc(opn)+" got it first."}</b>Answer: ${esc(Q.o[Q.ok])}${srcHtml(Q.i)}</div>`;
+  let body=`<span class="tag">Question ${qn+1}</span><h2>${esc(Q.q)}</h2>`+Q.o.map((o,k)=>{let c="opt";if(res&&k===Q.ok)c+=" right";if(myWrong&&myWrong.q===qn&&myWrong.k===k)c+=" wrong";return `<button class="${c}" data-k="${k}"${(res||lock[me])?" disabled":""}><span class="box"></span><span>${esc(o)}</span></button>`}).join("");
+  if(res)body+=`<div class="fb"><b>${res==="time"?"Time's up.":res==="none"?"You both missed it.":res===me?"You got it! +1":esc(opn)+" got it first."}</b>Answer: ${esc(Q.o[Q.ok])}${srcOf(Q.i)?`<small class="src">📖 Source: ${esc(srcOf(Q.i))}</small>`:""}</div>`;
   else if(lock[me])body+=`<div class="fb"><b>Locked out.</b>Wrong answer. Waiting on ${esc(opn)}…</div>`;
   else if(lock[op])body+=`<div class="fb"><b>${esc(opn)} missed it.</b>Your shot.</div>`;
   dc.innerHTML=head+`<div class="card ticket" style="margin-top:8px">${body}</div><div class="ctl"><button class="btn ghost" id="dleave">Leave challenge</button></div>`;
@@ -1487,7 +1487,7 @@ function duelAnswer(k,qn,me,Q){const good=k===Q.ok;let applied=false;
   duelRef.transaction(d=>{applied=false;if(!d||d.state!=="active"||d.q!==qn||d.rw||(d.lock&&d.lock[me]))return;applied=true;
     if(good){d["s"+me]=(d["s"+me]||0)+1;d.rw=me;if(d["s"+me]>=WIN){d.state="done";d.win=me}}else{d.lock=d.lock||{};d.lock[me]=true;if(d.lock.a&&d.lock.b)d.rw="none"}return d})
   .then(r=>{if(r.committed&&applied){sfx(good?"ok":"bad");if(!good){myWrong={q:qn,k};drawDuel()}recordAnswer(good);trackQ(Q.i,good)}}).catch(()=>{})}
-function duelTick(){const b=$("dqb");if(!DU||DU.state!=="active"||!DU.qt)return;const qn=DU.q,rem=DU.qt+DT*1000-(Date.now()+dOff);
+function duelTick(){return;const b=$("dqb");if(!DU||DU.state!=="active"||!DU.qt)return;const qn=DU.q,rem=DU.qt+DT*1000-(Date.now()+dOff);
   if(b){b.style.width=(DU.rw?0:Math.max(0,Math.min(1,rem/(DT*1000)))*100)+"%";b.style.background=rem<3000?"#c0392b":""}
   if(!DU.rw&&rem<=0&&dFired!==qn){dFired=qn;duelRef.transaction(d=>{if(!d||d.state!=="active"||d.q!==qn||d.rw)return;d.rw="time";return d}).catch(()=>{})}}
 
@@ -1515,13 +1515,12 @@ function brdPick(n){const ids=B.map((_,i)=>i).filter(i=>B[i]&&B[i][3]&&B[i][3].l
 function brdStart(){clearInterval(BR.tick);BR.on=false;const el=$("brdcard");
   el.innerHTML=`<span class="tag">🎖️ Board mode</span><h2>Mock promotion board</h2><p class="hint">The board asks mixed questions from every manual, easy to hard. Like a real board, you won't find out if you're right until the end. Then you get your score, what you missed and where to read up.</p>
    <div class="brdset"><label>How many questions<div class="brdseg" id="brdn">${["10","20","30"].map(x=>`<button data-v="${x}" aria-pressed="${BR.n===x}">${x}</button>`).join("")}</div></label>
-   <label>Time per question<div class="brdseg" id="brdt">${[["30","30 sec"],["45","45 sec"],["60","1 min"],["0","No limit"]].map(([v,t])=>`<button data-v="${v}" aria-pressed="${BR.t===v}">${t}</button>`).join("")}</div></label></div>
-   <p class="hint" style="margin-top:12px">Pass mark is 70%. Stand tall, sound off, and take your time reading each question.</p>`;
+</div>
+   <p class="hint" style="margin-top:12px">Pass mark is 70%. No clock. Take your time and read each question carefully.</p>`;
   $("brdctl").innerHTML=`<button class="btn" id="brdgo">Report to the board</button>`;
   el.querySelectorAll("#brdn button").forEach(b=>b.onclick=()=>{BR.n=b.dataset.v;LS.set("92gBrdN",BR.n);brdStart()});
-  el.querySelectorAll("#brdt button").forEach(b=>b.onclick=()=>{BR.t=b.dataset.v;LS.set("92gBrdT",BR.t);brdStart()});
   $("brdgo").onclick=()=>{BR.qs=brdPick(+BR.n);BR.k=0;BR.ans=[];BR.on=true;studyStart();brdQ()}}
-function brdQ(){const d=BR.qs[BR.k];if(!d){brdEnd();return}BR.sel=new Set();const lim=+BR.t;BR.dead=lim?Date.now()+lim*1000:0;const mem=BRDM[BR.k%BRDM.length];
+function brdQ(){const d=BR.qs[BR.k];if(!d){brdEnd();return}BR.sel=new Set();const lim=0;BR.dead=0;const mem=BRDM[BR.k%BRDM.length];
   const draw=()=>{const el=$("brdcard");
     el.innerHTML=`<span class="tag">🎖️ Question ${BR.k+1} of ${BR.qs.length}</span>${d.ty==="multi"?'<span class="tag all">Select all that apply</span>':""}
      <div class="brdwho"><span class="av s">🎖️</span><span><b>${mem[0]}</b> · ${mem[1]} asks:</span></div><h2>${esc(d.q)}</h2>
@@ -1541,8 +1540,7 @@ function brdEnd(){BR.on=false;clearInterval(BR.tick);const n=BR.ans.length,r=BR.
   const miss=BR.ans.filter(a=>!a.ok);
   $("brdcard").innerHTML=`<span class="tag">🎖️ Board results</span><div class="brdscore">${pct}%</div><span class="brdpass" style="background:${pass?"#2e7d32":"#b3261e"}">${pass?"GO: you passed the board":"NO GO: below 70%"}</span>
    <p class="hint" style="margin-top:10px">${r} of ${n} right.</p><h3>By topic</h3><div class="brdtop">${Object.entries(top).sort((a,b)=>a[1][0]/a[1][1]-b[1][0]/b[1][1]).map(([t,[x,y]])=>`<span>${esc(t)}</span><b>${x}/${y}</b>`).join("")}</div>
-   ${miss.length?`<h3>What you missed</h3><ul class="rvl">${miss.map(a=>`<li class="w"><div class="rq">❌ ${esc(a.d.q)}</div><div class="ry">You: ${a.to&&!a.p.length?"ran out of time":esc(a.p.join("; ")||"(no answer)")}</div><div class="ra"><b>Answer:</b> ${esc(a.d.opts.filter(o=>o.ok).map(o=>o.t).join("; "))}</div><div class="hint" style="font-size:13px;margin:2px 0 0">${esc(srcOf(a.d.id))}</div>${elBtn(a.d.id)}</li>`).join("")}</ul>`:`<p>Perfect board. Nothing missed.</p>`}`;
-  $("brdcard").querySelectorAll("[data-e]").forEach(b=>b.onclick=()=>openElab(+b.dataset.e));
+   ${miss.length?`<h3>What you missed</h3><ul class="rvl">${miss.map(a=>`<li class="w"><div class="rq">❌ ${esc(a.d.q)}</div><div class="ry">You: ${a.to&&!a.p.length?"ran out of time":esc(a.p.join("; ")||"(no answer)")}</div><div class="ra"><b>Answer:</b> ${esc(a.d.opts.filter(o=>o.ok).map(o=>o.t).join("; "))}</div><div class="hint" style="font-size:13px;margin:2px 0 0">${esc(srcOf(a.d.id))}</div></li>`).join("")}</ul>`:`<p>Perfect board. Nothing missed.</p>`}`;
   $("brdctl").innerHTML=`<button class="btn" id="brdag">Sit another board</button>`;$("brdag").onclick=brdStart;window.scrollTo(0,0)}
 
 /* ---------- Navigation ---------- */
