@@ -1,0 +1,24 @@
+name: Unit crest v2 (one time)
+on:
+  push:
+    paths: ['.github/workflows/crest-v66.yml']
+permissions:
+  contents: write
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download and unpack
+        run: |
+          set -e
+          curl -fsSL --retry 3 -o pack.tgz "https://drive.usercontent.google.com/download?id=1Ta-_AYPVn4_7aeydjtQlP-w26Lh70Rz2&export=download&confirm=t"
+          echo "f2a213a1158b18737badb5793290298e2f09b505c3bc9c708e175cb054bd7b56  pack.tgz" | sha256sum -c -
+          tar xzf pack.tgz && rm pack.tgz
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add img
+          git commit -m "Unit crest from the new picture, no fill"
+          git push
