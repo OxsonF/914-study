@@ -1924,6 +1924,25 @@ if(!nm||nm==="home"||(nm==="endless"&&!op))goHome();
 paintGoal();syncV();
 })()}catch(e){console.error("v70",e)}
 
+/* ===== v71: no side drawer; settings + admin tools live in Profile ===== */
+try{(function(){
+const I=n=>`<i class="ph-duotone ph-${n}" aria-hidden="true"></i>`;
+const hold=document.createElement("div");hold.hidden=true;document.body.appendChild(hold);
+const MV=["dsnd","dinst","dinstp","dadm","dadmp"].map(id=>$(id)).filter(Boolean);
+const om2=openMenu;
+openMenu=function(){MV.forEach(n=>hold.appendChild(n));om2();if(!ME)return;
+  const pm=$("pmMore");if(pm)pm.remove();
+  const box=document.createElement("div");box.className="pm-list";
+  const adm=isAdmin()?[["board","trophy","Leaderboard"],["nco","chart-bar","NCO dashboard"],["qb","flask","Question Builder"],["admin","wrench","Admin"]]:[];
+  box.innerHTML=`<div class="pm-h">Settings</div><div class="pm-set"></div>`+(adm.length?`<div class="pm-h">Admin tools</div>`+adm.map(([m,ic,t])=>`<button data-am="${m}">${I(ic)}${t}${I("caret-right")}</button>`).join(""):"");
+  const ref=mc.querySelector(".pm-list");(ref||mc.querySelector(".dtwrap")||mc.firstChild).after(box);
+  const st=box.querySelector(".pm-set");MV.forEach(n=>st.appendChild(n));
+  paintAdmBtn();paintSnd();$("dadmp").hidden=true;$("dinstp").hidden=true;
+  box.querySelectorAll("[data-am]").forEach(b=>b.onclick=()=>{menu.classList.remove("on");const n=$("nav").querySelector(`[data-m="${b.dataset.am}"]`);if(n)n.click()})};
+openDrawer=function(){openMenu()};
+$("mebtn").onclick=openMenu;
+})()}catch(e){console.error("v71",e)}
+
 }</script>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 <style id="v70">
@@ -2060,5 +2079,14 @@ body:has(#who.on) #tabbar,body:has(#splash) #tabbar{display:none}
 .pm-list{display:grid;gap:8px;margin:14px 0 6px}
 .pm-list button{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:0 14px;border-radius:14px;border:1px solid var(--line);background:#fff;color:var(--ink);font-weight:700;font-size:var(--t3);text-align:left}
 .pm-list button i:first-child{font-size:22px;color:var(--acc)}.pm-list button .ph-caret-right{margin-left:auto;color:var(--sub)}
+</style>
+<style id="v71">
+#drawer,#scrim{display:none!important}
+.pm-h{font:700 12px "Source Sans 3",sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--sub);margin:8px 2px 0}
+.pm-set{display:grid;gap:8px}
+.pm-set .dtog{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:0 14px;border-radius:14px;border:1px solid var(--line);background:#fff;color:var(--ink);font-size:var(--t3);text-align:left}
+.pm-set .dtog b{font-weight:700}.pm-set .dtog>span{font-size:22px;color:var(--acc);width:24px;text-align:center}
+.pm-set .dtog.on{border-color:var(--gold);background:#fbecc4}
+.pm-set .dadmp{background:#f6f1ea;color:var(--ink);border-radius:14px;padding:12px}
 </style>
 </body></html>
