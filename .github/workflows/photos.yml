@@ -19,6 +19,9 @@ jobs:
           get 7080875 2203 ck_whole
           get 7080872 2203 ck_inside
           get 2052720 1507 ak_whole
+          get 7372842 2208 mtrcs
+          get 9362319 2510 water_test
+          get 4374194 1805 handwash
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add img/real
