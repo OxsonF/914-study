@@ -1100,7 +1100,10 @@ document.querySelectorAll(".go").forEach(b=>b.onclick=()=>{$("v-"+b.dataset.go).
 setInterval(()=>{if(S.on&&Date.now()-S.last>60000)studyStop(S.last+60000);drawClock()},1000);
 setInterval(()=>{checkpoint();flush()},60000);
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")studyStop()});
-function recordAnswer(ok,diff){studyAnswer();if(diff&&SESS[diff]){SESS[diff][1]++;if(ok)SESS[diff][0]++}if(!ME||!FB)return;const u={answered:INC(1),correct:INC(ok?1:0),last:TS()};u[`week/${wkKey()}/answered`]=INC(1);u[`week/${wkKey()}/correct`]=INC(ok?1:0);
+/* Score saving. Features add steps with ANS_PRE.push / ANS_POST.push instead of wrapping recordAnswer. */
+const ANS_PRE=[],ANS_POST=[];
+function recordAnswer(ok,diff){ANS_PRE.forEach(f=>{try{f(ok,diff)}catch(e){console.error("answer hook",e)}});const r=saveAnswer(ok,diff);ANS_POST.forEach(f=>{try{f(ok,diff)}catch(e){console.error("answer hook",e)}});return r}
+function saveAnswer(ok,diff){studyAnswer();if(diff&&SESS[diff]){SESS[diff][1]++;if(ok)SESS[diff][0]++}if(!ME||!FB)return;const u={answered:INC(1),correct:INC(ok?1:0),last:TS()};u[`week/${wkKey()}/answered`]=INC(1);u[`week/${wkKey()}/correct`]=INC(ok?1:0);
   if(ok){const s=STATS[ME]=STATS[ME]||{},old=rpOf(ME),nw=old+1;u.rp=s.rp!=null?INC(1):nw;s.rp=nw;s.correct=(s.correct||0)+1;if(rIdx(nw)>rIdx(old))setTimeout(()=>rankPop(rIdx(nw)),popT&&$("wok").classList.contains("on")?3000:300);paintMe()}if(diff){u[`byDiff/${diff}/answered`]=INC(1);u[`byDiff/${diff}/correct`]=INC(ok?1:0)}fbReady().then(db=>db.ref("stats/"+ME).update(u)).catch(()=>{})}
 
 /* ---------- Presence ---------- */
@@ -1848,7 +1851,8 @@ const GOAL=20,dkey=d=>{d=d||new Date();return d.getFullYear()+"-"+String(d.getMo
 const DK=()=>"92gDaily"+(ME?"_"+ME:"");
 const dget=()=>{try{return JSON.parse(localStorage.getItem(DK())||"{}")}catch(e){return{}}};
 const day=()=>{const r=dget(),t=dkey(),y=dkey(new Date(Date.now()-864e5));return{n:r.d===t?r.n||0:0,s:(r.last===t||r.last===y)?r.s||0:0}};
-const ra0=recordAnswer;recordAnswer=function(ok,diff){try{const r=dget(),t=dkey(),y=dkey(new Date(Date.now()-864e5));if(r.last!==t){r.s=r.last===y?(r.s||0)+1:1;r.last=t}if(r.d!==t){r.d=t;r.n=0}r.n=(r.n||0)+1;localStorage.setItem(DK(),JSON.stringify(r))}catch(e){}paintGoal();return ra0.apply(this,arguments)};
+/* daily goal + streak counter, updated before the answer is saved */
+ANS_PRE.push(()=>{const r=dget(),t=dkey(),y=dkey(new Date(Date.now()-864e5));if(r.last!==t){r.s=r.last===y?(r.s||0)+1:1;r.last=t}if(r.d!==t){r.d=t;r.n=0}r.n=(r.n||0)+1;localStorage.setItem(DK(),JSON.stringify(r));paintGoal()});
 /* ---------- header ---------- */
 const top=document.querySelector("header.top"),hd=top.querySelector(":scope>div"),WH=$("where");
 hd.innerHTML=`<img class="hcrest" src="img/crest-sm.webp" alt=""><div class="ttl"><p class="eyb">Connelly Crew</p><h1></h1></div>`;
@@ -2091,7 +2095,7 @@ const dayNum=()=>{const d=new Date();return String(d.getFullYear()*10000+(d.getM
 window.__push={row:pushRow,toggle:togglePush};
 $("mebtn").onclick=openMenu;
 /* tell the daily reminder you already studied today */
-let tagged="";const ra1=recordAnswer;recordAnswer=function(){const r=ra1.apply(this,arguments);try{const d=dayNum();if(OS&&ME&&tagged!==d&&OS.User.PushSubscription.optedIn){tagged=d;OS.User.addTag("last",d)}}catch(e){}return r};
+let tagged="";ANS_POST.push(()=>{const d=dayNum();if(OS&&ME&&tagged!==d&&OS.User.PushSubscription.optedIn){tagged=d;OS.User.addTag("last",d)}});
 })()}catch(e){console.error("v78",e)}
 
 /* v79 spoken board removed (froze the app) */
@@ -2337,7 +2341,8 @@ let dailyDone=false;async function daily(){if(dailyDone||!FB||!isAdmin())return;
 setTimeout(daily,8000);setInterval(daily,3600e3);
 /* each phone keeps a copy of its own player's answer counts, and puts back answers that never reached the server */
 const MK=()=>"92gMine_"+ME,getM=()=>{try{return JSON.parse(localStorage.getItem(MK())||"null")}catch(e){return null}},putM=m=>{try{localStorage.setItem(MK(),JSON.stringify(m))}catch(e){}};
-const rec0=recordAnswer;recordAnswer=function(ok){const r=rec0.apply(this,arguments);try{if(ME&&!ADMTESTW){const m=getM()||{answered:0,correct:0};m.answered=(m.answered||0)+1;if(ok)m.correct=(m.correct||0)+1;m.at=Date.now();putM(m)}}catch(e){}return r};
+/* phone copy of this soldier's totals, counted before the save so the stats sync can't count it twice */
+ANS_PRE.push(ok=>{if(ME&&!ADMTESTW){const m=getM()||{answered:0,correct:0};m.answered=(m.answered||0)+1;if(ok)m.correct=(m.correct||0)+1;m.at=Date.now();putM(m)}});
 let healed=false;async function heal(){if(healed||!FB||!ME)return;const srv=STATS[ME];if(!Object.keys(STATS).length)return;healed=true;const m=getM();const s=srv||{};
   if(!m){putM({answered:s.answered||0,correct:s.correct||0,at:0});return}
   try{const db=await fbReady();const rs=(await db.ref("meta/reset").once("value")).val()||{};const rt=Math.max(rs._all||0,rs[ME]||0);
