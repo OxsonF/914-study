@@ -2562,7 +2562,7 @@ document.addEventListener("pm:open",()=>{try{lastAdm=isAdmin();const dt=mc.query
 /* ===== v87: Ask the manuals (Beta, admin only) ===== */
 try{(function(){
 const AIK="92gAskUrl";
-const aiUrl=()=>{try{return localStorage.getItem(AIK)||""}catch(e){return""}};
+const AIDEF="https://ask-92g.oxsonfede.workers.dev";const aiUrl=()=>{try{return localStorage.getItem(AIK)||AIDEF}catch(e){return AIDEF}};
 /* one searchable list of passages, duplicates removed */
 let IDX=null;const STOP=new Set(("a an the of to in on for and or is are be by at what how when where which who whom with from as it its this that do does did must should can could will would your you after before into than then there many much long far often what's whats any each per may might shall need needs needed used use using get gets go goes").split(" "));
 /* light stemming so "cooks"/"cook", "temperatures"/"temperature", "heating"/"heat" match */
@@ -2592,23 +2592,56 @@ function search(q,k){const wantGloss=/stand for|abbreviat|acronym|\bmean(s|ing)?
 window.__askSearch=(q,k)=>search(q,k);
 const docName=d=>(DOCS[d]||["Manual"])[0];
 const hl=t=>esc(t).replace(/⟦/g,"<mark>").replace(/⟧/g,"</mark>");
-/* page */
-let sec=$("v-ask");if(!sec){sec=document.createElement("section");sec.className="view";sec.id="v-ask";sec.innerHTML=`<div class="card askc"><span class="tag">Beta · only you see this</span><h2>Ask the manuals</h2><p class="hint">Ask in plain words. Answers come only from the manual passages loaded in the app, with the page to check.</p><textarea class="inp" id="askq" rows="3" placeholder="e.g. How long can food sit in the danger zone?"></textarea><button class="btn go" id="askgo">Ask</button><div id="askout"></div><details class="askset"><summary>AI answer setup</summary><p class="hint">Without this, you still get the best matching passages. Paste the web address of your Cloudflare worker to also get a short written answer.</p><input class="inp" id="askurl" placeholder="https://ask-92g.yourname.workers.dev"><button class="btn sm ghost" id="askurls">Save</button></details></div>`;
+/* ---- question bank index: soldiers ask the same things the bank already answers ---- */
+let QIX=null,tmr=0;function qbuild(){if(QIX)return QIX;const L=[];B.forEach((q,i)=>{if(!q||!q[2])return;const ans=(q[3]||[]).join(" ");const el=(elOf(i)||[])[1]||q[5]||"";L.push({i,q:q[2],w:tok(q[2]+" "+q[2]+" "+ans+" "+el)})});
+  const df={};L.forEach(x=>new Set(x.w).forEach(w=>df[w]=(df[w]||0)+1));QIX={L,df,N:L.length,avg:L.reduce((a,x)=>a+x.w.length,0)/Math.max(1,L.length)};return QIX}
+function qsearch(q,k){const {L,df,N,avg}=qbuild();let qq=q.replace(/\bchicken|turkey|duck\b/gi,"poultry").replace(/\b(burger|hamburger)\b/gi,"ground beef").replace(/\btemp\b/gi,"temperature").replace(/\bsit(ting)? out\b/gi,"danger zone time").replace(/\bleft ?out\b/gi,"danger zone time").replace(/((?:[A-Z][\w,–&-]*\s+){1,7})\(([A-Z][A-Z0-9&-]+s?)\)/g,"$2");const qt=[...new Set(tok(qq))];if(!qt.length)return[];
+  const pre=q.trim().toLowerCase();const qw0=q.toLowerCase().replace(/[^a-z0-9° ]/g," ").split(/\s+/).filter(Boolean);
+  return L.map(x=>{let s=0,hit=0;const tf={};x.w.forEach(w=>tf[w]=(tf[w]||0)+1);qt.forEach(w=>{let f=tf[w]||0;
+      if(!f&&w.length>=3){for(const k in tf)if(k.startsWith(w)){f=tf[k];break}} /* typing in progress: "temp" finds "temperature" */
+      if(!f)return;hit++;const d=df[w]||1;s+=Math.log(1+(N-d+.5)/(d+.5))*f*2.2/(f+1.2*(.25+.75*x.w.length/avg))});
+    s*=0.4+0.6*hit/qt.length;if(x.q.toLowerCase().includes(pre))s+=3;
+    const ql=" "+x.q.toLowerCase().replace(/[^a-z0-9° ]/g," ")+" ";for(let n=0;n+1<qw0.length;n++)if(ql.includes(" "+qw0[n]+" "+qw0[n+1]))s+=2.5; /* exact phrases like "hot holding" */
+    return [s,x]}).filter(x=>x[0]>0.5).sort((a,b)=>b[0]-a[0]).slice(0,k||6).map(x=>x[1])}
+window.__askQ=(q,k)=>qsearch(q,k).map(x=>({q:x.q,ans:ansOf(x.i),el:((elOf(x.i)||[])[1]||B[x.i][5]||"")+" "+ansOf(x.i)}));
+const COMMON=["How long can food sit in the danger zone?","Cooling times for cooked food","Minimum cooking temperature for poultry","FSC sink water temperatures","How far must latrines be from the kitchen?","When must you wash your hands?","How many Soldiers can the MKT feed?","What does DFAC stand for?"];
+const ansOf=i=>{const q=B[i];return (q[3]||[]).join(q[1]==="multi"?" · ":" – ")};
+/* ---- page ---- */
+let sec=$("v-ask");if(!sec){sec=document.createElement("section");sec.className="view";sec.id="v-ask";
+  sec.innerHTML=`<div class="card askc"><span class="tag">Beta · only you see this</span><h2>Ask the manuals</h2>
+   <div class="askbox"><i class="ph-duotone ph-magnifying-glass" aria-hidden="true"></i><input id="askq" type="search" autocomplete="off" enterkeyhint="search" placeholder="Ask anything, e.g. danger zone temperature"><button id="askx" aria-label="Clear" hidden>×</button></div>
+   <div id="asksug" class="asksug" role="listbox"></div>
+   <button class="btn go" id="askgo">Ask</button>
+   <div id="askout"></div></div>`;
   const v=$("v-sheet");v.parentNode.insertBefore(sec,v.nextSibling)}
-window.__showAsk=()=>{if(!isAdmin())return;setView("ask","Ask the manuals");$("askurl").value=aiUrl();setTimeout(()=>$("askq").focus(),50)};
-$("askurls").onclick=()=>{try{localStorage.setItem(AIK,$("askurl").value.trim())}catch(e){}$("askurls").textContent="Saved";setTimeout(()=>$("askurls").textContent="Save",1500)};
-async function ask(){const q=$("askq").value.trim(),o=$("askout");if(q.length<3)return;const hits=search(q,4);
-  if(!hits.length){o.innerHTML=`<p class="hint">Nothing in the loaded passages matches that. Try other words, or open the manual in the Library.</p>`;return}
-  const cards=hits.map((p,i)=>`<div class="askp"><div class="askh"><b>[${i+1}] ${esc(docName(p.d))}</b><small>page ${p.pg}${p.tag?" · "+esc(p.tag):""}</small></div><p>${hl(p.t)}</p>${psgLink(DOCS[p.d]||[],p.pg)}</div>`).join("");
-  const u=aiUrl();o.innerHTML=(u?`<div class="aska" id="aska"><span class="spin"></span> Reading the passages…</div>`:"")+`<h4 class="bsub">Matching passages</h4>`+cards;
-  if(!u)return;
-  try{const ctl=new AbortController();const tm=setTimeout(()=>ctl.abort(),25000);
-    const r=await fetch(u,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({q,passages:hits.map((p,i)=>({n:i+1,src:docName(p.d)+", page "+p.pg,text:p.t.replace(/[⟦⟧]/g,"")}))}),signal:ctl.signal});clearTimeout(tm);
-    const j=await r.json();const a=$("aska");if(!a)return;
-    if(!r.ok||!j.answer)throw new Error(j.error||("HTTP "+r.status));
-    a.innerHTML=`<b>Answer</b><p>${esc(j.answer).replace(/\[(\d)\]/g,"<sup>[$1]</sup>").replace(/\n/g,"<br>")}</p><small>Check the numbered passages below before you rely on it.</small>`}
-  catch(e){const a=$("aska");if(a)a.innerHTML=`<small>The AI answer didn't come back (${esc(String(e.message||e).slice(0,80))}). The passages below are still from the manuals.</small>`}}
-$("askgo").onclick=ask;$("askq").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();ask()}});
+window.__showAsk=()=>{if(!isAdmin())return;setView("ask","Ask the manuals");reset();setTimeout(()=>$("askq").focus(),50)};
+const Q=$("askq"),SG=$("asksug"),OUT=$("askout");let seq=0;
+function common(){SG.innerHTML=`<div class="askh2">Common questions</div>`+COMMON.map(c=>`<button class="askchip" data-c="${esc(c)}">${esc(c)}</button>`).join("");SG.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{Q.value=b.dataset.c;ask()})}
+function reset(){seq++;OUT.innerHTML="";$("askx").hidden=!Q.value;if(!Q.value.trim())common()}
+function suggest(){const v=Q.value;$("askx").hidden=!v;seq++;OUT.innerHTML="";if(v.trim().length<2){common();return}
+  const hits=qsearch(v,6);SG.innerHTML=hits.length?hits.map(h=>`<button class="asks" data-i="${h.i}"><i class="ph-duotone ph-question" aria-hidden="true"></i><span>${esc(h.q)}</span></button>`).join(""):`<p class="hint" style="margin:6px 2px">No saved question matches yet. Tap Ask for an AI answer from the manuals.</p>`;
+  SG.querySelectorAll("[data-i]").forEach(b=>b.onclick=()=>showQ(+b.dataset.i))}
+function psgCard(p,n){return `<div class="askp"><div class="askh"><b>${n?`[${n}] `:""}${esc(docName(p[0]))}</b><small>page ${p[1]}</small></div><p>${hl(p[2])}</p>${psgLink(DOCS[p[0]]||[],p[1])}</div>`}
+function showQ(i){seq++;const q=B[i],p=psgOf(i),el=(elOf(i)||[])[1]||q[5]||"";SG.innerHTML="";Q.value=q[2];$("askx").hidden=false;
+  OUT.innerHTML=`<div class="aska ok"><span class="askk">Answer</span><h3>${esc(ansOf(i))}</h3>${el?`<p>${esc(el)}</p>`:""}<small>${esc(q[7]||"")}${q[8]?", "+esc(q[8]):""} · from the crew question bank</small></div>`+(p?`<h4 class="bsub">In the manual</h4>`+psgCard(p):"")}
+async function ask(){clearTimeout(tmr);const v=Q.value.trim();if(v.length<3)return;const my=++seq;SG.innerHTML="";Q.blur();
+  const qh=qsearch(v,3),ph=[];const seen=new Set(),add=p=>{if(!p)return;const k=p[0]+"|"+p[2].replace(/[⟦⟧]/g,"").slice(0,120);if(seen.has(k))return;seen.add(k);ph.push(p)};
+  qh.forEach(h=>add(psgOf(h.i)));search(v,5).forEach(x=>add([x.d,x.pg,x.t]));const P=ph.slice(0,5);
+  const best=qh[0];
+  OUT.innerHTML=`<div class="aska" id="aska"><span class="askk">Answer</span><p><span class="spin"></span> Reading the manuals…</p></div>`+
+    (best?`<h4 class="bsub">Closest saved question</h4><button class="asks big" data-i="${best.i}"><i class="ph-duotone ph-question" aria-hidden="true"></i><span>${esc(best.q)}<b>${esc(ansOf(best.i))}</b></span></button>`:"")+
+    (P.length?`<h4 class="bsub">Manual passages</h4>`+P.map((p,n)=>psgCard(p,n+1)).join(""):"");
+  OUT.querySelectorAll("[data-i]").forEach(b=>b.onclick=()=>showQ(+b.dataset.i));
+  const A=()=>my===seq&&$("aska");
+  if(!P.length){if(A())A().innerHTML=`<span class="askk">Answer</span><p>Nothing in the loaded manuals matches that. Try other words.</p>`;return}
+  try{const ctl=new AbortController();const tm=setTimeout(()=>ctl.abort(),20000);
+    const r=await fetch(aiUrl(),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({q:v,passages:P.map((p,n)=>({n:n+1,src:docName(p[0])+", page "+p[1],text:p[2].replace(/[⟦⟧]/g,"")}))}),signal:ctl.signal});clearTimeout(tm);
+    const j=await r.json();if(!A())return;if(!r.ok||!j.answer)throw new Error(j.error||("HTTP "+r.status));
+    A().innerHTML=`<span class="askk">Answer</span><p class="aia">${esc(j.answer).replace(/\[(\d)\]/g,"<sup>[$1]</sup>")}</p><small>AI answer from the passages below. Check the page before you rely on it.</small>`}
+  catch(e){if(A())A().innerHTML=`<span class="askk">Answer</span><p>The AI answer didn't come back. The saved question and passages below are straight from the manuals.</p>`}}
+Q.addEventListener("input",()=>{clearTimeout(tmr);tmr=setTimeout(suggest,120)});
+Q.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();ask()}});
+$("askx").onclick=()=>{Q.value="";reset();Q.focus()};$("askgo").onclick=ask;common();
 /* Library entry, admin only */
 function entry(){const docs=$("docs");if(!docs)return;let c=$("askent");if(!isAdmin()){if(c)c.remove();return}
   if(!c){c=document.createElement("button");c.id="askent";c.className="askent";c.innerHTML=`<i class="ph-duotone ph-magnifying-glass" aria-hidden="true"></i><div><b>Ask the manuals</b><small>Type a question, get the passage and page</small></div><em>Beta</em>`;c.onclick=window.__showAsk;docs.parentNode.insertBefore(c,docs)}}
@@ -2974,5 +3007,13 @@ html.rf,html.rf body{background:#120d0a!important}
 .aska{margin:14px 0 4px;padding:14px;border-radius:14px;background:#f4f9f5;box-shadow:inset 0 0 0 1px #cfe6d5}.aska p{margin:6px 0;line-height:1.5}.aska small{color:var(--sub)}
 .aska .spin{display:inline-block;width:14px;height:14px;border:2px solid #b8862a;border-right-color:transparent;border-radius:50%;animation:askspin .8s linear infinite;vertical-align:-2px;margin-right:6px}@keyframes askspin{to{transform:rotate(360deg)}}
 .askset{margin-top:16px}.askset summary{cursor:pointer;color:var(--sub);font-size:14px}.askset .inp{width:100%;margin:6px 0}
+.askbox{display:flex;align-items:center;gap:10px;margin:10px 0 0;padding:0 12px;border-radius:14px;background:#fff;box-shadow:0 0 0 1.5px var(--line)}.askbox:focus-within{box-shadow:0 0 0 2px #d8a440}
+.askbox>i{font-size:20px;color:#b8862a}.askbox input{flex:1;min-width:0;border:0;outline:0;background:none;font:500 17px "Source Sans 3",sans-serif;padding:14px 0;color:var(--ink)}.askbox input::-webkit-search-cancel-button{display:none}
+#askx{all:unset;cursor:pointer;font-size:24px;line-height:1;color:var(--sub);padding:4px 6px}
+.asksug{margin:8px 0 10px}.askh2{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--sub);margin:6px 2px 8px}
+.askchip{all:unset;display:inline-block;cursor:pointer;margin:0 6px 8px 0;padding:8px 12px;border-radius:999px;background:#fbf0d6;color:#6b4c0e;font-size:14px;font-weight:600}
+.asks{all:unset;box-sizing:border-box;display:flex;gap:10px;align-items:flex-start;width:100%;cursor:pointer;padding:11px 6px;border-top:1px solid var(--line);font-size:15px;line-height:1.35}.asks:first-child{border-top:0}.asks>i{color:#b8862a;font-size:18px;margin-top:1px}.asks:active{background:rgba(0,0,0,.04)}
+.asks.big{border:0;border-radius:12px;background:#fff;box-shadow:0 0 0 1px var(--line);padding:12px}.asks b{display:block;margin-top:4px;color:#2f7d43}
+.aska .askk{display:block;font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#2f7d43}.aska h3{margin:4px 0 6px;font:700 22px Oswald,sans-serif}.aska .aia{font-size:16px}
 </style>
 </body></html>
