@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-skin="castiron"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en" data-skin="castiron"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><script>try{if(sessionStorage.getItem("92gRf"))document.documentElement.classList.add("rf")}catch(e){}</script>
 <title>Connelly Crew 92G</title>
 <link rel="manifest" href="manifest.json?v=83"><meta name="theme-color" content="#1d1a14"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Connelly Crew"><link rel="icon" href="img/icon-192.png?v=83" type="image/png"><link rel="apple-touch-icon" id="ati" sizes="180x180" href="apple-touch-icon.png?v=83">
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
@@ -1648,7 +1648,9 @@ function duelTick(){return;const b=$("dqb");if(!DU||DU.state!=="active"||!DU.qt)
 /* ---------- Study & sources ---------- */
 function docCard(d){return `<div class="doc${d[4]?"":" x"}"><b>${esc(d[0])}</b><div class="t">${esc(d[1])}</div><div class="d">${esc(d[2]||"")}${d[5]?(d[2]?" · ":"")+esc(d[5]):""}</div>${d[3]?`<a href="${d[3]}" target="_blank" rel="noopener">Open PDF ↗</a>`:""}</div>`}
 const DOCGRP=[["Cook's Core Four","The four main references for Army food service.",d=>["TB MED 530","AR 30-22","DA Pam 30-22","ATP 4-41"].includes(d[0])],["Equipment TMs","Technical manuals for the field kitchens and burners.",d=>/^TM /.test(d[0])],["STPs","Soldier's Manuals and Trainer's Guides for MOS 92G.",d=>/^STP /.test(d[0])],["Other references","",d=>d[0]!=="Board study list"]];
-function drawDocs(){const used=new Set();$("docs").innerHTML=`<h2>Manuals in the app</h2><p class="hint">The manuals the questions, passages and explanations come from.</p>`+DOCGRP.map(([t,h,f])=>{const L=DOCS.filter(d=>!used.has(d)&&f(d));L.forEach(d=>used.add(d));return L.length?`<h3>${t}</h3>${h?`<p class="hint">${h}</p>`:""}<div class="docs">${L.map(docCard).join("")}</div>`:""}).join("")}
+/* Library list. drawShelf builds the manual shelves; features add steps with DOCS_POST.push instead of wrapping drawDocs. */
+const DOCS_POST=[];let drawShelf=function(){const used=new Set();$("docs").innerHTML=`<h2>Manuals in the app</h2><p class="hint">The manuals the questions, passages and explanations come from.</p>`+DOCGRP.map(([t,h,f])=>{const L=DOCS.filter(d=>!used.has(d)&&f(d));L.forEach(d=>used.add(d));return L.length?`<h3>${t}</h3>${h?`<p class="hint">${h}</p>`:""}<div class="docs">${L.map(docCard).join("")}</div>`:""}).join("")};
+function drawDocs(){drawShelf();DOCS_POST.forEach(f=>{try{f()}catch(e){console.error("library step",e)}})}
 let qrF="all",qrS="",qrD="all";
 function drawQrev(){const el=$("qrev");const docs=[...new Set(B.map((r,i)=>r[0]==="cust"?"Crew suggestion":(r[7]||"")))].filter(Boolean);
   const sorted=docs.sort((a,b)=>{const ia=DOCS.findIndex(d=>d[0]===a),ib=DOCS.findIndex(d=>d[0]===b);return(ia<0?99:ia)-(ib<0?99:ib)});
@@ -1730,8 +1732,8 @@ insig=function(i,cls){let s=insig0(i,cls);s=s.split('fill="#f2c14e" stroke="#7a5
 
 /* --- splash (once per visit) --- */
 let seenSplash=false;try{seenSplash=sessionStorage.getItem("92gSplash")==="1";sessionStorage.setItem("92gSplash","1")}catch(e){}
-if(!seenSplash){const sp=document.createElement("div");sp.id="splash";sp.innerHTML=`<div class="sin"><img src="img/crest.webp" alt="914th QM Victory Is Served crest"><b>CONNELLY CREW</b><small>914TH QM · 92G BOARD PREP</small></div>`;document.body.appendChild(sp);
-  const kill=()=>{sp.classList.add("off");setTimeout(()=>sp.remove(),600)};setTimeout(kill,1700);sp.onclick=kill}
+if(!seenSplash){const sp=document.createElement("div");sp.id="splash";sp.innerHTML=`<div class="sin"><img src="img/crest.webp" alt="914th QM Victory Is Served crest"><b>CONNELLY CREW</b><small>914TH QM · 92G BOARD PREP</small></div>`;if(document.documentElement.classList.contains("rf")){sp.classList.add("still");try{sessionStorage.removeItem("92gRf")}catch(e){}}document.body.appendChild(sp);
+  const kill=()=>{sp.classList.add("off");setTimeout(()=>{sp.remove();document.documentElement.classList.remove("rf")},600)};setTimeout(kill,1700);sp.onclick=kill}
 /* --- nav: remove Challenge, icons, mission cards, Interactive --- */
 const nav=$("nav"),dl=nav.querySelector('[data-m="duel"]');if(dl)dl.remove();
 const NI={endless:"repeat",cards:"cards",num:"hash",brd:"medal",squad:"users-three",inter:"hand-tap",board:"trophy",suggest:"lightbulb",study:"crosshair",sheet:"books",allq:"list-checks",nco:"chart-bar",qb:"flask",admin:"wrench"};
@@ -1781,7 +1783,7 @@ const pm0=paintMe;paintMe=function(){pm0();try{ib.hidden=!isAdmin();if(!isAdmin(
 const GRPC=["bkg-core","bkg-tm","bkg-stp","bkg-oth"];
 docCard=function(d){const g=DOCGRP.findIndex(([,,f])=>f(d));const inner=`<b>${esc(d[0])}</b><span class="t">${esc(d[1])}</span><span class="d">${esc(d[2]||"")}</span>${d[3]?`<span class="op">${ICO("book-open")}</span>`:""}`;
   return d[3]?`<a class="book ${GRPC[g]||"bkg-oth"}" href="${d[3]}" target="_blank" rel="noopener" title="Open ${esc(d[0])}">${inner}</a>`:`<div class="book nolink ${GRPC[g]||"bkg-oth"}">${inner}</div>`};
-drawDocs=function(){const used=new Set();$("docs").innerHTML=`<h2>Manuals in the app</h2><p class="hint">Tap a manual to open it.</p>`+DOCGRP.map(([t,h,f])=>{const L=DOCS.filter(d=>!used.has(d)&&f(d));L.forEach(d=>used.add(d));return L.length?`<h3>${t}</h3>${h?`<p class="hint">${h}</p>`:""}<div class="shelf">${L.map(docCard).join("")}</div>`:""}).join("")};
+drawShelf=function(){const used=new Set();$("docs").innerHTML=`<h2>Manuals in the app</h2><p class="hint">Tap a manual to open it.</p>`+DOCGRP.map(([t,h,f])=>{const L=DOCS.filter(d=>!used.has(d)&&f(d));L.forEach(d=>used.add(d));return L.length?`<h3>${t}</h3>${h?`<p class="hint">${h}</p>`:""}<div class="shelf">${L.map(docCard).join("")}</div>`:""}).join("")};
 /* ===== Interactive mode ===== */
 const sec=document.createElement("section");sec.className="view";sec.id="v-inter";sec.innerHTML=`<div class="card ticket" id="icard" aria-live="polite"></div><div class="ctl" id="ictl"></div>`;$("v-squad").after(sec);
 const AKTM="TM 10-7360-230-13&P",MBUTM="TM 10-7310-281-13&P";
@@ -1970,14 +1972,14 @@ const getJ=u=>fetch(u+"?t="+Math.floor(Date.now()/36e5),{cache:"no-store"}).then
 const FALLBACK=[["DA Form 2028"],["DA Form 2062"],["DA Form 2404"],["DA Form 3032"],["DA Form 3034"],["DA Form 3161"],["DA Form 3234"],["DA Form 4552"],["DA Form 5913"],["DA Form 5914"],["DA Form 5988-E"],["DA Form 7454"],["DA Form 7455"],["DA Form 7589"],["DA Form 7800"],["DA Form 5560"],["DA Form 5560-1"],["DD Form 200"],["DD Form 362"],["DD Form 577"],["DD Form 1131"],["DD Form 1544"]];
 const formBook=f=>{const [n,t,file,date,url]=f,href=file||url,inner=`<b>${esc(n.replace(/ Form /," "))}</b><span class="t">${esc(t||"")}</span><span class="d">${esc(date||"")}</span>${href?`<span class="op">${I("file-text")}</span>`:""}`;
   return href?`<a class="book bkg-frm" href="${esc(href)}" target="_blank" rel="noopener" title="Open ${esc(n)}">${inner}</a>`:`<div class="book nolink bkg-frm">${inner}<span class="d">Coming soon</span></div>`};
-const d0=drawDocs;drawDocs=function(){d0.apply(this,arguments);const el=$("docs");if(!el)return;
+DOCS_POST.push(function(){const el=$("docs");if(!el)return;
   if(UPD&&UPD.items){el.querySelectorAll(".book").forEach(b=>{const n=(b.querySelector("b")||{}).textContent,u=UPD.items[n];if(u&&u.newer&&!b.querySelector(".upd"))b.insertAdjacentHTML("beforeend",`<span class="upd" title="Newer edition: ${esc(u.date||"")}">Update</span>`)})}
   const h=el.querySelector("h2");
   const crew=`<h3>Crew study guide</h3><p class="hint">Every question in the app with its answer and source.</p><div class="shelf"><button class="book bkg-crew" id="bkAllq"><b>All Questions</b><span class="t">${B.length} questions, answers and sources</span><span class="d">Connelly Crew</span><span class="op">${I("list-checks")}</span></button></div>`;
   if(h)h.nextElementSibling.insertAdjacentHTML("afterend",crew);
   const fl=(FORMS&&FORMS.forms)||FALLBACK;
   el.insertAdjacentHTML("beforeend",`<h3>Forms</h3><p class="hint">Blank forms named in the questions and the manuals.</p><div class="shelf">${fl.map(formBook).join("")}</div>`+(UPD&&UPD.checked?`<p class="hint upchk">${I("arrows-clockwise")} Checked for new or updated manuals and forms: ${esc(UPD.checked)}</p>`:""));
-  const ab=$("bkAllq");if(ab)ab.onclick=()=>$("nav").querySelector('[data-m="allq"]').click()};
+  const ab=$("bkAllq");if(ab)ab.onclick=()=>$("nav").querySelector('[data-m="allq"]').click()});
 Promise.all([getJ("forms.json"),getJ("updates.json")]).then(([f,u])=>{FORMS=f;UPD=u;if(view==="sheet")drawDocs()});
 if(view==="sheet")drawDocs();
 })()}catch(e){console.error("v73",e)}
@@ -1986,10 +1988,10 @@ if(view==="sheet")drawDocs();
 try{(function(){
 const I=n=>`<i class="ph-duotone ph-${n}" aria-hidden="true"></i>`;
 let U=null;
-const d1=drawDocs;drawDocs=function(){d1.apply(this,arguments);const el=$("docs");if(!el)return;el.querySelectorAll(".bkg-frm.nolink").forEach(b=>{const s=[...b.querySelectorAll(".d")].pop();if(s&&/controlled/i.test(b.textContent))s.textContent="Ask your FOS"});if(!U||!U.items)return;
+DOCS_POST.push(function(){const el=$("docs");if(!el)return;el.querySelectorAll(".bkg-frm.nolink").forEach(b=>{const s=[...b.querySelectorAll(".d")].pop();if(s&&/controlled/i.test(b.textContent))s.textContent="Ask your FOS"});if(!U||!U.items)return;
   const L=Object.entries(U.items).filter(([,v])=>v&&v.newer);if(!L.length||el.querySelector(".updbox"))return;
   const h=`<div class="updbox">${I("bell")}<div><b>Newer editions found</b>${L.map(([n,v])=>`<p><a href="${esc(v.url)}" target="_blank" rel="noopener">${esc(n)}</a>: dated ${esc(v.date||"?")}.${v.note?" "+esc(v.note.replace(/^SS:\s*/,"")):""}${v.where&&/aesip/.test(v.where)?" CAC needed to download (AESIP).":""}</p>`).join("")}<p class="hint">The app still uses the older edition until Fede updates it.</p></div></div>`;
-  const first=el.querySelector("h2");(first&&first.nextElementSibling||first).insertAdjacentHTML("afterend",h)};
+  const first=el.querySelector("h2");(first&&first.nextElementSibling||first).insertAdjacentHTML("afterend",h)});
 fetch("updates.json?t="+Math.floor(Date.now()/36e5),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{U=j;if(view==="sheet")drawDocs()}).catch(()=>{});
 })()}catch(e){console.error("v74",e)}
 
@@ -2006,7 +2008,7 @@ function openForms(){fc.innerHTML=`<div class="fhd">${I("folder-open")}<div><spa
   $("fx").onclick=()=>ov.classList.remove("on");
   $("fsrch").oninput=e=>{const q=e.target.value.trim().toLowerCase().replace(/\s+/g," ");fc.querySelectorAll(".frow").forEach(r=>{r.hidden=q&&!r.textContent.toLowerCase().replace(/\s+/g," ").includes(q)})};
   ov.classList.add("on");ov.scrollTop=0}
-const d2=drawDocs;drawDocs=function(){d2.apply(this,arguments);const el=$("docs");if(!el)return;
+DOCS_POST.push(function(){const el=$("docs");if(!el)return;
   const h=[...el.querySelectorAll("h3")].find(x=>x.textContent.trim()==="Forms");if(!h)return;
   const shelf=h.nextElementSibling&&h.nextElementSibling.classList.contains("shelf")?h.nextElementSibling:h.nextElementSibling&&h.nextElementSibling.nextElementSibling;
   if(shelf){LIST=[...shelf.querySelectorAll(".book")].map(b=>{const ds=[...b.querySelectorAll(".d")].map(x=>x.textContent);return{n:(b.querySelector("b")||{}).textContent||"",t:(b.querySelector(".t")||{}).textContent||"",d:ds.filter(Boolean).join(" · "),href:b.getAttribute("href")}});LIST.forEach(f=>f.n=f.n.replace(/^(DA|DD) /,"$1 Form "));
@@ -2014,7 +2016,7 @@ const d2=drawDocs;drawDocs=function(){d2.apply(this,arguments);const el=$("docs"
   h.remove();
   const ab=$("bkAllq");if(ab&&!$("bkForms")){ab.insertAdjacentHTML("afterend",`<button class="book folder" id="bkForms"><b>Forms</b><span class="t">${LIST.length} blank forms: DA and DD</span><span class="d">Tap to open the folder</span><span class="op">${I("folder-open")}</span></button>`);
     const sh=ab.closest(".shelf");const hh=sh&&sh.previousElementSibling,h3=hh&&hh.previousElementSibling;if(h3&&h3.tagName==="H3")h3.textContent="Study guide and forms";if(hh&&hh.tagName==="P")hh.textContent="All the questions, plus every blank form named in them."}
-  const fb=$("bkForms");if(fb)fb.onclick=openForms};
+  const fb=$("bkForms");if(fb)fb.onclick=openForms});
 if(view==="sheet")drawDocs();
 })()}catch(e){console.error("v75",e)}
 
@@ -2060,13 +2062,13 @@ function tidy(){const on=document.querySelector(".view.on");if(!on)return;const 
 let tq=0;new MutationObserver(()=>{if(tq)return;tq=requestAnimationFrame(()=>{tq=0;tidy()})}).observe(document.body,{childList:true,subtree:true});
 /* 1, 5, 6: library */
 let U=null;
-const d3=drawDocs;drawDocs=function(){d3.apply(this,arguments);const el=$("docs");if(!el)return;
+DOCS_POST.push(function(){const el=$("docs");if(!el)return;
   const h=el.querySelector("h2");if(h&&/Manuals in the app/.test(h.textContent)){h.hidden=true;const p=h.nextElementSibling;if(p&&p.tagName==="P"&&/Tap a manual/.test(p.textContent))p.hidden=true}
   const old=el.querySelector(".updbox");if(old)old.remove();
   const L=U&&U.items?Object.entries(U.items).filter(([,v])=>v&&v.newer):[];
   if(L.length&&!el.querySelector(".upd2")){const ck=el.querySelector(".upchk");
     const html=`<details class="upd2"><summary>${I("bell")}<b>${L.length} manual${L.length>1?"s have":" has"} a newer edition</b>${I("caret-down")}</summary>${L.map(([n,v])=>{let note=(v.note||"").replace(/^SS:\s*/,"");const m=note.match(/supersedes .*? dated ([^,.]+)/);if(m)note=`Replaces the ${m[1]} edition the app uses.`;return `<p><a href="${esc(v.url)}" target="_blank" rel="noopener">${esc(n)}</a>, ${esc(v.date||"")}. ${esc(note)}${v.where&&/aesip/.test(v.where)?" Needs a CAC to download.":""}</p>`}).join("")}<p class="hint">The app keeps using the older edition until Fede swaps it in.</p></details>`;
-    if(ck)ck.insertAdjacentHTML("beforebegin",html);else el.insertAdjacentHTML("beforeend",html)}};
+    if(ck)ck.insertAdjacentHTML("beforebegin",html);else el.insertAdjacentHTML("beforeend",html)}});
 fetch("updates.json?t="+Math.floor(Date.now()/36e5),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{U=j;if(view==="sheet")drawDocs()}).catch(()=>{});
 let nm=null;try{nm=sessionStorage.getItem("92gNav")}catch(e){}
 if(nm==="hub")showHub();
@@ -2547,8 +2549,8 @@ fix();let q=0;new MutationObserver(()=>{if(q)return;q=requestAnimationFrame(()=>
 
 /* ===== v86c: Refresh shows the crest splash then lands on Home; Profile stays current ===== */
 try{(function(){
-const rb=$("rfbtn");if(rb){const old=rb.onclick;rb.onclick=function(){try{sessionStorage.removeItem("92gSplash");sessionStorage.setItem("92gNav","home");sessionStorage.removeItem("92gOpen")}catch(e){}
-  try{menu.classList.remove("on");if(!$("splash")){const sp=document.createElement("div");sp.id="splash";sp.innerHTML=`<div class="sin"><img src="img/crest.webp" alt="914th QM Victory Is Served crest"><b>CONNELLY CREW</b><small>914TH QM · 92G BOARD PREP</small></div>`;document.body.appendChild(sp)}}catch(e){}
+const rb=$("rfbtn");if(rb){const old=rb.onclick;rb.onclick=function(){try{sessionStorage.removeItem("92gSplash");sessionStorage.setItem("92gRf","1");sessionStorage.setItem("92gNav","home");sessionStorage.removeItem("92gOpen")}catch(e){}
+  try{menu.classList.remove("on");if(!$("splash")){const sp=document.createElement("div");sp.id="splash";sp.className="still";document.documentElement.classList.add("rf");sp.innerHTML=`<div class="sin"><img src="img/crest.webp" alt="914th QM Victory Is Served crest"><b>CONNELLY CREW</b><small>914TH QM · 92G BOARD PREP</small></div>`;document.body.appendChild(sp)}}catch(e){}
   return old&&old.apply(this,arguments)}}
 /* profile card and admin section refresh while the sheet is open */
 let lastAdm=null,busy=0;setInterval(()=>{try{if(!menu.classList.contains("on")||!ME||busy)return;const dt=mc.querySelector(".dtwrap");if(!dt||!mc.querySelector(".pm-s2"))return;
@@ -2941,6 +2943,9 @@ button.pc-bty{display:block;width:100%;text-align:left;border:0;color:inherit;fo
 #brdctl #brdgo{width:100%;min-height:64px;font:700 22px Oswald,sans-serif;letter-spacing:.02em}
 /* Home: Start sits right under your rank */
 #hmb{display:flex;flex-direction:column}#hmb>*{order:5}#hmb>.hm-hi{order:0}#hmb>.hm-rank{order:1}#hmb>.hm-go{order:2}#hmb>.hm-tiles{order:3}#hmb>.btyentry{order:4}
+/* Refresh: one steady crest screen across the reload (no second intro animation, no white flash) */
+html.rf,html.rf body{background:#120d0a!important}
+#splash.still::before,#splash.still img,#splash.still b,#splash.still small{animation:none!important}
 </style>
 <style id="v87">
 .askent{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:14px;width:100%;padding:14px 16px;margin:0 0 14px;border-radius:16px;background:#fff;box-shadow:0 0 0 1.5px rgba(216,164,64,.55),0 2px 8px rgba(0,0,0,.05);cursor:pointer}
