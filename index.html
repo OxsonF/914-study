@@ -2564,15 +2564,32 @@ try{(function(){
 const AIK="92gAskUrl";
 const aiUrl=()=>{try{return localStorage.getItem(AIK)||""}catch(e){return""}};
 /* one searchable list of passages, duplicates removed */
-let IDX=null;const STOP=new Set("a an the of to in on for and or is are be by at what how when where which who with from as it its this that do does must should can will your you after before into than then there".split(" "));
-const tok=t=>(t.toLowerCase().replace(/[⟦⟧]/g,"").match(/[a-z0-9°.\-]+/g)||[]).map(w=>w.replace(/^[.\-]+|[.\-]+$/g,"")).filter(w=>w&&!STOP.has(w));
+let IDX=null;const STOP=new Set(("a an the of to in on for and or is are be by at what how when where which who whom with from as it its this that do does did must should can could will would your you after before into than then there many much long far often what's whats any each per may might shall need needs needed used use using get gets go goes").split(" "));
+/* light stemming so "cooks"/"cook", "temperatures"/"temperature", "heating"/"heat" match */
+const stem=w=>{if(/^\d/.test(w)||w.length<4)return w;return w.replace(/(ies)$/,"y").replace(/(sses)$/,"ss").replace(/([^s])s$/,"$1").replace(/(ing|ed)$/,"").replace(/(.)\1$/,"$1")};
+const tok=t=>(t.toLowerCase().replace(/[⟦⟧]/g,"").replace(/set[- ]up/g,"setup").match(/[a-z0-9°.\-&]+/g)||[]).map(w=>w.replace(/^[.\-]+|[.\-]+$/g,"")).filter(w=>w&&!STOP.has(w)).map(stem);
+const isGloss=t=>{const a=(t.match(/\b[A-Z][A-Z0-9&-]{1,}\b/g)||[]).length,w=t.split(/\s+/).length;return a>=5&&a/w>.12};
 function build(){if(IDX)return IDX;const seen=new Set(),P=[];
-  const add=(d,pg,t,tag)=>{if(!t||d==null)return;const k=d+"|"+t.slice(0,120);if(seen.has(k))return;seen.add(k);P.push({d,pg,t,tag:tag||"",w:tok(t)})};
+  const add=(d,pg,t,tag)=>{if(!t||d==null)return;const k=d+"|"+t.replace(/[⟦⟧]/g,"").slice(0,160);if(seen.has(k))return;seen.add(k);const w=tok(t);P.push({d,pg,t,tag:tag||"",w,bi:new Set(w.slice(1).map((x,i)=>w[i]+" "+x)),gl:isGloss(t)})};
   PSG.forEach(p=>p&&add(p[0],p[1],p[2],p[3]));for(let i=BASE;i<B.length;i++){const p=psgOf(i);if(p)add(p[0],p[1],p[2],p[3])}
   const df={};P.forEach(p=>new Set(p.w).forEach(w=>df[w]=(df[w]||0)+1));const N=P.length,avg=P.reduce((a,p)=>a+p.w.length,0)/Math.max(1,N);
   IDX={P,df,N,avg};return IDX}
-function search(q,k){const {P,df,N,avg}=build(),qt=[...new Set(tok(q))];if(!qt.length)return[];
-  return P.map(p=>{let s=0;const tf={};p.w.forEach(w=>tf[w]=(tf[w]||0)+1);qt.forEach(w=>{const f=tf[w]||0;if(!f)return;const idf=Math.log(1+(N-df[w]+.5)/(df[w]+.5));s+=idf*f*2.2/(f+1.2*(.25+.75*p.w.length/avg))});return [s,p]}).filter(x=>x[0]>0).sort((a,b)=>b[0]-a[0]).slice(0,k||4).map(x=>x[1])}
+function search(q,k){const wantGloss=/stand for|abbreviat|acronym|\bmean(s|ing)?\b/i.test(q);
+  /* "Modern Burner Unit (MBU)" -> "MBU": the spelled-out name matches too many unrelated passages */
+  q=q.replace(/((?:[A-Z][\w,–&-]*\s+){1,7})\(([A-Z][A-Z0-9&-]+s?)\)/g,"$2");if(wantGloss)q=q.replace(/stand for|abbreviation|acronym|\bmeans?\b|\bmeaning\b/gi," ");
+  const {P,df,N,avg}=build(),qw=tok(q),qt=[...new Set(qw)];if(!qt.length)return[];
+  /* plain-word synonyms soldiers use vs. manual wording (half weight) */
+  const SYN={room:["space","area","clearance"],space:["area","clearance"],power:["watt","volt"],burn:["fuel"],far:["feet","yard"],distance:["feet","yard"],people:["personnel","soldier"],soldier:["personnel"],cook:["specialist","personnel"],hot:["temperature","°f"],cold:["temperature","41°f"],long:["minute","hour"],time:["minute","hour"],day:["days"],wash:["washing"],clean:["sanitize","wash"],sick:["ill","illness"],symptom:["illness","diarrhea","vomiting","fever"],below:["less"],above:["more"]};
+  const qx=[];qt.forEach(w=>(SYN[w]||[]).map(stem).forEach(x=>{if(!qt.includes(x)&&!qx.includes(x))qx.push(x)}));
+  const qb=qw.slice(1).map((x,i)=>qw[i]+" "+x);
+  return P.map(p=>{let s=0,hit=0;const tf={};p.w.forEach(w=>tf[w]=(tf[w]||0)+1);
+    qt.forEach(w=>{const f=tf[w]||0;if(!f)return;hit++;const idf=Math.log(1+(N-df[w]+.5)/(df[w]+.5));s+=idf*f*2.2/(f+1.2*(.25+.75*p.w.length/avg))});
+    qb.forEach(b=>{if(p.bi.has(b))s+=1.6});
+    qx.forEach(w=>{const f=tf[w]||0;if(!f||!df[w])return;const idf=Math.log(1+(N-df[w]+.5)/(df[w]+.5));s+=.5*idf*f*2.2/(f+1.2*(.25+.75*p.w.length/avg))});
+    s*=0.6+0.4*hit/qt.length;           /* reward passages that cover more of the question */
+    if(p.gl)s*=wantGloss?1.6:0.35;      /* acronym lists only when the question asks what something stands for */
+    return [s,p]}).filter(x=>x[0]>0).sort((a,b)=>b[0]-a[0]).slice(0,k||4).map(x=>x[1])}
+window.__askSearch=(q,k)=>search(q,k);
 const docName=d=>(DOCS[d]||["Manual"])[0];
 const hl=t=>esc(t).replace(/⟦/g,"<mark>").replace(/⟧/g,"</mark>");
 /* page */
