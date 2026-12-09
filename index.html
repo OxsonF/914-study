@@ -2637,13 +2637,13 @@ function logVote(id,v){const L=logGet();const e=L.find(x=>x.id===id);if(e){e.v=v
 function fbBar(id){return `<div class="askfb" data-id="${id}"><span>Was this right?</span><button data-v="1" aria-label="Right">👍</button><button data-v="-1" aria-label="Wrong">👎</button></div>`}
 function wireFb(){OUT.querySelectorAll(".askfb button").forEach(b=>b.onclick=()=>{const bar=b.closest(".askfb");logVote(bar.dataset.id,+b.dataset.v);bar.innerHTML=b.dataset.v==="1"?"<span>Thanks. Marked right.</span>":"<span>Thanks. Saved as wrong so it gets fixed.</span>"})}
 /* numbers in an AI answer must be in the text it cites, or we don't show it as an answer */
-const nums=t=>(t.replace(/\[\d+\]/g,"").match(/\d+(?:[.,]\d+)?/g)||[]).map(x=>x.replace(",",""));
+const nums=t=>(t.replace(/\[[\d,\s]+\]/g,"").match(/\d+(?:[.,]\d+)?/g)||[]).map(x=>x.replace(",",""));
 function gather(v){const qh=qsearch(v,8),ph=[];const seen=new Set(),add=p=>{if(!p)return;const k=p[0]+"|"+p[2].replace(/[⟦⟧]/g,"").replace(/^[…\s]+/,"").slice(0,80);if(seen.has(k))return;seen.add(k);ph.push(p)};
   qh.slice(0,3).forEach(h=>add(psgOf(h.i)));search(v,6).forEach(x=>add([x.d,x.pg,x.t]));const P=ph.slice(0,6);
   const ctx=qh.map((h,k)=>({n:k+1,src:"SAVED QUESTION (vetted answer, checked against "+(B[h.i][7]||"the manual")+")",text:"Q: "+h.q+" A: "+ansOf(h.i)+(B[h.i][5]?" Note: "+B[h.i][5]:"")})).concat(P.map((p,n)=>({n:qh.length+n+1,src:docName(p[0])+", page "+p[1],text:p[2].replace(/[⟦⟧]/g,"")})));
   return {qh,P,ctx}}
 const INS=` (Instructions: a culinary specialist is asking in plain words and abbreviations, e.g. served or kept hot = hot holding, fridge = cold holding, sit out = time out of temperature control, MKT = Mobile Kitchen Trailer. Entries marked SAVED QUESTION have vetted answers. If one SAVED QUESTION asks the same thing, give its answer and cite only that number. Otherwise answer only from the manual passages and cite them. If nothing here answers it, say it isn't in the loaded passages.)`;
-function judge(ans,qh,ctx){const cites=[...ans.matchAll(/\[(\d+)\]/g)].map(m=>+m[1]).filter(n=>n>=1&&n<=ctx.length);
+function judge(ans,qh,ctx){const cites=[...ans.matchAll(/\[([\d,\s]+)\]/g)].flatMap(m=>m[1].split(/[,\s]+/).filter(Boolean).map(Number)).filter(n=>n>=1&&n<=ctx.length); /* "[2]" and "[2, 6]" */
   if(/isn.t in the loaded passages/i.test(ans)||!cites.length)return {k:"none"};const sc=cites.find(n=>n<=qh.length);if(sc)return {k:"saved",i:qh[sc-1].i};
   const src=cites.map(n=>ctx[n-1].text).join(" ").replace(/,(\d{3})/g,"$1");return nums(ans).some(x=>!src.includes(x))?{k:"none",why:"numbers"}:{k:"ai"}}
 /* admin test hook: what would Ask answer for this question */
@@ -2658,17 +2658,17 @@ async function ask(){clearTimeout(tmr);const v=Q.value.trim();if(v.length<3)retu
   const cov=i=>{const qt=[...new Set(tok(norm(v)))];if(!qt.length)return 0;const bt=new Set(tok(B[i][2]+" "+ansOf(i)+" "+(B[i][5]||"")));return qt.filter(w=>bt.has(w)).length/qt.length};
   const saved=(i,note)=>{const q=B[i],el=(elOf(i)||[])[1]||q[5]||"";const id=logAdd({q:v,a:ansOf(i),m:note?"fallback":"saved",i});
     A().className="aska ok";A().innerHTML=`<span class="askk">Answer</span><h3>${esc(ansOf(i))}</h3><p><b>${esc(q[2])}</b></p>${el?`<p>${esc(el)}</p>`:""}<small>${note||"✓ Saved answer, checked against "+esc(q[7]||"the manual")+(q[8]?", "+esc(q[8]):"")}</small>`+fbBar(id);wireFb()};
-  const none=()=>{const fb=qh.map(h=>({h,c:cov(h.i)})).sort((x,y)=>y.c-x.c)[0];
-    if(fb&&fb.c>=.6)return saved(fb.h.i,"Closest saved question. The AI couldn't confirm it matches what you asked, so check it.");
-    const id=logAdd({q:v,a:"",m:"none"});A().innerHTML=`<span class="askk">Answer</span><p>The loaded manuals don't answer that directly. Look through the saved questions and passages below, or try other words.</p>`+fbBar(id);wireFb()};
+  const none=busy=>{const fb=qh.map(h=>({h,c:cov(h.i)})).sort((x,y)=>y.c-x.c)[0];
+    if(fb&&fb.c>=.6)return saved(fb.h.i,busy?"Closest saved question. The AI is busy right now, so check that this matches what you asked.":"Closest saved question. The AI couldn't confirm it matches what you asked, so check it.");
+    const id=logAdd({q:v,a:"",m:busy?"busy":"none"});A().innerHTML=`<span class="askk">Answer</span><p>${busy?"The AI is busy right now. Try again in a minute, or look through the saved questions and passages below.":"The loaded manuals don't answer that directly."} Look through the saved questions and passages below, or try other words.</p>`+fbBar(id);wireFb()};
   if(!qh.length&&!P.length){if(A())none();return}
   try{const ctl=new AbortController();const tm=setTimeout(()=>ctl.abort(),20000);
     const r=await fetch(aiUrl(),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({q:v+INS,passages:ctx}),signal:ctl.signal});clearTimeout(tm);
     const j=await r.json();if(!A())return;if(!r.ok||!j.answer)throw new Error(j.error||("HTTP "+r.status));
     const jd=judge(j.answer,qh,ctx);if(jd.k==="none")return none();if(jd.k==="saved")return saved(jd.i);
     const id=logAdd({q:v,a:j.answer,m:"ai"});
-    A().innerHTML=`<span class="askk">Answer</span><p class="aia">${esc(j.answer).replace(/\[(\d+)\]/g,"<sup>[$1]</sup>")}</p><small>Written by the AI from the manual passage cited. Check the page before you rely on it.</small>`+fbBar(id);wireFb()}
-  catch(e){if(A()){const id=logAdd({q:v,a:"",m:"error"});A().innerHTML=`<span class="askk">Answer</span><p>The AI answer didn't come back. The saved questions and passages below are straight from the manuals.</p>`+fbBar(id);wireFb()}}}
+    A().innerHTML=`<span class="askk">Answer</span><p class="aia">${esc(j.answer).replace(/\[([\d,\s]+)\]/g,"<sup>[$1]</sup>")}</p><small>Written by the AI from the manual passage cited. Check the page before you rely on it.</small>`+fbBar(id);wireFb()}
+  catch(e){if(A())none(true)}}
 /* admin: recent questions, wrong ones first */
 window.__askLog=async()=>{let L=logGet();try{const sn=await db.ref("asklog").limitToLast(300).once("value");const c=sn.val();if(c){const m={};L.concat(Object.values(c)).forEach(e=>m[e.id]=e);L=Object.values(m)}}catch(e){}return L.sort((a,b)=>b.at-a.at)};
 async function showLog(){seq++;SG.innerHTML="";const L=await window.__askLog();const bad=L.filter(e=>e.v<0),rest=L.filter(e=>e.v>=0).slice(0,40);
