@@ -2371,7 +2371,7 @@ const rp1=rankPop;rankPop=function(i){const r=rp1.apply(this,arguments);try{cons
 /* ===== v85: BOUNTY — beat Fede in a live 1v1, earn coins, cash out from a monthly pot ===== */
 try{(function(){
 const BOSS=ADMIN,TIERS=[[10,25],[20,50],[30,75]];
-let BMSG="",BTY={},CFG={pot:500,ladder:[[1,10],[3,25],[5,50],[10,100]],mail:""},POT={},CO={};
+let BMSG="",BLOADED=0,BTY={},CFG={pot:500,ladder:[[1,10],[3,25],[5,50],[10,100]],mail:""},POT={},CO={};
 const MON=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")};
 const monName=()=>new Date().toLocaleDateString(undefined,{month:"long"});
 const daysLeft=()=>{const d=new Date(),e=new Date(d.getFullYear(),d.getMonth()+1,1);return Math.ceil((e-d)/864e5)};
@@ -2387,7 +2387,7 @@ const gate=n=>{const st=STATS[n]||{},r=BTY[n]||{};
   const [mn,qq]=TIERS[Math.min(r.att,3)-1],dm=Math.max(0,mn*60-((st.seconds||0)-(r.lastS||0))),dq=Math.max(0,qq-((st.answered||0)-(r.lastA||0)));
   return dm||dq?{ok:false,why:`Next try opens after ${[dm?`${Math.ceil(dm/60)} more minute${Math.ceil(dm/60)===1?"":"s"} of study`:"",dq?`${dq} more question${dq===1?"":"s"}`:""].filter(Boolean).join(" and ")}.`,dm,dq,need:[mn,qq]}:{ok:true}};
 window.__bty={gate,coins,left,get BTY(){return BTY},get CFG(){return CFG}};
-if(FB)fbReady().then(db=>{db.ref("bounty").on("value",s=>{const v=s.val()||{};CFG=Object.assign({pot:500,ladder:[[1,10],[3,25],[5,50],[10,100]],mail:""},v._cfg||{});POT=v._pot||{};CO=v._co||{};["_cfg","_pot","_co","_pay"].forEach(k=>delete v[k]);BTY=v;paint()})}).catch(()=>{});
+if(FB)fbReady().then(db=>{db.ref("bounty").on("value",s=>{const v=s.val()||{};CFG=Object.assign({pot:500,ladder:[[1,10],[3,25],[5,50],[10,100]],mail:""},v._cfg||{});POT=v._pot||{};CO=v._co||{};["_cfg","_pot","_co","_pay"].forEach(k=>delete v[k]);BTY=v;BLOADED=1;paint()})}).catch(()=>{});
 /* ---------- challenge flow ---------- */
 const bTag=n=>{const g=gate(n);return g.ok?`<div class="btyc on"><b>🪙 Bounty open</b><span>Beat ${esc(BOSS)} in a 1v1, first to 15, to earn a bounty coin.${g.first?" First try is free.":""}</span></div>`:`<div class="btyc"><b>🔒 Bounty locked</b><span>${esc(g.why)}</span></div>`};
 const cm1=challengeMenu;challengeMenu=function(only){cm1.apply(this,arguments);try{const other=ME===BOSS?only:(only===BOSS?ME:null);if(!other||other===BOSS)return;const q=mc.querySelector(".chq");if(q&&!q.querySelector(".btyc")){q.insertAdjacentHTML("beforeend",ME===BOSS?bTag(other).replace("Beat "+esc(BOSS),esc(other)+" can beat you"):bTag(other));if(gate(other).ok){q.querySelectorAll(".dwin").forEach(x=>x.remove());[...q.querySelectorAll("p.hint")].filter(p=>/Play to/.test(p.textContent)).forEach(p=>p.remove());const sm=q.querySelector("#chgo small");if(sm)sm.textContent="Bounty match · first to 15 wins"}}}catch(e){}};
@@ -2421,7 +2421,12 @@ function drawPage(){if(view!=="bounty")return;const me=ME&&ME!==BOSS?ME:null,c=m
    <div class="ctl">${bt?`<button class="btn" id="bcash">Cash out ${$$(bt[1])}</button>`:""}${g.ok?(online?`<button class="btn ${bt?"ghost":""}" id="bch">⚔️ Challenge ${esc(BOSS)}</button>`:`<span class="hint" style="margin:0">${esc(BOSS)} is offline. Reach out to set up a match.</span>`):""}</div>
    ${g.ok?"":`<div class="btyc"><b>🔒 Next try locked</b><span>${esc(g.why)}</span></div>`}`
    :`<b>You're the bounty.</b><p class="hint">Anyone who beats you in a live 1v1 earns a coin. Payouts and settings are on the Admin page.</p>`}</div>
-  <div class="card"><h3>How it works</h3><ul class="btyhow"><li>Opens at your first promotion (${RK[1][0]}). First try is free.</li><li>Beat ${esc(BOSS)} in a live 1v1, always first to 15, to earn a coin.</li><li>After each try, study to open the next: 10 min + 25 questions, then 20 + 50, then 30 + 75.</li><li>Coins: ${ladder().map(([k,v])=>`${k} = ${$$(v)}`).join(" · ")}. Coins carry over; the $${CFG.pot||0} pot refills on the 1st.</li></ul></div>
+  <div class="card"><h3>How it works</h3><ol class="bsteps">
+   <li><i>🔓</i><div><b>Unlock</b><span>Reach ${RK[1][0]}. Your first try is free.</span></div></li>
+   <li><i>⚔️</i><div><b>Beat ${esc(BOSS)}</b><span>Live 1v1, first to 15.</span></div></li>
+   <li><i>🪙</i><div><b>Earn a coin</b><span>Every win is 1 coin. Coins never expire.</span></div></li>
+   <li><i>📚</i><div><b>Study to retry</b><span>Study before each new try.</span><div class="btiers"><em><small>Try 2</small>10 min · 25 Qs</em><em><small>Try 3</small>20 min · 50 Qs</em><em><small>Try 4+</small>30 min · 75 Qs</em></div></div></li>
+   <li><i>💵</i><div><b>Cash out</b><span>Cash App, Apple Pay or Zelle. The ${$$(P)} pot refills on the 1st.</span></div></li></ol></div>
   ${hunters.length?`<div class="card"><h3>Top hunters this month</h3>${hunters.map(n=>`<div class="hrow">${avH(n)}<b>${esc(n)}</b><span>🪙 ${coins(n)} · ${(BTY[n]||{}).mw||0} win${((BTY[n]||{}).mw||0)===1?"":"s"}</span></div>`).join("")}</div>`:""}
   ${feed.length?`<div class="card"><h3>Paid out this month</h3>${feed.map(x=>`<div class="hrow"><b>${esc(x.n)}</b><span>cashed out ${$$(x.amt)} · ${new Date(x.at).toLocaleDateString(undefined,{month:"short",day:"numeric"})}</span></div>`).join("")}</div>`:""}`;
   if($("bcash"))$("bcash").onclick=()=>cashFlow(me);if($("bch"))$("bch").onclick=()=>challengeMenu(BOSS)}
@@ -2457,20 +2462,82 @@ function paintAdm(){const host=$("adm");if(!host||!isAdmin()||view!=="admin")ret
   ${pend.map(([id,x])=>`<div class="bkrow"><div><b>${esc(x.n)}: ${$$(x.amt)} by ${esc(x.meth)}</b><small id="ph${id}">${esc(x.mask)} · ${new Date(x.at).toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})}</small></div><button class="btn sm" data-sent="${id}">Mark sent</button></div>`).join("")}
   <div class="ctl" style="align-items:center;margin:8px 0"><span class="hint" style="margin:0">Monthly pot</span><input class="inp" id="bpot" inputmode="numeric" style="max-width:100px" value="${CFG.pot||0}"><button class="btn sm ghost" id="bpots">Save</button></div>
   <div class="ctl" style="align-items:center;margin:8px 0"><span class="hint" style="margin:0">Email cash-out requests to</span><input class="inp" id="bmail" placeholder="you@example.com" value="${esc((CFG.mail||"").replace(/^https:\/\/formsubmit\.co\/ajax\//,""))}"><button class="btn sm ghost" id="bmails">Save</button></div><p class="hint" id="bmm">${esc(BMSG)}</p>
-  ${ROSTER.filter(n=>n!==BOSS).map(n=>{const r=BTY[n]||{},g=gate(n);return `<div class="bkrow"><div><b>${esc(n)}</b><small>${coins(n)} coin${coins(n)===1?"":"s"} · ${r.wins||0}W–${r.losses||0}L all-time · ${g.ok?"open":"locked"}</small></div></div>`}).join("")}`;
+  <div class="ctl" style="align-items:center;margin:8px 0"><span class="hint" style="margin:0">Pot spent this month: ${$$(spent())}</span><button class="btn sm ghost" id="bpotr" ${spent()?"":"disabled"}>Reset pot to ${$$(CFG.pot||0)}</button></div>
+  <h4 class="bsub">Soldiers</h4>
+  ${ROSTER.filter(n=>n!==BOSS).map(n=>{const r=BTY[n]||{},g=gate(n),lk=!g.ok&&rpOf(n)>=RK[1][3];return `<div class="bkrow badj"><div><b>${esc(n)}</b><small>🪙 ${coins(n)} · ${r.wins||0}W–${r.losses||0}L · ${g.ok?"open":rpOf(n)<RK[1][3]?"not PV2 yet":"studying"}</small></div><div class="bcn"><button class="btn sm ghost" data-cn="${esc(n)}" data-d="-1" ${coins(n)?"":"disabled"}>−1</button><button class="btn sm ghost" data-cn="${esc(n)}" data-d="1">+1</button><button class="btn sm ghost" data-cn="${esc(n)}" data-d="5">+5</button>${lk?`<button class="btn sm ghost" data-skip="${esc(n)}">Skip wait</button>`:""}</div></div>`}).join("")}`;
   pend.forEach(async([id])=>{try{const db=await fbReady();const p=(await db.ref("bounty/_pay/"+id).once("value")).val();if(p&&$("ph"+id))$("ph"+id).textContent=p.handle+" · "+$("ph"+id).textContent.split(" · ").slice(1).join(" · ")}catch(e){}});
   s2.querySelectorAll("[data-sent]").forEach(b=>{let arm=0;b.onclick=async()=>{if(!arm){arm=1;b.textContent="Tap again";setTimeout(()=>{arm=0;b.textContent="Mark sent"},4000);return}const db=await fbReady(),id=b.dataset.sent;await db.ref("bounty/_co/"+id).update({status:"sent",sent:Date.now()});await db.ref("bounty/_pay/"+id).remove()}});
+  {const b=$("bpotr");let arm=0;b.onclick=async()=>{if(!arm){arm=1;b.textContent="Tap again to reset";setTimeout(()=>{arm=0;try{b.textContent="Reset pot to "+$$(CFG.pot||0)}catch(e){}},4000);return}const db=await fbReady();await db.ref("bounty/_pot/"+MON()+"/spent").set(0);BMSG="Pot reset. Soldiers see the full "+$$(CFG.pot||0)+" again.";paintAdm()}}
+  s2.querySelectorAll("[data-cn]").forEach(b=>b.onclick=async()=>{const n=b.dataset.cn,d=+b.dataset.d;b.disabled=true;const db=await fbReady();await db.ref("bounty/"+n+"/coins").transaction(c=>Math.max(0,(c||0)+d));await db.ref("bounty/"+n+"/adj").push({d,at:Date.now()});BMSG=`${d>0?"Gave":"Took"} ${Math.abs(d)} coin${Math.abs(d)===1?"":"s"} ${d>0?"to":"from"} ${n}.`;paintAdm()});
+  s2.querySelectorAll("[data-skip]").forEach(b=>b.onclick=async()=>{const n=b.dataset.skip,st=STATS[n]||{},db=await fbReady();await db.ref("bounty/"+n).update({lastA:(st.answered||0)-1e5,lastS:(st.seconds||0)-1e7});BMSG=`${n} can try again now.`;paintAdm()});
   $("bpots").onclick=async()=>{const v=Math.max(0,Math.round(+$("bpot").value||0));const db=await fbReady();await db.ref("bounty/_cfg/pot").set(v)};
   $("bmails").onclick=async()=>{const e=$("bmail").value.trim();if(e&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)&&!/^[A-Za-z0-9]{10,}$/.test(e)){$("bmm").textContent="Enter an email address.";return}const db=await fbReady();await db.ref("bounty/_cfg/mail").set(e?"https://formsubmit.co/ajax/"+e:"");BMSG=e?"Saved. The first cash-out sends a one-time confirmation email to that address. Click Activate in it, then requests arrive normally.":"Email turned off.";paintAdm()}}
 new MutationObserver(()=>{if(view==="admin"&&$("adm")&&!$("btysec"))paintAdm()}).observe(document.body,{childList:true,subtree:true});
 /* ---------- profile card ---------- */
 const dt0=window.__dogTag;window.__dogTag=n=>{let h=dt0(n);try{if(n!==BOSS){const c=coins(n),g=gate(n),bt=bestTier(c);h=h.replace('<div class="pc-st">',`<button class="pc-bty" onclick="__showBounty()"><span>🪙 ${c} bounty coin${c===1?"":"s"}${bt?` · worth ${$$(bt[1])}`:""}</span><small>${g.ok?`Bounty open: beat ${esc(BOSS)} in a 1v1`:esc(g.why)}</small></button><div class="pc-st">`)}}catch(e){}return h};
 /* ---------- repaint ---------- */
-let wasOpen=null;function paint(){try{if(view==="bounty")drawPage();if(view==="admin")paintAdm();entry("v-home");entry("v-squad");
-  if(ME&&ME!==BOSS&&Object.keys(STATS).length){const g=gate(ME);if(wasOpen===false&&g.ok){const t=document.createElement("div");t.className="healt";t.textContent=`🪙 Bounty open! Challenge ${BOSS} in a 1v1.`;document.body.appendChild(t);setTimeout(()=>t.remove(),5000)}wasOpen=g.ok}}catch(e){}}
+function paint(){try{if(view==="bounty")drawPage();if(view==="admin")paintAdm();entry("v-home");entry("v-squad");
+  if(ME&&ME!==BOSS&&Object.keys(STATS).length)notifyCheck()}catch(e){}}
+/* ---------- soldier alerts: bounty unlocked, next try ready ---------- */
+let nBusy=0;const QUIET=["home","squad","bounty","study","hub","sheet"],SENT=new Set();
+function sysNote(t,b){try{if(window.Notification&&Notification.permission==="granted"&&document.visibilityState!=="visible")navigator.serviceWorker&&navigator.serviceWorker.ready?navigator.serviceWorker.ready.then(r=>r.showNotification(t,{body:b,icon:"icon-192.png"})).catch(()=>new Notification(t,{body:b})):new Notification(t,{body:b})}catch(e){}}
+async function notifyCheck(){if(nBusy||!FB||!BLOADED)return;const r=BTY[ME]||{},g=gate(ME);if(!g.ok)return;
+  let kind=null;if(!r.seenUnl)kind="unl";else if(r.att&&r.seenReady!==r.att)kind="ready";if(!kind)return;
+  const t=kind==="unl"?"🪙 Bounty unlocked!":"🪙 Your next bounty try is ready",b=kind==="unl"?`You made ${RK[1][0]}. Beat ${BOSS} in a live 1v1, first to 15, to earn a coin. Your first try is free.`:`You put in the study time. Challenge ${BOSS} again for another shot at a coin.`;
+  const key=kind+(r.att||0);if(!SENT.has(key)){SENT.add(key);sysNote(t,b)}
+  if(document.visibilityState!=="visible"||!QUIET.includes(view)||menu.classList.contains("on"))return;nBusy=1;
+  try{const db=await fbReady();await db.ref("bounty/"+ME).update(kind==="unl"?{seenUnl:Date.now(),seenReady:r.att||0}:{seenReady:r.att})}catch(e){nBusy=0;return}
+  const askN=window.Notification&&Notification.permission==="default";
+  mc.innerHTML=`<div class="bnote"><div class="bnote-i">${kind==="unl"?"🔓":"⚔️"}</div><span class="tag">Bounty</span><h2>${t.replace("🪙 ","")}</h2><p>${esc(b)}</p></div><div class="ctl"><button class="btn" id="bn1">See the bounty</button><button class="btn ghost" id="bn2">Later</button></div>${askN?`<p class="hint" style="text-align:center"><a href="#" id="bn3">Turn on alerts</a> to hear when your next try opens.</p>`:""}`;
+  const close=()=>{menu.classList.remove("on");nBusy=0};$("bn1").onclick=()=>{close();window.__showBounty()};$("bn2").onclick=close;
+  if($("bn3"))$("bn3").onclick=e=>{e.preventDefault();try{Notification.requestPermission().then(()=>{const x=$("bn3");x&&(x.parentNode.textContent="Alerts are set.")})}catch(_){}};
+  menu.classList.add("on")}
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")paint()});
+setInterval(()=>{if(ME&&ME!==BOSS)paint()},60000);
 const pm1=paintMe;paintMe=function(){const r=pm1.apply(this,arguments);paint();return r};
 let pq=0;new MutationObserver(()=>{if(pq)return;const miss=["v-home","v-squad"].some(id=>$(id)&&!$(id).querySelector(".btyentry"));if(miss){pq=1;requestAnimationFrame(()=>{pq=0;entry("v-home");entry("v-squad")})}}).observe(document.body,{childList:true,subtree:true});
 })()}catch(e){console.error("v85",e)}
+
+/* ===== v86: Profile = card, Settings, then a separate Admin panel ===== */
+try{(function(){
+const I=n=>`<i class="ph-duotone ph-${n}" aria-hidden="true"></i>`;
+const hold=document.createElement("div");hold.hidden=true;document.body.appendChild(hold);
+const om=openMenu;openMenu=function(){om.apply(this,arguments);try{if(!ME)return;
+  const set=mc.querySelector(".pm-set");if(!set||mc.querySelector(".pm-s2"))return;
+  const row=(el,ic)=>{if(!el)return null;el.className="";if(ic&&!el.querySelector("i"))el.insertAdjacentHTML("afterbegin",I(ic));return el};
+  /* Settings: everyday things */
+  const S=document.createElement("div");S.className="pm-list pm-s2";S.innerHTML=`<div class="pm-h">Settings</div>`;
+  [[$("dsnd")],[row($("mav"),"user-circle")],[$("dinst")],[$("dinstp")],[$("pmRf")],[$("pmIdea")],[row($("mout"),"sign-out")]].forEach(([el])=>{if(el)S.appendChild(el)});
+  /* Admin: only for admins, in its own panel */
+  let A=null;if(isAdmUser(ME)){A=document.createElement("div");A.className="pm-adm";
+    A.innerHTML=`<div class="pm-ah">${I("shield-check")}<b>Admin</b><small>Only you see this</small></div><div class="pm-list"></div>`;const L=A.querySelector(".pm-list");
+    [$("dadm"),$("dadmp")].forEach(el=>el&&L.appendChild(el));
+    mc.querySelectorAll("[data-am]").forEach(b=>L.appendChild(b));const t=$("pmTest");if(t)L.appendChild(t);
+    if(!isAdmin()){const n=document.createElement("p");n.className="hint";n.style.margin="2px 4px";n.textContent="Turn on Admin Mode to open the tools.";L.appendChild(n)}}
+  else [$("dadm"),$("dadmp"),$("pmTest")].forEach(el=>el&&hold.appendChild(el));
+  /* swap old blocks for the new ones */
+  const card=mc.querySelector(".dtwrap");const first=card||mc.firstChild;
+  mc.querySelectorAll(".pm-list:not(.pm-s2)").forEach(b=>{if(!A||!A.contains(b))b.remove()});
+  first.after(S);if(A)S.after(A);
+  const c=mc.querySelector(".ctl");if(c){[...c.children].forEach(b=>{if(b.id!=="mx")b.remove()});c.classList.add("pm-close");(A||S).after(c)}
+  if(typeof deemo==="function")deemo(mc)}catch(e){console.error("v86 menu",e)}};
+$("mebtn").onclick=openMenu;
+/* test tools never show for soldiers */
+const guard=()=>{const f=$("admfab"),p=$("admtp");if(!isAdmin()){if(f&&!f.hidden)f.hidden=true;if(p&&!p.hidden)p.hidden=true}};
+setInterval(guard,3000);guard();
+})()}catch(e){console.error("v86",e)}
+
+/* ===== v86b: Start is the focus; one short line of explanation per screen ===== */
+try{(function(){
+const TX=[[/^Pick how hard the questions are/,"Pick a level, then Start."],
+ [/^Read the question and say the answer out loud/,"Say the answer out loud, then flip. Missed cards come back sooner."],
+ [/^The board asks mixed questions/,"Mixed questions from every manual. Like a real board, you see your score at the end."],
+ [/^Pass mark is 70%/,"Pass mark 70%. No clock."],
+ [/^Just the numbers count/,"Type the number. Units are optional."],
+ [/^One phone hosts and shows the questions/,"One phone hosts. Everyone else joins with the room code. Faster right answers score more."]];
+const fix=root=>{(root||document).querySelectorAll("p").forEach(p=>{if(p.children.length)return;const t=p.textContent.trim();for(const[r,v]of TX)if(r.test(t)&&t!==v){p.textContent=v;break}})};
+fix();let q=0;new MutationObserver(()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;fix()})}).observe(document.body,{childList:true,subtree:true});
+})()}catch(e){console.error("v86b",e)}
 
 }</script>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
@@ -2763,6 +2830,8 @@ button.book{border:0;text-align:left;font:inherit;cursor:pointer;width:100%}
 .btyh{margin:8px 0;padding:6px 10px;border-radius:999px;text-align:center;font:700 13px "Source Sans 3",system-ui,sans-serif;letter-spacing:.06em;background:#1b1714;color:#f2c14e}
 .btyr{font-weight:700;font-size:16px}.btyr.w{color:#2f9e4f}.btyr.l{color:var(--sub)}
 .pc-bty{margin:-4px 0 12px;padding:8px 10px;border-radius:12px;background:rgba(242,193,78,.1);box-shadow:inset 0 0 0 1px rgba(242,193,78,.3)}.pc-bty span{display:block;font-weight:700;color:#f2c14e;font-size:14px}.pc-bty small{color:#b9ad9f;font-size:12px}
+.bsub{margin:14px 0 4px;font-size:15px}.badj{flex-wrap:wrap;gap:6px}.bcn{display:flex;gap:4px;flex-wrap:wrap}.bcn .btn{min-width:40px;padding:6px 8px}
+.bnote{text-align:center}.bnote-i{width:64px;height:64px;margin:4px auto 8px;display:grid;place-items:center;font-size:32px;border-radius:20px;background:linear-gradient(150deg,#f6d47a,#e0a92e);box-shadow:0 6px 18px rgba(224,169,46,.35)}
 </style>
 <style id="v85b">
 .btyhero{text-align:center;margin:4px 0 12px;padding:14px 12px 10px;border-radius:20px;background:linear-gradient(160deg,#2a201b,#120e0c);color:#f4ebe0;box-shadow:inset 0 0 0 1px rgba(242,193,78,.3)}
@@ -2771,12 +2840,32 @@ button.book{border:0;text-align:left;font:inherit;cursor:pointer;width:100%}
 .btyme .btyrow{display:flex;justify-content:space-between;align-items:flex-end}.btyme small{color:var(--sub);font-size:12px;text-transform:uppercase;letter-spacing:.08em}.bc{display:block;font:700 30px Oswald,sans-serif}
 .ladder{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:12px 0 6px}.ladder div{text-align:center;padding:8px 4px;border-radius:12px;box-shadow:inset 0 0 0 1px var(--line)}.ladder b{display:block;font:700 18px Oswald,sans-serif}.ladder span{font-size:13px;color:var(--sub)}
 .ladder .hit{background:linear-gradient(150deg,#f6d47a,#e0a92e);box-shadow:none}.ladder .hit b,.ladder .hit span{color:#2a1c05}
-.btyhow{margin:0;padding-left:18px;line-height:1.5}.hrow{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}.hrow:first-of-type{border-top:0}.hrow b{flex:1}.hrow span{color:var(--sub);font-size:14px}
+.bsteps{list-style:none;margin:4px 0 0;padding:0;counter-reset:bs}.bsteps li{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line)}.bsteps li:first-child{border-top:0;padding-top:2px}
+.bsteps i{flex:0 0 38px;height:38px;display:grid;place-items:center;border-radius:12px;font-style:normal;font-size:19px;background:rgba(242,193,78,.14);box-shadow:inset 0 0 0 1px rgba(242,193,78,.35)}
+.bsteps li>div{flex:1;min-width:0}.bsteps b{display:block;font:700 17px Oswald,sans-serif;letter-spacing:.02em}.bsteps span{display:block;color:var(--sub);font-size:14px;line-height:1.4}
+.btiers{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}.btiers em{font-style:normal;text-align:center;padding:7px 4px;border-radius:10px;font-weight:700;font-size:13px;box-shadow:inset 0 0 0 1px var(--line)}.btiers small{display:block;color:var(--sub);font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:.08em}.hrow{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}.hrow:first-of-type{border-top:0}.hrow b{flex:1}.hrow span{color:var(--sub);font-size:14px}
 .choose{display:grid;gap:8px;margin:6px 0 12px}.choose .opt small{display:block;color:var(--sub);font-weight:400}.choose .opt.sel{border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 25%,transparent)}
 .btyentry{display:flex;align-items:center;gap:12px;width:100%;margin:12px 0;padding:10px 14px 10px 8px;border:0;border-radius:18px;text-align:left;color:#f4ebe0;background:linear-gradient(150deg,#2a201b,#151110);box-shadow:inset 0 0 0 1px rgba(242,193,78,.35);cursor:pointer}
 .btyentry .be-p{flex:0 0 74px}.btyentry .be-p svg{width:74px;height:auto;display:block}.btyentry .be-p .potamt{display:none}
 .btyentry .be-t{flex:1;min-width:0}.btyentry small{display:block;color:#f2c14e;font-weight:700;letter-spacing:.1em;text-transform:uppercase;font-size:11px}.btyentry b{display:block;font:700 19px Oswald,sans-serif}.btyentry em{display:block;font-style:normal;color:#cbbfb1;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .btyentry .be-a{font-size:26px;color:#f2c14e}
 button.pc-bty{display:block;width:100%;text-align:left;border:0;color:inherit;font:inherit;cursor:pointer}
+</style>
+<style id="v86">
+.pm-s2{margin-top:16px}.pm-s2>*{margin:0!important}.pm-s2>[hidden]{display:none!important}
+.pm-adm{margin:18px 0 6px;padding:12px;border-radius:18px;background:linear-gradient(160deg,#241c18,#151110);box-shadow:inset 0 0 0 1px rgba(242,193,78,.3)}
+.pm-adm .pm-ah{display:flex;align-items:center;gap:8px;padding:2px 4px 4px;color:#f2c14e}.pm-adm .pm-ah i{font-size:20px}.pm-adm .pm-ah b{font:700 16px Oswald,sans-serif;letter-spacing:.06em;text-transform:uppercase}.pm-adm .pm-ah small{margin-left:auto;color:#a89a8a;font-size:12px}
+.pm-adm .pm-list{margin:6px 0 0}.pm-adm .pm-list button{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.1);color:#f4ebe0}.pm-adm .pm-list button i:first-child{color:#f2c14e}
+.pm-adm .hint{color:#a89a8a}
+.pm-close{justify-content:center;margin-top:14px}.pm-close #mx{min-width:140px}
+/* level picker: compact 2x2, Start under it */
+.gate .glv{grid-template-columns:1fr 1fr;gap:8px;margin:4px 0 14px}
+.gate .glv button{flex-direction:column;align-items:flex-start;gap:0;padding:10px 12px;min-height:0}
+.gate .glv button>i,.gate .glv button .gt>span{display:none}
+.gate .glv button b{font-size:17px}.gate .glv button em{font-size:12px}
+.gate .go{min-height:64px;font-size:24px}
+#brdctl #brdgo{width:100%;min-height:64px;font:700 22px Oswald,sans-serif;letter-spacing:.02em}
+/* Home: Start sits right under your rank */
+#hmb{display:flex;flex-direction:column}#hmb>*{order:5}#hmb>.hm-hi{order:0}#hmb>.hm-rank{order:1}#hmb>.hm-go{order:2}#hmb>.hm-tiles{order:3}#hmb>.btyentry{order:4}
 </style>
 </body></html>
