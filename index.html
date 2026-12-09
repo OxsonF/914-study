@@ -1021,14 +1021,30 @@ function paintMe(){$("mename").textContent=ME||(GUEST?"Guest":"Sign in");$("meav
 
 /* ---------- Profile menu & themes ---------- */
 const menu=$("menu"),mc=$("menucard");
-function openMenu(){if(!ME){pickScreen();return}const cur=document.documentElement.dataset.skin;
-  mc.innerHTML=`<div style="display:flex;align-items:center;gap:12px">${avH(ME,"","width:52px;height:52px;font-size:30px;border:2px solid var(--line)")}<div><h2 style="margin:0">${esc(ME)}</h2><span class="hint">${isAdmin()?"Admin · ":""}${STATS[ME]?`${STATS[ME].correct||0} correct · ${fmtHM(STATS[ME].seconds)} studied`:"No stats yet"}</span></div></div>${rkCard(ME)}
-  <button class="btn ghost sm" id="mthm" style="margin-top:14px">🎨 Themes</button><div class="skins" id="mskins" hidden style="margin-top:10px">${SKINS.map(([k,n,a,b])=>`<button data-k="${k}" aria-pressed="${k===cur}"><span class="sw" style="background:linear-gradient(135deg,${a} 50%,${b} 50%)"></span>${esc(n)}</button>`).join("")}</div>
-  <div class="ctl"><button class="btn ok" id="mav">Change icon</button><button class="btn ghost" id="mout">Switch user</button><button class="btn ghost" id="mx">Close</button></div>`;
-  mc.querySelectorAll(".skins button").forEach(b=>b.onclick=()=>{document.documentElement.dataset.skin=b.dataset.k;LS.set("92gSkin",b.dataset.k);openMenu();$("mskins").hidden=false});
-  $("mthm").onclick=()=>{$("mskins").hidden=!$("mskins").hidden};
-  $("mav").onclick=()=>{menu.classList.remove("on");avatarScreen(false)};$("mout").onclick=()=>{menu.classList.remove("on");logout()};$("mx").onclick=()=>menu.classList.remove("on");
-  menu.classList.add("on")}
+function openMenu(){if(!ME){pickScreen();return}
+  /* Profile sheet: card, Settings, Admin (admins only), Close. One definition; no later layers. */
+  const I=n=>`<i class="ph-duotone ph-${n}" aria-hidden="true"></i>`,R=(id,ic,t)=>`<button id="${id}">${I(ic)}<b>${t}</b>${I("caret-right")}</button>`;
+  const keep=["dsnd","dinst","dinstp","dadm","dadmp"].map(id=>$(id)).filter(Boolean);let hold=$("pmHold");if(!hold){hold=document.createElement("div");hold.id="pmHold";hold.hidden=true;document.body.appendChild(hold)}keep.forEach(n=>hold.appendChild(n));
+  const au=isAdmUser(ME),ad=isAdmin();
+  mc.innerHTML=window.__dogTag(ME)+
+   `<div class="pm-list pm-s2"><div class="pm-h">Settings</div><div class="pm-grp" id="pmS"></div></div>`+
+   (au?`<div class="pm-adm"><div class="pm-h pm-ah">Admin<small>Only you see this</small></div><div class="pm-grp" id="pmA"></div>${ad?"":`<p class="pm-note">Turn on Admin Mode to open the tools.</p>`}</div>`:"")+
+   `<div class="ctl pm-close"><button class="btn ghost" id="mx">Close</button></div>`;
+  const S=$("pmS"),push=window.__push&&window.__push.row&&window.__push.row();
+  if(push)S.insertAdjacentHTML("beforeend",push);
+  S.appendChild($("dsnd"));S.insertAdjacentHTML("beforeend",R("mav","user-circle","Change icon"));S.appendChild($("dinst"));S.appendChild($("dinstp"));
+  S.insertAdjacentHTML("beforeend",R("pmRf","arrows-clockwise","Refresh the app")+R("pmIdea","lightbulb","Send an idea")+R("mout","sign-out","Switch user"));
+  if(au){const A=$("pmA");A.appendChild($("dadm"));A.appendChild($("dadmp"));
+    if(ad)A.insertAdjacentHTML("beforeend",[["board","trophy","Leaderboard"],["nco","chart-bar","NCO dashboard"],["qb","flask","Question Builder"],["admin","wrench","Admin settings"]].map(([m,ic,t])=>`<button data-am="${m}">${I(ic)}<b>${t}</b>${I("caret-right")}</button>`).join("")+R("pmTest","sliders-horizontal","Test panel"))}
+  const close=()=>menu.classList.remove("on");
+  if(window.__push&&$("pmPush"))$("pmPush").onclick=window.__push.toggle;
+  $("mav").onclick=()=>{close();avatarScreen(false)};$("mout").onclick=()=>{close();logout()};$("mx").onclick=close;
+  $("pmRf").onclick=()=>{close();$("rfbtn").click()};$("pmIdea").onclick=()=>{close();window.__navClick&&window.__navClick("suggest")};
+  mc.querySelectorAll("[data-am]").forEach(b=>b.onclick=()=>{close();const n=$("nav").querySelector(`[data-m="${b.dataset.am}"]`);if(n)n.click()});
+  if($("pmTest"))$("pmTest").onclick=()=>{close();const p=$("admtp");if(p){p.hidden=false;$("admfab").setAttribute("aria-expanded","true")}};
+  $("dadmp").hidden=true;$("dinstp").hidden=true;paintAdmBtn();paintSnd();
+  menu.classList.add("on");try{window.__deemo&&window.__deemo(mc);window.__syncV&&window.__syncV()}catch(e){}
+  document.dispatchEvent(new Event("pm:open"))}
 $("mebtn").onclick=openMenu;menu.onclick=e=>{if(e.target===menu)menu.classList.remove("on")};
 
 /* ---------- Drawer ---------- */
@@ -1742,7 +1758,7 @@ renderOnline=function(){const el=$("online");if(!ME){el.innerHTML="";return}
 const accOf=n=>{const s=STATS[n]||{};return s.answered?Math.round((s.correct||0)/s.answered*100)+"%":"–"};
 window.__dogTag=n=>{const i=rIdx(rpOf(n)),p=rpOf(n),nx=RK[i+1],st=STATS[n]||{};return `<div class="dtwrap"><div class="dt"><span class="rk">${insig(i)}</span><div class="l1">${esc(n)}</div><div class="l2">${RK[i][1]} · ${RK[i][2]}</div><div>${p} PTS · ${accOf(n)} ACC</div><div>${fmtHM(st.seconds)} STUDIED · ${esc(wlOf(n))}</div>${nx?`<div class="l5">${nx[3]-p} MORE TO ${nx[0]}</div>`:""}</div></div>`};
 const cm0=challengeMenu;challengeMenu=function(only){cm0(only);if(only&&mc.querySelector(".chq")){const q=mc.querySelector(".chq"),av=q.querySelector(".av"),h=q.querySelector("h2"),p=q.querySelector("p.hint");[av,h,p].forEach(x=>x&&x.remove());q.insertAdjacentHTML("afterbegin",__dogTag(only))}};
-const om0=openMenu;openMenu=function(){om0();if(ME&&mc.firstElementChild){const f=mc.firstElementChild;if(f&&f.tagName==="DIV"&&f.querySelector("h2"))f.remove();const rc=mc.querySelector(".rkcard");if(rc)rc.remove();mc.insertAdjacentHTML("afterbegin",__dogTag(ME))}};$("mebtn").onclick=openMenu;
+$("mebtn").onclick=openMenu;
 /* --- promotion ceremony --- */
 const cer=document.createElement("div");cer.id="cer";cer.setAttribute("role","dialog");cer.setAttribute("aria-label","Promotion");document.body.appendChild(cer);
 rankPop=function(i){const old=Math.max(0,i-1),nx=RK[i+1],p=rpOf(ME);
@@ -1880,11 +1896,7 @@ function syncV(){const on=document.querySelector(".view.on"),v=on?on.id.slice(2)
   tb.querySelectorAll("button").forEach(b=>b.dataset.t===t?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current"))}
 const vo=new MutationObserver(syncV);document.querySelectorAll(".view").forEach(s=>vo.observe(s,{attributes:true,attributeFilter:["class"]}));vo.observe(menu,{attributes:true,attributeFilter:["class"]});
 /* ---------- profile sheet ---------- */
-const om1=openMenu;openMenu=function(){om1();if(!ME)return;const dt=mc.querySelector(".dtwrap");
-  const h=`<div class="pm-list"><button id="pmMore">${I("squares-four")}More tools${I("caret-right")}</button><button id="pmRf">${I("arrows-clockwise")}Refresh the app</button></div>`;
-  if(dt)dt.insertAdjacentHTML("afterend",h);else mc.insertAdjacentHTML("afterbegin",h);
-  $("pmMore").onclick=()=>{menu.classList.remove("on");openDrawer()};$("pmRf").onclick=()=>{menu.classList.remove("on");$("rfbtn").click()};
-  deemo(mc);syncV()};
+
 $("mebtn").onclick=openMenu;
 /* ---------- 6: compact question toolbar ---------- */
 const cb=$("v-play").querySelector(".clockbar"),qs=document.createElement("button");qs.id="qsbtn";qs.setAttribute("aria-expanded","false");
@@ -1922,7 +1934,7 @@ setInterval(()=>{if(view==="home"&&document.visibilityState==="visible")drawHome
 /* ---------- start on Home ---------- */
 let nm=null,op=null;try{nm=sessionStorage.getItem("92gNav");op=sessionStorage.getItem("92gOpen")}catch(e){}
 if(!nm||nm==="home"||(nm==="endless"&&!op))goHome();
-paintGoal();syncV();
+paintGoal();syncV();window.__syncV=syncV;window.__deemo=deemo;
 })()}catch(e){console.error("v70",e)}
 
 /* ===== v71: no side drawer; settings + admin tools live in Profile ===== */
@@ -1930,16 +1942,7 @@ try{(function(){
 const I=n=>`<i class="ph-duotone ph-${n}" aria-hidden="true"></i>`;
 const hold=document.createElement("div");hold.hidden=true;document.body.appendChild(hold);
 const MV=["dsnd","dinst","dinstp","dadm","dadmp"].map(id=>$(id)).filter(Boolean);
-const om2=openMenu;
-openMenu=function(){MV.forEach(n=>hold.appendChild(n));om2();if(!ME)return;
-  const pm=$("pmMore");if(pm)pm.remove();
-  const box=document.createElement("div");box.className="pm-list";
-  const adm=isAdmin()?[["board","trophy","Leaderboard"],["nco","chart-bar","NCO dashboard"],["qb","flask","Question Builder"],["admin","wrench","Admin"]]:[];
-  box.innerHTML=`<div class="pm-h">Settings</div><div class="pm-set"></div>`+(adm.length?`<div class="pm-h">Admin tools</div>`+adm.map(([m,ic,t])=>`<button data-am="${m}">${I(ic)}${t}${I("caret-right")}</button>`).join(""):"");
-  const ref=mc.querySelector(".pm-list");(ref||mc.querySelector(".dtwrap")||mc.firstChild).after(box);
-  const st=box.querySelector(".pm-set");MV.forEach(n=>st.appendChild(n));
-  paintAdmBtn();paintSnd();$("dadmp").hidden=true;$("dinstp").hidden=true;
-  box.querySelectorAll("[data-am]").forEach(b=>b.onclick=()=>{menu.classList.remove("on");const n=$("nav").querySelector(`[data-m="${b.dataset.am}"]`);if(n)n.click()})};
+
 openDrawer=function(){openMenu()};
 $("mebtn").onclick=openMenu;
 })()}catch(e){console.error("v71",e)}
@@ -1954,7 +1957,7 @@ const to=new MutationObserver(setT);document.querySelectorAll(".view").forEach(s
 /* 6: footer note */
 document.querySelectorAll("p").forEach(p=>{if(/^Every question shows its source/.test(p.textContent.trim()))p.hidden=true});
 /* 8: admin test tools into Profile */
-const om3=openMenu;openMenu=function(){om3();const a=mc.querySelector('[data-am="admin"]');if(a&&!$("pmTest")){a.insertAdjacentHTML("afterend",`<button id="pmTest">${I("sliders-horizontal")}Test panel (pop-ups, streaks)${I("caret-right")}</button>`);$("pmTest").onclick=()=>{menu.classList.remove("on");const p=$("admtp");if(p){p.hidden=false;$("admfab").setAttribute("aria-expanded","true")}}}};
+
 $("mebtn").onclick=openMenu;
 document.addEventListener("click",e=>{const p=$("admtp");if(p&&!p.hidden&&!p.contains(e.target)&&!e.target.closest("#pmTest,#cer,#wok,#ptst"))p.hidden=true},true);
 /* library extras */
@@ -2014,7 +2017,7 @@ if(view==="sheet")drawDocs();
 /* ===== v77: cleanup pass (Study hub, no duplicate titles, slimmer library notice) ===== */
 try{(function(){
 const I=n=>`<i class="ph-duotone ph-${n}" aria-hidden="true"></i>`;const nav=$("nav"),tb=$("tabbar");
-const navClick=m=>{const b=nav.querySelector(`[data-m="${m}"]`);if(b)b.click()};
+const navClick=m=>{const b=nav.querySelector(`[data-m="${m}"]`);if(b)b.click()};window.__navClick=navClick;
 /* 3: Study hub */
 const hub=document.createElement("section");hub.className="view";hub.id="v-hub";$("v-home").after(hub);
 const MODES=[["cards","cards","Flashcards","Flip and self-check"],["num","hash","Number drills","Exact temps, times, distances"],["brd","medal","Board mode","Mock promotion board"],["study","crosshair","What to study","Your weak spots"],["inter","hand-tap","Interactive","Pictures, parts, temps"]];
@@ -2038,7 +2041,7 @@ const vo=new MutationObserver(tabMark);document.querySelectorAll(".view").forEac
 /* 10: What to study for guests */
 const ds0=drawStudy;drawStudy=function(){if(!ME){$("studybody").innerHTML=`<div class="emp">${I("crosshair")}<b>Sign in to see your weak spots</b><p class="hint">The app tracks which topics you miss and lists them here.</p><button class="btn" id="stdSign">Sign in</button></div>`;$("stdSign").onclick=()=>pickScreen();return}return ds0.apply(this,arguments)};
 /* 11: Suggestions in Profile */
-const om4=openMenu;openMenu=function(){om4();if(!ME)return;const st=mc.querySelector(".pm-set");if(st&&!$("pmIdea")){st.insertAdjacentHTML("afterend",`<button id="pmIdea" class="pmi">${I("lightbulb")}Send an idea${I("caret-right")}</button>`);$("pmIdea").onclick=()=>{menu.classList.remove("on");navClick("suggest")}}};
+
 $("mebtn").onclick=openMenu;
 /* 4, 7, 8: duplicate labels, leftover emoji, empty score chip */
 const DUP={allq:/^(question bank|all questions)$/i,suggest:/^suggestion box$/i,num:/^number drill$/i,brd:/^board mode$/i,squad:/^squad game$/i};
@@ -2085,7 +2088,7 @@ async function togglePush(){if(!OS){alertLite("Notifications are still loading. 
   openMenu()}
 function alertLite(t){const p=$("pmPush");if(p)p.insertAdjacentHTML("afterend",`<p class="hint pnh">${esc(t)}</p>`)}
 const dayNum=()=>{const d=new Date();return String(d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate())};
-const om5=openMenu;openMenu=function(){om5();if(!ME||!APPID)return;const st=mc.querySelector(".pm-set");if(st&&!$("pmPush")){st.insertAdjacentHTML("afterbegin",pushRow());const b=$("pmPush");if(b)b.onclick=togglePush}};
+window.__push={row:pushRow,toggle:togglePush};
 $("mebtn").onclick=openMenu;
 /* tell the daily reminder you already studied today */
 let tagged="";const ra1=recordAnswer;recordAnswer=function(){const r=ra1.apply(this,arguments);try{const d=dayNum();if(OS&&ME&&tagged!==d&&OS.User.PushSubscription.optedIn){tagged=d;OS.User.addTag("last",d)}}catch(e){}return r};
@@ -2515,34 +2518,11 @@ const pm1=paintMe;paintMe=function(){const r=pm1.apply(this,arguments);paint();r
 let pq=0;new MutationObserver(()=>{if(pq)return;const miss=["v-home","v-squad"].some(id=>$(id)&&!$(id).querySelector(".btyentry"));if(miss){pq=1;requestAnimationFrame(()=>{pq=0;entry("v-home");entry("v-squad")})}}).observe(document.body,{childList:true,subtree:true});
 })()}catch(e){console.error("v85",e)}
 
-/* ===== v86: Profile = card, Settings, then a separate Admin panel ===== */
+/* ===== v86: Profile helpers (Sounds/Admin Mode pills, test-tool guard). The menu itself is openMenu() ===== */
 try{(function(){
-const I=n=>`<i class="ph-duotone ph-${n}" aria-hidden="true"></i>`;
-const hold=document.createElement("div");hold.hidden=true;document.body.appendChild(hold);
-const om=openMenu;openMenu=function(){om.apply(this,arguments);try{if(!ME)return;
-  const set=mc.querySelector(".pm-set");if(!set||mc.querySelector(".pm-s2"))return;
-  const row=(el,ic)=>{if(!el)return null;el.className="";if(ic&&!el.querySelector("i"))el.insertAdjacentHTML("afterbegin",I(ic));return el};
-  /* Settings: everyday things */
-  const S=document.createElement("div");S.className="pm-list pm-s2";S.innerHTML=`<div class="pm-h">Settings</div><div class="pm-grp"></div>`;const SG=S.querySelector(".pm-grp");
-  [[$("dsnd")],[row($("mav"),"user-circle")],[$("dinst")],[$("dinstp")],[$("pmRf")],[$("pmIdea")],[row($("mout"),"sign-out")]].forEach(([el])=>{if(el)SG.appendChild(el)});
-  /* Admin: only for admins, in its own panel */
-  let A=null;if(isAdmUser(ME)){A=document.createElement("div");A.className="pm-adm";
-    A.innerHTML=`<div class="pm-h pm-ah">Admin<small>Only you see this</small></div><div class="pm-grp"></div>`;const L=A.querySelector(".pm-grp");
-    [$("dadm"),$("dadmp")].forEach(el=>el&&L.appendChild(el));
-    mc.querySelectorAll("[data-am]").forEach(b=>L.appendChild(b));const t=$("pmTest");if(t)L.appendChild(t);
-    const REN={"Admin":"Admin settings","Test panel (pop-ups, streaks)":"Test panel"};L.querySelectorAll("button").forEach(b=>b.childNodes.forEach(n=>{if(n.nodeType===3&&REN[n.nodeValue.trim()])n.nodeValue=REN[n.nodeValue.trim()]}));
-    if(!isAdmin()){const n=document.createElement("p");n.className="pm-note";n.textContent="Turn on Admin Mode to open the tools.";A.appendChild(n)}}
-  else [$("dadm"),$("dadmp"),$("pmTest")].forEach(el=>el&&hold.appendChild(el));
-  /* swap old blocks for the new ones */
-  const card=mc.querySelector(".dtwrap");const first=card||mc.firstChild;
-  mc.querySelectorAll(".pm-list:not(.pm-s2)").forEach(b=>{if(!A||!A.contains(b))b.remove()});
-  first.after(S);if(A)S.after(A);
-  const c=mc.querySelector(".ctl");if(c){[...c.children].forEach(b=>{if(b.id!=="mx")b.remove()});c.classList.add("pm-close");(A||S).after(c)}
-  if(typeof deemo==="function")deemo(mc)}catch(e){console.error("v86 menu",e)}};
-$("mebtn").onclick=openMenu;
-const pill=(id,label,on)=>{const b=$(id);if(!b)return;const l=b.querySelector("b");if(l&&l.textContent!==label)l.textContent=label;let v=b.querySelector(".pmv");if(!v){v=document.createElement("em");v.className="pmv";b.appendChild(v)}v.textContent=on?"On":"Off";v.classList.toggle("on",!!on)};
-try{const ps=paintSnd;paintSnd=function(){ps.apply(this,arguments);pill("dsnd","Sounds",!MUTE)};paintSnd()}catch(e){}
-try{const pa=paintAdmBtn;paintAdmBtn=function(){pa.apply(this,arguments);pill("dadm","Admin Mode",isAdmin())};paintAdmBtn()}catch(e){}
+const pill=(id,label,on,ic)=>{const b=$(id);if(!b)return;const sp=b.querySelector("span");if(sp&&ic&&!sp.querySelector("i"))sp.innerHTML=`<i class="ph-duotone ph-${ic}" aria-hidden="true"></i>`;const l=b.querySelector("b");if(l&&l.textContent!==label)l.textContent=label;let v=b.querySelector(".pmv");if(!v){v=document.createElement("em");v.className="pmv";b.appendChild(v)}v.textContent=on?"On":"Off";v.classList.toggle("on",!!on)};
+try{const ps=paintSnd;paintSnd=function(){ps.apply(this,arguments);pill("dsnd","Sounds",!MUTE,MUTE?"speaker-slash":"speaker-high")};paintSnd()}catch(e){}
+try{const pa=paintAdmBtn;paintAdmBtn=function(){pa.apply(this,arguments);pill("dadm","Admin Mode",isAdmin(),isAdmin()?"lock-open":"lock")};paintAdmBtn()}catch(e){}
 /* test tools never show for soldiers */
 const guard=()=>{const f=$("admfab"),p=$("admtp");if(!isAdmin()){if(f&&!f.hidden)f.hidden=true;if(p&&!p.hidden)p.hidden=true}};
 setInterval(guard,3000);guard();
@@ -2569,8 +2549,47 @@ const rb=$("rfbtn");if(rb){const old=rb.onclick;rb.onclick=function(){try{sessio
 let lastAdm=null,busy=0;setInterval(()=>{try{if(!menu.classList.contains("on")||!ME||busy)return;const dt=mc.querySelector(".dtwrap");if(!dt||!mc.querySelector(".pm-s2"))return;
   const a=isAdmin();if(lastAdm!==null&&a!==lastAdm){busy=1;lastAdm=a;const y=mc.scrollTop;openMenu();mc.scrollTop=y;busy=0;return}lastAdm=a;
   const h=window.__dogTag(ME);if(dt.__src!==h){const t=document.createElement("div");t.innerHTML=h;const nw=t.firstElementChild;if(nw){nw.__src=h;if(dt.__src!==undefined||dt.outerHTML!==nw.outerHTML){dt.replaceWith(nw)}else dt.__src=h}}}catch(e){}},800);
-const om=openMenu;openMenu=function(){const r=om.apply(this,arguments);try{lastAdm=isAdmin();const dt=mc.querySelector(".dtwrap");if(dt)dt.__src=window.__dogTag(ME)}catch(e){}return r};$("mebtn").onclick=openMenu;
+document.addEventListener("pm:open",()=>{try{lastAdm=isAdmin();const dt=mc.querySelector(".dtwrap");if(dt)dt.__src=window.__dogTag(ME)}catch(e){}});
 })()}catch(e){console.error("v86c",e)}
+
+/* ===== v87: Ask the manuals (Beta, admin only) ===== */
+try{(function(){
+const AIK="92gAskUrl";
+const aiUrl=()=>{try{return localStorage.getItem(AIK)||""}catch(e){return""}};
+/* one searchable list of passages, duplicates removed */
+let IDX=null;const STOP=new Set("a an the of to in on for and or is are be by at what how when where which who with from as it its this that do does must should can will your you after before into than then there".split(" "));
+const tok=t=>(t.toLowerCase().replace(/[⟦⟧]/g,"").match(/[a-z0-9°.\-]+/g)||[]).map(w=>w.replace(/^[.\-]+|[.\-]+$/g,"")).filter(w=>w&&!STOP.has(w));
+function build(){if(IDX)return IDX;const seen=new Set(),P=[];
+  const add=(d,pg,t,tag)=>{if(!t||d==null)return;const k=d+"|"+t.slice(0,120);if(seen.has(k))return;seen.add(k);P.push({d,pg,t,tag:tag||"",w:tok(t)})};
+  PSG.forEach(p=>p&&add(p[0],p[1],p[2],p[3]));for(let i=BASE;i<B.length;i++){const p=psgOf(i);if(p)add(p[0],p[1],p[2],p[3])}
+  const df={};P.forEach(p=>new Set(p.w).forEach(w=>df[w]=(df[w]||0)+1));const N=P.length,avg=P.reduce((a,p)=>a+p.w.length,0)/Math.max(1,N);
+  IDX={P,df,N,avg};return IDX}
+function search(q,k){const {P,df,N,avg}=build(),qt=[...new Set(tok(q))];if(!qt.length)return[];
+  return P.map(p=>{let s=0;const tf={};p.w.forEach(w=>tf[w]=(tf[w]||0)+1);qt.forEach(w=>{const f=tf[w]||0;if(!f)return;const idf=Math.log(1+(N-df[w]+.5)/(df[w]+.5));s+=idf*f*2.2/(f+1.2*(.25+.75*p.w.length/avg))});return [s,p]}).filter(x=>x[0]>0).sort((a,b)=>b[0]-a[0]).slice(0,k||4).map(x=>x[1])}
+const docName=d=>(DOCS[d]||["Manual"])[0];
+const hl=t=>esc(t).replace(/⟦/g,"<mark>").replace(/⟧/g,"</mark>");
+/* page */
+let sec=$("v-ask");if(!sec){sec=document.createElement("section");sec.className="view";sec.id="v-ask";sec.innerHTML=`<div class="card askc"><span class="tag">Beta · only you see this</span><h2>Ask the manuals</h2><p class="hint">Ask in plain words. Answers come only from the manual passages loaded in the app, with the page to check.</p><textarea class="inp" id="askq" rows="3" placeholder="e.g. How long can food sit in the danger zone?"></textarea><button class="btn go" id="askgo">Ask</button><div id="askout"></div><details class="askset"><summary>AI answer setup</summary><p class="hint">Without this, you still get the best matching passages. Paste the web address of your Cloudflare worker to also get a short written answer.</p><input class="inp" id="askurl" placeholder="https://ask-92g.yourname.workers.dev"><button class="btn sm ghost" id="askurls">Save</button></details></div>`;
+  const v=$("v-sheet");v.parentNode.insertBefore(sec,v.nextSibling)}
+window.__showAsk=()=>{if(!isAdmin())return;setView("ask","Ask the manuals");$("askurl").value=aiUrl();setTimeout(()=>$("askq").focus(),50)};
+$("askurls").onclick=()=>{try{localStorage.setItem(AIK,$("askurl").value.trim())}catch(e){}$("askurls").textContent="Saved";setTimeout(()=>$("askurls").textContent="Save",1500)};
+async function ask(){const q=$("askq").value.trim(),o=$("askout");if(q.length<3)return;const hits=search(q,4);
+  if(!hits.length){o.innerHTML=`<p class="hint">Nothing in the loaded passages matches that. Try other words, or open the manual in the Library.</p>`;return}
+  const cards=hits.map((p,i)=>`<div class="askp"><div class="askh"><b>[${i+1}] ${esc(docName(p.d))}</b><small>page ${p.pg}${p.tag?" · "+esc(p.tag):""}</small></div><p>${hl(p.t)}</p>${psgLink(DOCS[p.d]||[],p.pg)}</div>`).join("");
+  const u=aiUrl();o.innerHTML=(u?`<div class="aska" id="aska"><span class="spin"></span> Reading the passages…</div>`:"")+`<h4 class="bsub">Matching passages</h4>`+cards;
+  if(!u)return;
+  try{const ctl=new AbortController();const tm=setTimeout(()=>ctl.abort(),25000);
+    const r=await fetch(u,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({q,passages:hits.map((p,i)=>({n:i+1,src:docName(p.d)+", page "+p.pg,text:p.t.replace(/[⟦⟧]/g,"")}))}),signal:ctl.signal});clearTimeout(tm);
+    const j=await r.json();const a=$("aska");if(!a)return;
+    if(!r.ok||!j.answer)throw new Error(j.error||("HTTP "+r.status));
+    a.innerHTML=`<b>Answer</b><p>${esc(j.answer).replace(/\[(\d)\]/g,"<sup>[$1]</sup>").replace(/\n/g,"<br>")}</p><small>Check the numbered passages below before you rely on it.</small>`}
+  catch(e){const a=$("aska");if(a)a.innerHTML=`<small>The AI answer didn't come back (${esc(String(e.message||e).slice(0,80))}). The passages below are still from the manuals.</small>`}}
+$("askgo").onclick=ask;$("askq").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();ask()}});
+/* Library entry, admin only */
+function entry(){const docs=$("docs");if(!docs)return;let c=$("askent");if(!isAdmin()){if(c)c.remove();return}
+  if(!c){c=document.createElement("button");c.id="askent";c.className="askent";c.innerHTML=`<i class="ph-duotone ph-magnifying-glass" aria-hidden="true"></i><div><b>Ask the manuals</b><small>Type a question, get the passage and page</small></div><em>Beta</em>`;c.onclick=window.__showAsk;docs.parentNode.insertBefore(c,docs)}}
+entry();setInterval(entry,2000);
+})()}catch(e){console.error("v87",e)}
 
 }</script>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
@@ -2917,5 +2936,16 @@ button.pc-bty{display:block;width:100%;text-align:left;border:0;color:inherit;fo
 #brdctl #brdgo{width:100%;min-height:64px;font:700 22px Oswald,sans-serif;letter-spacing:.02em}
 /* Home: Start sits right under your rank */
 #hmb{display:flex;flex-direction:column}#hmb>*{order:5}#hmb>.hm-hi{order:0}#hmb>.hm-rank{order:1}#hmb>.hm-go{order:2}#hmb>.hm-tiles{order:3}#hmb>.btyentry{order:4}
+</style>
+<style id="v87">
+.askent{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:14px;width:100%;padding:14px 16px;margin:0 0 14px;border-radius:16px;background:#fff;box-shadow:0 0 0 1.5px rgba(216,164,64,.55),0 2px 8px rgba(0,0,0,.05);cursor:pointer}
+.askent>i{font-size:26px;color:#b8862a}.askent div{flex:1}.askent b{display:block;font:700 17px Oswald,sans-serif;letter-spacing:.02em}.askent small{color:var(--sub);font-size:13px}
+.askent em{font-style:normal;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:3px 8px;border-radius:999px;background:#fbf0d6;color:#8a6413}
+.askc textarea{width:100%;resize:vertical;font-size:16px;margin:6px 0 10px}
+.askc .go{width:100%;min-height:54px;font-size:20px}
+.askp{padding:12px 0;border-top:1px solid var(--line)}.askh{display:flex;align-items:baseline;gap:8px;margin-bottom:4px}.askh small{color:var(--sub)}.askp p{margin:4px 0 8px;line-height:1.45}.askp mark{background:#fbf0d6;padding:0 2px;border-radius:3px}
+.aska{margin:14px 0 4px;padding:14px;border-radius:14px;background:#f4f9f5;box-shadow:inset 0 0 0 1px #cfe6d5}.aska p{margin:6px 0;line-height:1.5}.aska small{color:var(--sub)}
+.aska .spin{display:inline-block;width:14px;height:14px;border:2px solid #b8862a;border-right-color:transparent;border-radius:50%;animation:askspin .8s linear infinite;vertical-align:-2px;margin-right:6px}@keyframes askspin{to{transform:rotate(360deg)}}
+.askset{margin-top:16px}.askset summary{cursor:pointer;color:var(--sub);font-size:14px}.askset .inp{width:100%;margin:6px 0}
 </style>
 </body></html>
