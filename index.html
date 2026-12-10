@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-skin="castiron"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><script>try{if(sessionStorage.getItem("92gRf"))document.documentElement.classList.add("rf")}catch(e){}</script>
+<html lang="en" data-skin="castiron"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><script>try{if(sessionStorage.getItem("92gRf"))document.documentElement.classList.add("rf")}catch(e){}</script><style>#splash{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:#120d0a;transition:opacity .5s ease,visibility .5s;overflow:hidden}#splash::before{content:"";position:absolute;inset:-20%;background:radial-gradient(closest-side at 50% 45%,rgba(255,110,30,.55),rgba(200,40,20,.28) 45%,rgba(18,13,10,0) 100%)}#splash .sin{position:relative;text-align:center;color:#f6e7c8}#splash img{width:min(62vw,300px);height:auto}#splash b{display:block;margin-top:14px;font:700 clamp(26px,8vw,38px) Oswald,Impact,sans-serif;letter-spacing:.08em}#splash small{display:block;font:600 13px "Source Sans 3",sans-serif;letter-spacing:.22em;color:#f2b04e}#splash.off{opacity:0;visibility:hidden}html.rf,html.rf body{background:#120d0a}</style><link rel="preload" as="image" href="img/crest.webp">
 <title>Connelly Crew 92G</title>
 <link rel="manifest" href="manifest.json?v=83"><meta name="theme-color" content="#1d1a14"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Connelly Crew"><link rel="icon" href="img/icon-192.png?v=83" type="image/png"><link rel="apple-touch-icon" id="ati" sizes="180x180" href="apple-touch-icon.png?v=83">
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
@@ -1011,7 +1011,7 @@ async function pinScreen(name){if(!FB){login(name);return}
     else{try{const db=await fbReady();await db.ref("sess/"+UID()).set({n:name,p:await hash(name,a)});login(name)}catch(e){$("pm").textContent="Wrong PIN.";$("p1").value="";$("p1").focus()}}};
   $("pgo").onclick=go;wc.querySelectorAll(".pin").forEach(i=>i.onkeydown=e=>{if(e.key==="Enter")go()})}
 function avatarScreen(first){who.classList.add("on");let pick=avOf(ME);
-  const draw=()=>{wc.innerHTML=`<span class="tag">${esc(ME)}</span><h2>${first?"Pick your icon":"Change your icon"}</h2><p class="hint">It shows next to your name on the leaderboard, in squad games and in the online list.</p><div class="avs">${AV.map(a=>`<button data-a="${a}" aria-pressed="${a===pick}" aria-label="Icon ${a}">${a}</button>`).join("")}</div><div class="ctl"><button class="btn" id="avgo">${first?"Let's go":"Save icon"}</button>${first?"":'<button class="btn ghost" id="avbk">Cancel</button>'}</div>`;
+  const draw=()=>{wc.innerHTML=`<span class="tag">${esc(ME)}</span><h2>${first?"Pick your icon":"Change your icon"}</h2><p class="hint">It shows next to your name on the leaderboard, in squad games and in the online list.</p><div class="avprev"><span>${pick}</span><small>${pick===avOf(ME)?"Current icon":"New icon"}</small></div><div class="avs">${AV.map(a=>`<button data-a="${a}" aria-pressed="${a===pick}" aria-label="Icon ${a}">${a}</button>`).join("")}</div><div class="ctl"><button class="btn" id="avgo">${first?"Let's go":"Save icon"}</button>${first?"":'<button class="btn ghost" id="avbk">Cancel</button>'}</div>`;
     wc.querySelectorAll(".avs button").forEach(b=>b.onclick=()=>{pick=b.dataset.a;draw()});
     $("avgo").onclick=async()=>{USERS[ME]=USERS[ME]||{};USERS[ME].avatar=pick;if(FB)try{const db=await fbReady();await db.ref("users/"+ME+"/avatar").set(pick);if(pres)pres.update({av:pick})}catch(e){}who.classList.remove("on");paintMe();renderOnline()};
     if($("avbk"))$("avbk").onclick=()=>who.classList.remove("on")};draw()}
@@ -1312,7 +1312,7 @@ function squadStart(){leave();shome()}
 function shome(){card.className="card ticket";
   if(!FB){card.innerHTML=`<span class="tag">Squad game</span><h2>Almost ready</h2><p>Squad game turns on once the game is hosted with its Firebase key.</p>`;sctl.innerHTML="";return}
   card.innerHTML=`<span class="tag">Squad game</span><h2>Kahoot-style board drill</h2><p>One phone hosts and shows the questions. Everyone else joins with the room code. Fast right answers score more, and streaks add bonus points.</p>`;
-  sctl.innerHTML=`<button class="btn" id="sh">Host a game</button><button class="btn blue" id="sj">Join a game</button>${isAdmin()?'<button class="btn ghost" id="sl">Squad game wins</button>':""}`;
+  sctl.innerHTML=`<button class="btn" id="sh">Host a game</button><button class="btn blue" id="sj">Join a game</button>`;
   $("sh").onclick=hostSetup;$("sj").onclick=joinForm;if($("sl"))$("sl").onclick=allTime}
 function serr(e){card.innerHTML=`<span class="tag">Squad game</span><h2>Couldn't connect</h2><p>Check your signal and try again.</p><small>${esc(e&&e.message||e)}</small>`;sctl.innerHTML=`<button class="btn" id="bk">Back</button>`;$("bk").onclick=squadStart}
 function hostSetup(){card.innerHTML=`<span class="tag">Host a game</span><h2>Set up the round</h2>
@@ -1818,7 +1818,7 @@ function interHub(){$("ictl").innerHTML="";const nt=tempQs().length,nd=distQs().
 function deckOf(t){const g=GEAR.map(x=>({t:"gear",g:x})),p=[];for(const k in TAPS)TAPS[k].q.forEach(q=>p.push({t:"tap",img:k,q}));const tq=tempQs().map(i=>({t:"temp",i})),dq=distQs().map(i=>({t:"dist",i}));
   if(t==="gear")return shuf(g);if(t==="tap")return shuf(p).slice(0,10);if(t==="temp")return shuf(tq).slice(0,10);if(t==="dist")return shuf(dq).slice(0,10);
   return shuf([...shuf(g).slice(0,3),...shuf(p).slice(0,3),...shuf(tq).slice(0,2),...shuf(dq).slice(0,2)])}
-function interStart(t){IQ={deck:deckOf(t),k:0,ok:0,type:t};studyStart&&studyStart();interQ()}
+window.__ix={GEAR,TAPS,hub:()=>interHub()};function interStart(t){IQ={deck:deckOf(t),k:0,ok:0,type:t};studyStart&&studyStart();interQ()}
 function iHead(){return `<div class="stats" style="color:var(--sub)"><span>Question ${IQ.k+1} of ${IQ.deck.length}</span><span>${IQ.ok} right</span></div>`}
 function iDone(ok,expl,src,qi){IQ.done=true;if(ok){IQ.ok++;sfx("ok")}else sfx("bad");try{recordAnswer(ok,qi!=null?qd(qi):undefined);if(qi!=null)trackQ(qi,ok)}catch(e){}
   const c=$("icard");c.insertAdjacentHTML("beforeend",`<div class="stamp ${ok?"sgo":"sng"}">${ok?"GO":"NO-GO"}</div><p>${expl}</p><p class="hint" style="font-size:13px">${ICO("book-open")} ${esc(src)}</p>`);
@@ -2274,7 +2274,7 @@ function addCards(){const hub=C()&&C().querySelector(".ihub");if(!hub||C().query
   const h=document.createElement("div");h.className="labhub";h.innerHTML=`<h3 class="labh">${I("flask")} Hands-on drills</h3>`+Object.entries(GAMES).map(([k,g])=>`<button data-lab="${k}">${I(g[1])}<b>${g[0]}</b><small>${g[4]}</small></button>`).join("");
   hub.before(h);h.querySelectorAll("[data-lab]").forEach(b=>b.onclick=()=>start(b.dataset.lab))}
 const ic=$("icard");if(ic)new MutationObserver(addCards).observe(ic,{childList:true});addCards();
-window.__lab={start,GAMES};
+window.__lab={start,GAMES,DIAL,SITE};
 })()}catch(e){console.error("v81",e)}
 
 
@@ -2786,34 +2786,6 @@ $("so-go").onclick=async()=>{if(!SBETA())return go0&&go0();const m=$("so-m");if(
 let last="";setInterval(()=>{const k=(view==="suggest")+"|"+SBETA()+"|"+ME;if(k!==last){last=k;if(view==="suggest")paint()}},700);
 })()}catch(e){console.error("v89",e)}
 
-/* ===== v90: Home Beta (admin only) — continue where you left off, missed questions, one recommendation ===== */
-try{(function(){
-const HBETA=()=>isAdmin(); /* flip to ()=>true for everyone */
-const STUDY={endless:"Endless study",cards:"Flashcards",num:"Number drills",brd:"Board mode"};
-const DL={easy:"Easy",medium:"Medium",hard:"Hard",all:"Mix"};
-/* remember the last study mode opened */
-document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("#nav [data-m]");if(b&&STUDY[b.dataset.m]){try{localStorage.setItem("92gLastMode",JSON.stringify({m:b.dataset.m,d:DIFF,at:Date.now()}))}catch(x){}}},true);
-const lastMode=()=>{try{return JSON.parse(localStorage.getItem("92gLastMode")||"null")}catch(e){return null}};
-function topicStats(){const idx=new Map(B.map((q,i)=>[qk(i),i])),cat={};Object.entries(MISS||{}).forEach(([k,v])=>{const i=idx.get(k);if(i===undefined||!v)return;const lv=B[i][0];cat[lv]=cat[lv]||[0,0];cat[lv][0]+=v.right||0;cat[lv][1]+=(v.right||0)+(v.miss||0)});
-  return Object.entries(cat).filter(([,v])=>v[1]>=3).map(([k,v])=>({k,p:Math.round(v[0]/v[1]*100),n:v[1]})).sort((a,b)=>a.p-b.p)}
-function paint(){const hmb=$("hmb");let el=$("hmnext");if(!hmb||!ME||!HBETA()){if(el)el.remove();return}
-  if(!el){el=document.createElement("div");el.id="hmnext";}
-  const go=hmb.querySelector(".hm-go");if(go&&el.nextSibling!==go)go.before(el);else if(!go&&el.parentNode!==hmb)hmb.appendChild(el);
-  const lm=lastMode(),w=weakList(),ts=topicStats(),worst=ts[0];
-  let rec;if(worst&&worst.p<80)rec=[`Drill ${LBL[worst.k]||worst.k}`,`You get ${worst.p}% right here, your weakest topic`,"topic:"+worst.k];
-  else if(!lm||lm.m!=="num")rec=["Practice number drills","Exact temps, times and distances","nav:num"];
-  else rec=["Take a mock board","See if you're ready","nav:brd"];
-  const h=`<span class="tag">Beta · only you see this</span>
-   ${lm&&STUDY[lm.m]?`<button class="hmn-c" data-go="nav:${lm.m}"><small>Continue studying</small><b>${STUDY[lm.m]}${lm.m!=="brd"&&DL[DIFF]?" · "+DL[DIFF]:""}</b><span>›</span></button>`:""}
-   <div class="hmn-row"><button class="hmn-t" data-go="miss" ${w.length?"":"disabled"}><b>${w.length}</b><small>Questions you keep missing</small>${w.length?`<em>Review them ›</em>`:""}</button>
-   <button class="hmn-t" data-go="${rec[2]}"><small>Recommended next</small><b class="sm">${esc(rec[0])}</b><em>${esc(rec[1])}</em></button></div>`;
-  if(el.__h!==h){el.__h=h;el.innerHTML=h;el.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>act(b.dataset.go))}}
-function act(g){if(g==="miss"){const w=weakList();if(!w.length)return;DRILL=w.map(x=>x.i);showPlay("Drilling missed questions");return}
-  if(g.startsWith("topic:")){const k=g.slice(6);DRILL=B.map((_,i)=>i).filter(i=>B[i]&&B[i][0]===k);showPlay("Drilling: "+(LBL[k]||k));return}
-  if(g.startsWith("nav:")){const n=$("nav").querySelector(`[data-m="${g.slice(4)}"]`);if(n)n.click()}}
-setInterval(()=>{try{if(view==="home")paint()}catch(e){}},1500);
-})()}catch(e){console.error("v90",e)}
-
 /* ===== v91: Fede's admin is always on. After the pass key is entered once on a device, the app re-opens the admin session by itself. ===== */
 try{(function(){
 const KEY="92gAk";const key=()=>{try{return localStorage.getItem(KEY)}catch(e){return null}};
@@ -2824,21 +2796,57 @@ let busy=0;async function auto(){if(busy||ME!==ADMIN||!FB)return;const h=key();i
     if(!ADM){setAdm(true);try{paintAdmBtn()}catch(e){}}}catch(e){}busy=0}
 setInterval(auto,3000);setTimeout(auto,800);
 /* no on/off switch for Fede once the key is remembered */
-const hide=()=>{if(ME===ADMIN&&key()&&ADM){["dadm","dadmp"].forEach(id=>{const r=$(id);if(r)r.hidden=true})}};
+const hide=()=>{if(ME===ADMIN&&ADM){["dadm","dadmp"].forEach(id=>{const r=$(id);if(r)r.hidden=true})}};
 document.addEventListener("pm:open",hide);setInterval(hide,1000);
 })()}catch(e){console.error("v91",e)}
 /* Leaderboard is for everyone: a way in from the Squad tab */
 try{(function(){const add=()=>{const sq=$("v-squad");if(!sq||$("sqlb"))return;const b=document.createElement("button");b.id="sqlb";b.className="sqlb";b.innerHTML=`<span>🏆</span><b>Leaderboard</b><small>Crew standings</small><em>›</em>`;b.onclick=()=>{const n=$("nav").querySelector('[data-m="board"]');if(n)n.click()};sq.prepend(b)};add();setInterval(add,2000)})()}catch(e){console.error("v91b",e)}
 
-/* ===== v92: Profile is a full page like the others (was a pull-up sheet). openMenu now fills #mebody. ===== */
+/* ===== v92: Profile is a full page like the others (was a pull-up sheet). openMenu fills #mebody. Admin tools always open. ===== */
 try{(function(){
 const pg=document.createElement("section");pg.className="view";pg.id="v-me";pg.innerHTML=`<div id="mebody"></div>`;$("v-play").before(pg);
-/* admin tools fold away under one header */
-document.addEventListener("pm:open",()=>{const adm=document.querySelector("#mebody .pm-adm");if(!adm)return;const h=adm.querySelector(".pm-h");if(!h||h.querySelector(".pm-tg"))return;
-  let open=false;try{open=!!localStorage.getItem("92gAdmOpen")}catch(e){}adm.classList.toggle("open",open);
-  h.insertAdjacentHTML("beforeend",`<span class="pm-tg">${open?"Hide":"Show"}</span>`);
-  h.onclick=()=>{const o=adm.classList.toggle("open");try{localStorage.setItem("92gAdmOpen",o?"1":"")}catch(e){}h.querySelector(".pm-tg").textContent=o?"Hide":"Show"}});
+document.addEventListener("pm:open",()=>{const adm=document.querySelector("#mebody .pm-adm");if(adm)adm.classList.add("open")});
 })()}catch(e){console.error("v92",e)}
+
+/* ===== v93: Interactive review (Beta, admin) — step through every interactive question, Keep or Delete. Deleted ones leave the game for everyone; undo from the Removed list. ===== */
+try{(function(){
+const L=()=>window.__lab||{};const IX=window.__ix,GEAR=IX.GEAR,TAPS=IX.TAPS,interHub=IX.hub;let OFF={};const OG={gear:GEAR.slice(),taps:{}};for(const k in TAPS)OG.taps[k]=TAPS[k].q.slice();
+let ODIAL=null;const kk=k=>k.replace(/[.#$\[\]\/]/g,"_");const GTXT={fsc:["FSC wash line","Set all 4 sinks: prewash about 80°F, wash 110–120°F, rinse 120–140°F, sanitize 171°F or higher for 30 seconds."],
+  site:["Field site layout","Place latrines 300 ft, incinerator 150 ft, garbage pit 90 ft, sleeping area 90 ft and smoking area 50 ft from the kitchen."],
+  cool:["Cool-down race","A pot of chili comes off the burner at 135°F. Cool it to 70°F within 2 hours, then to 41°F within the next 4 hours (6 hours total)."],
+  zone:["Hot, cold or danger","Rapid-fire food temps: is it safe hot (135°F+), safe cold (41°F or below) or in the danger zone?"]};
+const items=()=>{const a=[];OG.gear.forEach(g=>a.push({k:"gear:"+g[0],t:"Name that gear",q:"What is this?",a:g[1],s:g[2],img:g[0]}));
+  for(const k in OG.taps)OG.taps[k].forEach(q=>a.push({k:"tap:"+k+":"+q[0],t:"Tap the part · "+TAPS[k].cap,q:q[1],a:q[0],s:TAPS[k].src,img:k}));
+  const D=ODIAL||((L().DIAL)||[]);D.forEach(d=>a.push({k:"dial:"+d[0].slice(0,40),t:"Thermometer dial",q:d[0],a:d[1]===d[2]?d[1]+"°F":d[1]+"–"+d[2]+"°F",s:d[4]||""}));
+  for(const g in GTXT)a.push({k:"game:"+g,t:"Hands-on drill (whole drill)",q:GTXT[g][0],a:GTXT[g][1],s:""});return a};
+/* apply the removed list to the live game data */
+function apply(){try{const lab=L();
+  GEAR.length=0;OG.gear.forEach(g=>{if(!OFF[kk("gear:"+g[0])])GEAR.push(g)});
+  for(const k in OG.taps){TAPS[k].q.length=0;OG.taps[k].forEach(q=>{if(!OFF[kk("tap:"+k+":"+q[0])])TAPS[k].q.push(q)})}
+  if(lab.DIAL){if(!ODIAL)ODIAL=lab.DIAL.slice();lab.DIAL.length=0;ODIAL.forEach(d=>{if(!OFF[kk("dial:"+d[0].slice(0,40))])lab.DIAL.push(d)})}
+  if(lab.GAMES){if(!apply.G)apply.G=Object.assign({},lab.GAMES);for(const g in apply.G){if(OFF[kk("game:"+g)])delete lab.GAMES[g];else lab.GAMES[g]=apply.G[g]}}
+  const lh=document.querySelector("#icard .labhub");if(lh&&view==="inter"&&!RV.on){lh.remove();try{interHub()}catch(e){}}}catch(e){console.error("v93 apply",e)}}
+fbReady().then(db=>db.ref("meta/interOff").on("value",s=>{OFF=s.val()||{};apply();if(RV.on)draw()})).catch(()=>{});
+/* review screen */
+const RV={on:false,i:0,list:[],tab:"all"};const KEYS=Object.keys;
+function entry(){const c=$("icard");if(!c||!isAdmin()||RV.on||c.querySelector("#ivrev"))return;const hub=c.querySelector(".ihub,.labhub");if(!hub)return;
+  const n=items().length,off=KEYS(OFF).length;const b=document.createElement("button");b.id="ivrev";b.className="ivrev";b.innerHTML=`<span class="tag">Beta · only you see this</span><b>Review interactive questions</b><small>${n} items · ${off} removed · Keep or delete each one</small>`;b.onclick=open;c.querySelector("h2")?.after(b)}
+function open(){RV.on=true;RV.tab="all";RV.list=items().filter(x=>!OFF[kk(x.k)]);RV.i=0;draw()}
+async function setOff(k,v){const db=await fbReady();await db.ref("meta/interOff/"+kk(k)).set(v?true:null)}
+function draw(){const c=$("icard");$("ictl").innerHTML="";
+  if(RV.tab==="off"){const off=items().filter(x=>OFF[kk(x.k)]);
+    c.innerHTML=`<span class="tag">Beta · Interactive review</span><h2>Removed (${off.length})</h2>${off.length?off.map(x=>`<div class="ivrow"><div><small>${esc(x.t)}</small><b>${esc(x.q)}</b><span>${esc(x.a)}</span></div><button class="btn sm ghost" data-un="${esc(x.k)}">Restore</button></div>`).join(""):`<p class="hint">Nothing removed.</p>`}<div class="ctl"><button class="btn" id="ivback">Back to review</button><button class="btn ghost" id="ivx">Done</button></div>`;
+    c.querySelectorAll("[data-un]").forEach(b=>b.onclick=async()=>{b.disabled=true;await setOff(b.dataset.un,false)});$("ivback").onclick=()=>{RV.tab="all";draw()};$("ivx").onclick=close;return}
+  const x=RV.list[RV.i];const offN=KEYS(OFF).length;
+  if(!x){c.innerHTML=`<span class="tag">Beta · Interactive review</span><h2>All reviewed</h2><p>${RV.list.length} items checked. ${offN} removed in total.</p><div class="ctl"><button class="btn" id="ivoff">See removed</button><button class="btn ghost" id="ivx">Done</button></div>`;$("ivoff").onclick=()=>{RV.tab="off";draw()};$("ivx").onclick=close;return}
+  const gone=!!OFF[kk(x.k)];
+  c.innerHTML=`<span class="tag">Beta · Interactive review</span><div class="stats" style="color:var(--sub)"><span>${RV.i+1} of ${RV.list.length}</span><span>${offN} removed</span></div><p class="hint" style="margin:6px 0 2px">${esc(x.t)}</p><h2>${esc(x.q)}</h2>${x.img?`<div class="ipic"><img src="img/${esc(x.img)}.jpg" alt=""></div>`:""}<div class="fb"><b>Answer</b>${esc(x.a)}${x.s?`<small class="src">📖 ${esc(x.s)}</small>`:""}</div>${gone?`<p class="hint" style="color:#c62a20;font-weight:700">Removed. It no longer shows up in Interactive.</p>`:""}`;
+  $("ictl").innerHTML=`<button class="btn ok" id="ivk">Keep</button><button class="btn danger" id="ivd">${gone?"Restore":"Delete"}</button><button class="btn ghost" id="ivp" ${RV.i?"":"disabled"}>Back</button><button class="btn ghost" id="ivoff">Removed (${offN})</button><button class="btn ghost" id="ivx">Done</button>`;
+  $("ivk").onclick=()=>{RV.i++;draw()};$("ivp").onclick=()=>{RV.i=Math.max(0,RV.i-1);draw()};
+  $("ivd").onclick=async()=>{$("ivd").disabled=true;await setOff(x.k,!gone);if(!gone)RV.i++;draw()};$("ivoff").onclick=()=>{RV.tab="off";draw()};$("ivx").onclick=close;window.scrollTo({top:0})}
+function close(){RV.on=false;try{interHub()}catch(e){}}
+setInterval(()=>{try{if(view==="inter")entry()}catch(e){}},700);
+})()}catch(e){console.error("v93",e)}
 
 }</script>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
@@ -3247,22 +3255,43 @@ html.rf,html.rf body{background:#120d0a!important}
 #admadj{border-top:0!important;padding-top:0!important;margin-top:0!important}#admadj h3{margin-top:4px}
 .sqlb{width:100%;display:grid;grid-template-columns:auto 1fr auto;grid-template-rows:auto auto;column-gap:12px;align-items:center;text-align:left;border:0;border-radius:16px;padding:12px 16px;margin:0 0 14px;background:var(--card);color:var(--ink);cursor:pointer}
 .sqlb span{grid-row:1/3;font-size:26px}.sqlb b{font-size:17px}.sqlb small{grid-column:2;color:var(--mute);font-size:13px}.sqlb em{grid-row:1/3;grid-column:3;font-style:normal;font-size:24px;color:var(--acc)}
-/* v92 Profile page */
+/* v92 Profile page: one compact row style for settings and admin */
 #v-me{padding-bottom:12px}#v-me .pm-close,#v-me #dinst,#v-me #dinstp{display:none!important}
 #v-me .dtwrap{margin:0 0 18px}
-#v-me .pm-h{color:var(--mute);font:700 12px "Source Sans 3",sans-serif;letter-spacing:.14em;text-transform:uppercase;margin:0 2px 8px;display:flex;justify-content:space-between;align-items:center}
-#v-me .pm-grp{display:grid;grid-template-columns:1fr 1fr;gap:10px;background:none!important;box-shadow:none!important;border-radius:0;overflow:visible}
-#v-me .pm-grp>button{flex-direction:column;align-items:flex-start!important;justify-content:space-between;gap:10px;min-height:80px;padding:14px!important;border-radius:16px!important;background:var(--card)!important;color:var(--ink);box-shadow:0 4px 14px rgba(0,0,0,.18);font-size:15px}
-#v-me .pm-grp>button>i:first-child,#v-me .pm-grp>button>span:first-child{font-size:26px;color:#b8862a;flex:none;width:auto}
-#v-me .pm-grp>button>i:last-child:not(:first-child){display:none}
-#v-me .pm-grp>button>b{flex:none}
-#v-me .pm-grp>button .pmv{position:absolute;top:12px;right:12px}#v-me .pm-grp>button{position:relative}
+#v-me .pm-h{color:var(--mute);font:700 12px "Source Sans 3",sans-serif;letter-spacing:.14em;text-transform:uppercase;margin:0 4px 8px;display:flex;justify-content:space-between;align-items:center}
+#v-me .pm-h small{font-weight:600;letter-spacing:.04em;text-transform:none;color:#d8a440}
 #v-me .pm-s2{margin-bottom:18px}
-#v-me .pm-adm{border:0;padding:0;background:none}
-#v-me .pm-adm .pm-h{cursor:pointer;padding:12px 14px;border-radius:14px;background:var(--bg2);color:var(--on);margin:0;letter-spacing:.08em}
-#v-me .pm-adm .pm-h small{display:none}
-#v-me .pm-adm .pm-tg{color:#f2b04e;font-size:12px;letter-spacing:.08em}
-#v-me .pm-adm .pm-grp,#v-me .pm-adm .pm-note{display:none}#v-me .pm-adm.open .pm-grp{display:grid;margin-top:10px}#v-me .pm-adm.open .pm-note{display:block}
-#v-me .pm-grp>[hidden]{display:none!important}#v-me .pm-grp>*{margin:0!important;align-self:stretch}
+#v-me .pm-adm{border:0!important;padding:0!important;background:none!important;box-shadow:none!important}
+#v-me .pm-grp{display:block;background:#1c1511!important;border-radius:14px;overflow:hidden;box-shadow:0 0 0 1px rgba(216,164,64,.28)!important}
+#v-me .pm-grp>*{margin:0!important}
+#v-me .pm-grp>[hidden]{display:none!important}
+#v-me .pm-grp>button{display:flex!important;flex-direction:row;align-items:center;gap:14px;width:100%;min-height:50px;padding:0 14px!important;background:transparent!important;color:#f6e7c8!important;font:600 15px "Source Sans 3",system-ui,sans-serif;border-radius:0!important;box-shadow:none!important;border:0!important;outline:0!important;border-top:1px solid rgba(255,255,255,.07)!important}
+#v-me .pm-grp>button:first-child{border-top:0!important}
+#v-me .pm-grp>button:first-child{border-top:0!important}
+#v-me .pm-grp>button:active{background:rgba(255,255,255,.05)!important}
+#v-me .pm-grp>button>i:first-child,#v-me .pm-grp>button>span:first-child{flex:0 0 22px;width:22px;font-size:20px;color:#d8a440;text-align:center}
+#v-me .pm-grp>button>b{flex:1;text-align:left;font:inherit;color:inherit}
+#v-me .pm-grp>button>i:last-child:not(:first-child){font-size:16px;color:rgba(246,231,200,.35)}
+#v-me .pm-note{color:var(--mute)}
+/* Change icon: big preview, dark grid */
+.avprev{display:flex;flex-direction:column;align-items:center;gap:4px;margin:8px 0 12px}.avprev span{width:84px;height:84px;border-radius:50%;display:grid;place-items:center;font-size:46px;background:#1c1511;box-shadow:0 0 0 3px #d8a440}.avprev small{font-weight:700;color:var(--mute);letter-spacing:.06em;text-transform:uppercase;font-size:11px}
+#who .avs{grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}#who .avs button{background:#fffdf8;border:2px solid var(--line);border-radius:16px;position:relative;transition:transform .12s}
+#who .avs button[aria-pressed=true]{border-color:#d8a440;background:#fff3d6;box-shadow:0 0 0 2px #d8a440}#who .avs button[aria-pressed=true]::after{content:"✓";position:absolute;right:-6px;top:-6px;width:20px;height:20px;border-radius:50%;background:#d8a440;color:#2a1a05;font:700 12px/20px sans-serif;text-align:center}
+/* v94 Study hub: black and gold, red only for wrong answers */
+#v-hub .hm-go{background:linear-gradient(135deg,#e0b54a,#b8862b)!important;color:#2a1a05!important;box-shadow:0 10px 26px rgba(216,164,64,.28)!important}
+#v-hub .hm-go small{color:rgba(42,26,5,.75)!important}#v-hub .hm-go i{color:#2a1a05!important;background:rgba(255,255,255,.25)!important}
+#v-hub .hm-ms button{background:#1c1511!important;color:#f6e7c8!important;box-shadow:0 0 0 1px rgba(216,164,64,.28)!important}
+#v-hub .hm-ms button span{color:rgba(246,231,200,.6)!important}
+#v-hub .hm-ms button>i{background:rgba(216,164,64,.14)!important;color:#d8a440!important}
+#v-hub .hm-ms .betachip{background:#d8a440!important;color:#2a1a05!important}
+/* v94 Squad: what it is, Host and Join, then a small Leaderboard link; no bounty card here */
+#v-squad.on{display:flex;flex-direction:column}#v-squad #sqcard{order:1}#v-squad #sqctl{order:2}#v-squad .sqlb{order:3}#v-squad>*{order:2}
+#v-squad .btyentry{display:none!important}
+#v-squad .sqlb{display:flex;align-items:center;justify-content:center;gap:8px;width:auto;margin:14px auto 0;padding:8px 14px;background:transparent;box-shadow:none;color:#d8a440;border-radius:999px;border:1px solid rgba(216,164,64,.4)}
+#v-squad .sqlb span{font-size:18px}#v-squad .sqlb b{font-size:15px;color:#f6e7c8}#v-squad .sqlb small{display:none}#v-squad .sqlb em{font-size:18px}
+/* v93 interactive review */
+#ictl .btn.danger{background:#c62a20;color:#fff}
+.ivrev{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;margin:6px 0 14px;padding:12px 14px;border-radius:14px;border:1.5px dashed #d8a440;background:#fff8e6;color:var(--ink);text-align:left;cursor:pointer}.ivrev b{font-size:16px}.ivrev small{color:var(--mute)}
+.ivrow{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line)}.ivrow small{display:block;color:var(--mute);font-size:12px}.ivrow b{display:block}.ivrow span{color:#2e7d4f;font-weight:600;font-size:14px}
 </style>
 </body></html>
