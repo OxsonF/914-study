@@ -1632,16 +1632,16 @@ function drawDuel(){if(!DU){dc.innerHTML="<p>Challenge ended.</p><div class='ctl
   const head=`<div class="duelhead"><div><span class="av">${esc(myv||"🧑‍🍳")}</span><b>${esc(ME)}</b><span class="ds">${ms}</span></div><span class="vs">vs</span><div><span class="ds">${os}</span><b>${esc(opn)}</b><span class="av">${esc(opv||"🧑‍🍳")}</span></div></div><p class="hint" style="text-align:center">First to ${DU.to||WIN}</p>`;
   if(DU.state==="invite"){dc.innerHTML=head+`<h2 style="text-align:center">Waiting for ${esc(opn)} to accept…</h2><div class="ctl"><button class="btn ghost" id="dcan">Cancel challenge</button></div>`;$("dcan").onclick=()=>{duelRef.update({state:"cancelled"});closeDuel()};return}
   if(DU.state==="left"&&DU.start&&DU.leaver)recDuel(duelId,DU.leaver!==ME);
-  if(DU.state==="declined"||DU.state==="cancelled"||DU.state==="left"){dc.innerHTML=head+`<h2 style="text-align:center">${DU.state==="declined"?esc(opn)+" declined.":DU.state==="left"?(DU.leaver===ME?"You left the challenge.":esc(DU.leaver||opn)+" left the challenge."):"Challenge cancelled."}</h2><div class="ctl"><button class="btn" id="dclose2">Close</button></div>`;$("dclose2").onclick=closeDuel;return}
+  if(DU.state==="declined"||DU.state==="cancelled"||DU.state==="left"){dc.innerHTML=head+`<h2 style="text-align:center">${DU.state==="declined"?esc(opn)+" declined.":DU.state==="left"?(DU.leaver===ME?"You left the challenge.":esc(DU.leaver||opn)+" left the challenge."):"Challenge cancelled."}</h2><div class="ctl">${DU.leaver!==ME&&DU.state!=="cancelled"?`<button class="btn" id="dagain">Challenge again</button>`:""}<button class="btn ${DU.leaver!==ME&&DU.state!=="cancelled"?"ghost":""}" id="dclose2">Close</button></div>`;$("dclose2").onclick=closeDuel;if($("dagain"))$("dagain").onclick=()=>{closeDuel();challengeMenu(opn)};return}
   if(DU.state==="done"){const won=DU.win===me;recDuel(duelId,won);dc.innerHTML=head+`<div class="done"><div class="big">${won?"🥇":"🍳"}</div><h2>${won?"You won!":esc(opn)+" wins."}</h2><p>${ms} to ${os}</p></div><div class="ctl"><button class="btn" id="dre">Rematch</button><button class="btn ghost" id="dclose2">Close</button></div>`;$("dclose2").onclick=closeDuel;$("dre").onclick=()=>{closeDuel();challenge(opn)};return}
   const qn=DU.q,Q=DU.qs[qn%DU.qs.length],lock=DU.lock||{},res=DU.rw;
   let body=`<span class="tag">Question ${qn+1}</span><h2>${esc(Q.q)}</h2>`+Q.o.map((o,k)=>{let c="opt";if(res&&k===Q.ok)c+=" right";if(myWrong&&myWrong.q===qn&&myWrong.k===k)c+=" wrong";return `<button class="${c}" data-k="${k}"${(res||lock[me])?" disabled":""}><span class="box"></span><span>${esc(o)}</span></button>`}).join("");
   if(res)body+=`<div class="fb"><b>${res==="time"?"Time's up.":res==="none"?"You both missed it.":res===me?"You got it! +1":esc(opn)+" got it first."}</b>Answer: ${esc(Q.o[Q.ok])}${srcOf(Q.i)?`<small class="src">📖 Source: ${esc(srcOf(Q.i))}</small>`:""}</div>`;
   else if(lock[me])body+=`<div class="fb"><b>Locked out.</b>Wrong answer. Waiting on ${esc(opn)}…</div>`;
   else if(lock[op])body+=`<div class="fb"><b>${esc(opn)} missed it.</b>Your shot.</div>`;
-  dc.innerHTML=head+`<div class="card ticket" style="margin-top:8px">${body}</div><div class="ctl"><button class="btn ghost" id="dleave">Leave challenge</button></div>`;
+  dc.innerHTML=`<div class="dtop"><button class="dleave" id="dleave" aria-label="Leave challenge">✕ Leave</button></div>`+head+`<div class="card ticket" style="margin-top:8px">${body}</div>`;
   dc.querySelectorAll(".opt").forEach(b=>b.onclick=()=>duelAnswer(+b.dataset.k,qn,me,Q));
-  $("dleave").onclick=()=>{duelRef.update({state:"left",leaver:ME});closeDuel()};
+  {const lb=$("dleave");lb.onclick=()=>{if(!lb.classList.contains("arm")){lb.classList.add("arm");lb.textContent="Tap again to leave";clearTimeout(lb.__t);lb.__t=setTimeout(()=>{if(lb.isConnected){lb.classList.remove("arm");lb.textContent="✕ Leave"}},3000);return}duelRef.update({state:"left",leaver:ME});closeDuel()}}
   if(res&&advQ!==qn){advQ=qn;setTimeout(()=>{if(!duelRef)return;duelRef.transaction(d=>{if(!d||d.state!=="active"||d.q!==qn||!d.rw)return;d.q=qn+1;d.rw=null;d.lock=null;d.qt=Date.now()+dOff;return d})},2500)}}
 function duelAnswer(k,qn,me,Q){const good=k===Q.ok;let applied=false;
   duelRef.transaction(d=>{applied=false;if(!d||d.state!=="active"||d.q!==qn||d.rw||(d.lock&&d.lock[me]))return;applied=true;
@@ -2777,6 +2777,34 @@ $("so-go").onclick=async()=>{if(!SBETA())return go0&&go0();const m=$("so-m");if(
 let last="";setInterval(()=>{const k=(view==="suggest")+"|"+SBETA()+"|"+ME;if(k!==last){last=k;if(view==="suggest")paint()}},700);
 })()}catch(e){console.error("v89",e)}
 
+/* ===== v90: Home Beta (admin only) — continue where you left off, missed questions, one recommendation ===== */
+try{(function(){
+const HBETA=()=>isAdmin(); /* flip to ()=>true for everyone */
+const STUDY={endless:"Endless study",cards:"Flashcards",num:"Number drills",brd:"Board mode"};
+const DL={easy:"Easy",medium:"Medium",hard:"Hard",all:"Mix"};
+/* remember the last study mode opened */
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("#nav [data-m]");if(b&&STUDY[b.dataset.m]){try{localStorage.setItem("92gLastMode",JSON.stringify({m:b.dataset.m,d:DIFF,at:Date.now()}))}catch(x){}}},true);
+const lastMode=()=>{try{return JSON.parse(localStorage.getItem("92gLastMode")||"null")}catch(e){return null}};
+function topicStats(){const idx=new Map(B.map((q,i)=>[qk(i),i])),cat={};Object.entries(MISS||{}).forEach(([k,v])=>{const i=idx.get(k);if(i===undefined||!v)return;const lv=B[i][0];cat[lv]=cat[lv]||[0,0];cat[lv][0]+=v.right||0;cat[lv][1]+=(v.right||0)+(v.miss||0)});
+  return Object.entries(cat).filter(([,v])=>v[1]>=3).map(([k,v])=>({k,p:Math.round(v[0]/v[1]*100),n:v[1]})).sort((a,b)=>a.p-b.p)}
+function paint(){const hmb=$("hmb");let el=$("hmnext");if(!hmb||!ME||!HBETA()){if(el)el.remove();return}
+  if(!el){el=document.createElement("div");el.id="hmnext";}
+  const go=hmb.querySelector(".hm-go");if(go&&el.nextSibling!==go)go.before(el);else if(!go&&el.parentNode!==hmb)hmb.appendChild(el);
+  const lm=lastMode(),w=weakList(),ts=topicStats(),worst=ts[0];
+  let rec;if(worst&&worst.p<80)rec=[`Drill ${LBL[worst.k]||worst.k}`,`You get ${worst.p}% right here, your weakest topic`,"topic:"+worst.k];
+  else if(!lm||lm.m!=="num")rec=["Practice number drills","Exact temps, times and distances","nav:num"];
+  else rec=["Take a mock board","See if you're ready","nav:brd"];
+  const h=`<span class="tag">Beta · only you see this</span>
+   ${lm&&STUDY[lm.m]?`<button class="hmn-c" data-go="nav:${lm.m}"><small>Continue studying</small><b>${STUDY[lm.m]}${lm.m!=="brd"&&DL[DIFF]?" · "+DL[DIFF]:""}</b><span>›</span></button>`:""}
+   <div class="hmn-row"><button class="hmn-t" data-go="miss" ${w.length?"":"disabled"}><b>${w.length}</b><small>Questions you keep missing</small>${w.length?`<em>Review them ›</em>`:""}</button>
+   <button class="hmn-t" data-go="${rec[2]}"><small>Recommended next</small><b class="sm">${esc(rec[0])}</b><em>${esc(rec[1])}</em></button></div>`;
+  if(el.__h!==h){el.__h=h;el.innerHTML=h;el.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>act(b.dataset.go))}}
+function act(g){if(g==="miss"){const w=weakList();if(!w.length)return;DRILL=w.map(x=>x.i);showPlay("Drilling missed questions");return}
+  if(g.startsWith("topic:")){const k=g.slice(6);DRILL=B.map((_,i)=>i).filter(i=>B[i]&&B[i][0]===k);showPlay("Drilling: "+(LBL[k]||k));return}
+  if(g.startsWith("nav:")){const n=$("nav").querySelector(`[data-m="${g.slice(4)}"]`);if(n)n.click()}}
+setInterval(()=>{try{if(view==="home")paint()}catch(e){}},1500);
+})()}catch(e){console.error("v90",e)}
+
 }</script>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 <style id="v70">
@@ -3172,5 +3200,14 @@ html.rf,html.rf body{background:#120d0a!important}
 .sftype button:last-child:nth-child(odd){grid-column:1/-1}
 #sfbeta label{display:block;margin:0 0 10px}#sfbeta .inp,#sfbeta textarea{width:100%}
 .sbadge.pd{background:#1f5fa8;color:#fff}
+/* v90 challenge leave button: top corner, away from the Next/Continue spot */
+.dtop{display:flex;justify-content:flex-end;margin:-20px 0 8px}.dleave{border:0;background:rgba(255,255,255,.1);color:var(--on);font:600 13px "Source Sans 3",sans-serif;padding:6px 12px;border-radius:999px;cursor:pointer}.dleave.arm{background:#c62a20;color:#fff}
+/* v90 home beta */
+#hmnext{order:2;margin:0 0 12px}#hmnext .tag{margin-bottom:8px}
+.hmn-c{width:100%;display:grid;grid-template-columns:1fr auto;align-items:center;text-align:left;border:0;border-radius:16px;padding:12px 16px;margin-bottom:10px;background:var(--card);color:var(--ink);cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.18)}
+.hmn-c small{grid-column:1;font:700 11px "Source Sans 3",sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}.hmn-c b{grid-column:1;font-size:17px}.hmn-c span{grid-column:2;grid-row:1/3;font-size:24px;color:var(--acc)}
+.hmn-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.hmn-t{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;border:0;border-radius:16px;padding:12px 14px;background:var(--card);color:var(--ink);cursor:pointer}
+.hmn-t b{font:700 26px Oswald,sans-serif;line-height:1.1}.hmn-t b.sm{font:700 15px "Source Sans 3",sans-serif}.hmn-t small{font-size:12px;color:var(--mute)}.hmn-t em{font-style:normal;font-size:12px;color:var(--acc);font-weight:700;margin-top:2px}.hmn-t:disabled{cursor:default;opacity:.8}
 </style>
 </body></html>
