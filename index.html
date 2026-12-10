@@ -2720,11 +2720,13 @@ entry();setInterval(entry,2000);
 try{(function(){
 /* 1. Online bar under the header on every tab except Home (Home has the full crew row). Tap it to challenge. */
 const hdr=document.querySelector("header.top");const ob=document.createElement("button");ob.id="onbar";ob.type="button";ob.hidden=true;if(hdr)hdr.after(ob);
-function paintBar(){if(!ME){ob.hidden=true;return}const o=Object.keys(PEERS||{}).filter(n=>n!==ME);ob.hidden=false;
+function paintBar(){if(!ME){ob.hidden=true;return}if(FB&&typeof CONNOK!=="undefined"&&!CONNOK)return;const o=Object.keys(PEERS||{}).filter(n=>n!==ME);ob.hidden=false;
   const h=o.length?`<span class="odot"></span><span class="oav">${o.slice(0,4).map(n=>`<i>${esc(avOf(n))}</i>`).join("")}</span><b>${o.length} online</b><span class="onm">${esc(o.slice(0,3).join(", "))}${o.length>3?" +"+(o.length-3):""}</span><span class="och">⚔️</span>`:`<span class="odot off"></span><b>No one else online</b>`;
   if(ob.__h!==h){ob.__h=h;ob.innerHTML=h}ob.disabled=!o.length}
 ob.onclick=()=>{if(!ob.disabled)challengeMenu()};
-const ro=renderOnline;renderOnline=function(){const r=ro.apply(this,arguments);try{paintBar()}catch(e){}return r};
+/* Phones drop off for a few seconds when the app is in the background or the signal blips.
+   Keep anyone seen in the last 60 seconds on the list so names don't flash on and off. */
+const SEENP={};const ro=renderOnline;renderOnline=function(){try{const now=Date.now();for(const n in PEERS)SEENP[n]={p:PEERS[n],t:now};for(const n in SEENP){if(now-SEENP[n].t>60000)delete SEENP[n];else if(!PEERS[n])PEERS[n]=SEENP[n].p}}catch(e){}const r=ro.apply(this,arguments);try{paintBar()}catch(e){}return r};
 setInterval(paintBar,4000);paintBar();
 
 /* 2. Rematch: the invite used to open behind the finished match screen, so the other player never saw it.
