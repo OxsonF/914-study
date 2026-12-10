@@ -891,7 +891,7 @@ const CONFL=[[/tray packs can the Assault Kitchen \(AK\) water tank heat/i,"Head
 [/How long does the Assault Kitchen \(AK\) water tank take to heat/i,"Heads up: the manuals differ. The AK TM (2014) says the first batch can take up to 60 to 75 minutes and later batches up to 45 minutes. ATP 4-41 para 5-25 (December 2015) is newer and says 30 to 45 minutes."],
 [/first batch of tray packs take to reach serving/i,"Heads up: the manuals differ. ATP 4-41 para 5-25 (December 2015) says a load heats in 30 to 45 minutes. This question is about what the AK TM says for the first, cold-water batch."],
 [/^How many cooks operate the Assault Kitchen/i,"Heads up: the manuals differ. The AK TM setup task lists 2 Food Service Specialists (92G) plus 2 Soldiers of any MOS. ATP 4-41 para 5-25 (December 2015) is newer and says 2 cooks run it."],
-[/Modern Burner Unit \(MBU\) weigh/i,"This is the original MBU. The newer MBU-V3 weighs 68 pounds fully fueled (39 pounds empty), per the same TM. Know which one your unit has."],
+[/Modern Burner Unit \(MBU\) weigh/i,"The MBU TM disagrees with itself. Every lifting warning in it (and in the AK TM) says about 58 pounds fully fueled. Its Equipment Data table (WP 0002, Table 1) says 68 pounds fully fueled and 39 pounds empty, for both the MBU and the MBU-V3. The app goes with 58, the number the warnings repeat. If a board asks for the data table figure, it is 68."],
 [/^Latrines and toilets must be at least how far from the field food operation/i,"The manuals use different units here. TB MED 530 says 300 feet (100 yards). ATP 4-25.12 says 300 feet in para 5-42 but \"100 meters or more\" in para 2-69. 100 meters is about 330 feet. The app goes with 100 yards (300 feet)."],
 [/^How far must latrines be from any unit ground water source/i,"ATP 4-25.12 says 100 feet in para 5-42 and 30 meters in para 2-69. 30 meters is about 100 feet, so they agree."],
 [/^Minimum chlorine residual at the unit level/i,"1 ppm is the minimum. ATP 4-41 says to use 5 ppm when the medical authority directs it, and the FSC TM wants 5 ppm in FSC water. Same chlorine, different situations."],
@@ -1271,11 +1271,16 @@ let NLH=false,NLQ="";function openNumList(){const ov=$("psgov"),all=numBase(),q=
   $("psgcard").querySelectorAll(".nla.hid").forEach(a=>a.onclick=()=>a.classList.remove("hid"));
   $("psgx").onclick=()=>ov.classList.remove("on");ov.onclick=ev=>{if(ev.target===ov)ov.classList.remove("on")};if(!ov.classList.contains("on")){ov.classList.add("on");ov.scrollTop=0}}
 $("numall").onclick=()=>{NLQ="";openNumList()};
+/* Number drill boxes: inputmode=decimal so phones open the number pad, not the full keyboard. Answers with 2-3 numbers (50 ft x 30 ft) get one box each. */
+function numBoxes(A){const base=A.replace(/\([^)]*\)/g,"");const n=Math.min(4,nums(base).length||nums(A).length||1),dis=NQ.done?"disabled":"",go=`<button class="btn" id="numgo" ${NQ.done?"hidden":""}>Check</button>`;
+  if(n===1)return `<div class="numrow"><input class="inp numx" id="numin" autocomplete="off" inputmode="decimal" pattern="[0-9.]*" placeholder="Type the number" aria-label="Answer" ${dis}>${go}</div><p class="hint">Numbers only. The unit is shown above.</p>`;
+  const sep=/\sx\s|×/i.test(base)?"×":"and",ord=["1st","2nd","3rd","4th"];
+  return `<div class="numrow multi">`+Array.from({length:n},(_,k)=>(k?`<span class="rto">${sep}</span>`:"")+`<input class="inp numx"${k?"":' id="numin"'} autocomplete="off" inputmode="decimal" pattern="[0-9.]*" placeholder="${ord[k]}" aria-label="${ord[k]} number" ${dis}>`).join("")+go+`</div><p class="hint">This answer has ${n} numbers. Put one in each box, in order.</p>`}
 var RNGRE=/^(?:about\s+)?-?\d+(?:\.\d+)?\s*(?:°F)?\s*(?:–|to)\s*-?\d+(?:\.\d+)?\s*(?:°F|minutes|hours|feet|days)?$/i;function numDraw(){const i=NQ.i,r=B[i],el=$("numcard");
   el.innerHTML=`<span class="tag">🔢 Number drill</span><span class="tag all" style="background:var(--chip)">${NS.r}/${NS.n} right · streak ${NS.st}</span><h2>${esc(cleanQ(NQ.q||r[2]))}</h2>${(u=>u?`<p class="numu">Answer in <b>${esc(u)}</b></p>`:`<p class="numu">Answer with <b>how many</b> (just the number)</p>`)(unitHint(NQ.a||r[3][0]))}
-   ${RNGRE.test(NQ.a||r[3][0])?`<div class="numrow rng"><input class="inp" id="numin" autocomplete="off" inputmode="decimal" placeholder="From" aria-label="From" ${NQ.done?"disabled":""}><span class="rto">to</span><input class="inp" id="numin2" autocomplete="off" inputmode="decimal" placeholder="To" aria-label="To" ${NQ.done?"disabled":""}><button class="btn" id="numgo" ${NQ.done?"hidden":""}>Check</button></div><p class="hint">This answer is a range. Type the low end in From and the high end in To.</p>`:`<div class="numrow"><input class="inp" id="numin" autocomplete="off" inputmode="text" placeholder="Type the number(s)" ${NQ.done?"disabled":""}><button class="btn" id="numgo" ${NQ.done?"hidden":""}>Check</button></div><p class="hint">Just the numbers count. "41", "41°F" and "41 degrees" are all right.</p>`}
+   ${RNGRE.test(NQ.a||r[3][0])?`<div class="numrow rng"><input class="inp" id="numin" autocomplete="off" inputmode="decimal" placeholder="From" aria-label="From" ${NQ.done?"disabled":""}><span class="rto">to</span><input class="inp" id="numin2" autocomplete="off" inputmode="decimal" placeholder="To" aria-label="To" ${NQ.done?"disabled":""}><button class="btn" id="numgo" ${NQ.done?"hidden":""}>Check</button></div><p class="hint">This answer is a range. Type the low end in From and the high end in To.</p>`:numBoxes(NQ.a||r[3][0])}
    ${NQ.done?`<div class="fb"><b class="nv ${NQ.ok?"ok":"no"}">${NQ.ok?"Correct!":"Not quite."}</b>${NQ.ok?"":"You typed: "+esc(NQ.typed||"(nothing)")+"<br>"}Answer: ${esc(NQ.a||r[3][0])}${r[5]?`<small>${esc(r[5])}</small>`:""}${srcHtml(i)}</div><div class="ctl"><button class="btn" id="numnx">Next number</button></div>`:""}`;
-  if(!NQ.done){const go=()=>{const a=$("numin"),b=$("numin2");if(b){if(!a.value.trim()){a.focus();a.placeholder="Low end";return}if(!b.value.trim()){b.focus();b.placeholder="High end";return}numCheck(a.value.trim()+" to "+b.value.trim())}else numCheck(a.value)};if($("numin2"))$("numin2").onkeydown=e=>{if(e.key==="Enter")go()};$("numgo").onclick=go;$("numin").onkeydown=e=>{if(e.key==="Enter")go()};setTimeout(()=>$("numin")&&$("numin").focus(),50)}
+  if(!NQ.done){const go=()=>{const a=$("numin"),b=$("numin2");if(b){if(!a.value.trim()){a.focus();a.placeholder="Low end";return}if(!b.value.trim()){b.focus();b.placeholder="High end";return}numCheck(a.value.trim()+" to "+b.value.trim())}else{const xs=[...document.querySelectorAll("#numcard .numx")];const e=xs.find(x=>!x.value.trim());if(e&&xs.length>1){e.focus();return}numCheck(xs.map(x=>x.value).join(" "))}};document.querySelectorAll("#numcard .numx").forEach(x=>x.onkeydown=e=>{if(e.key==="Enter")go()});if($("numin2"))$("numin2").onkeydown=e=>{if(e.key==="Enter")go()};$("numgo").onclick=go;$("numin").onkeydown=e=>{if(e.key==="Enter")go()};setTimeout(()=>$("numin")&&$("numin").focus(),50)}
   else $("numnx").onclick=numNext}
 function numCheck(v){if(NQ.done)return;const A=NQ.a||B[NQ.i][3][0],got=nums(v);if(!got.length){$("numin").placeholder="Type a number first";return}
   const groups=[nums(A),nums(A.replace(/\([^)]*\)/g,"")),...(A.match(/\(([^)]*)\)/g)||[]).map(nums)].filter(g=>g.length);
@@ -1387,12 +1392,13 @@ document.querySelectorAll("#lbsort button").forEach(b=>b.onclick=()=>{sortBy=b.d
 
 /* ---------- Suggestions ---------- */
 const lines=v=>v.split("\n").map(x=>x.trim()).filter(Boolean).slice(0,8);
-const SST={review:["UNDER REVIEW","rv"],approved:["APPROVED","ap"],declined:["NOT ADOPTED","dn"]};
+const SST={pending:["PENDING","pd"],review:["UNDER REVIEW","rv"],approved:["APPROVED","ap"],declined:["NOT ADOPTED","dn"]};
+const TYPEL={question:"New question",wrong:"Wrong answer",ref:"Outdated reference",feature:"Feature request",other:"Other"};const sType=x=>x.type==="review"?"wrong":TYPEL[x.type]?x.type:x.q?"question":"other";let sgT="all";
 const sStat=x=>SST[x.status]?x.status:"review";
 const sKey=(k,x)=>k+":"+sStat(x)+":"+(x.reply||"").length;
 let SEEN={};try{SEEN=JSON.parse(LS.get("92gSeenSug","{}"))||{}}catch(e){}
 function mySugs(){return Object.entries(SUGS).filter(([,x])=>x&&x.by===ME).sort((a,b)=>(b[1].at||0)-(a[1].at||0))}
-function sugUnread(){return ME?mySugs().filter(([k,x])=>sStat(x)!=="review"&&!SEEN[sKey(k,x)]).length:0}
+function sugUnread(){return ME?mySugs().filter(([k,x])=>!/^(review|pending)$/.test(sStat(x))&&!SEEN[sKey(k,x)]).length:0}
 function paintSugDot(){const n=sugUnread(),b=document.querySelector('#nav [data-m=suggest]');if(b)b.classList.toggle("hasdot",n>0);$("menubtn").classList.toggle("hasdot",n>0)}
 function sugOk(){const o=$("sugok");o.classList.add("on");$("sugokx").onclick=()=>o.classList.remove("on");o.onclick=ev=>{if(ev.target===o)o.classList.remove("on")}}
 $("so-go").onclick=async()=>{const tx=$("so-t").value.trim(),m=$("so-m");if(!ME){pickScreen();return}
@@ -1403,26 +1409,26 @@ const sTxt=x=>x.type==="other"||!x.q?x.text:x.q;
 const sBadge=x=>{const s=SST[sStat(x)];return `<span class="sbadge ${s[1]}">${s[0]}</span>`};
 const fmtD=ms=>{try{return new Date(ms).toLocaleDateString(undefined,{month:"short",day:"numeric"})}catch(e){return""}};
 function drawSugAdmin(){const el=$("sq-adm");if(!isAdmin()){el.hidden=true;el.innerHTML="";return}el.hidden=false;
-  const allS=Object.entries(SUGS).filter(([,x])=>x).sort((a,b)=>(b[1].at||0)-(a[1].at||0)),rv=allS.filter(([,x])=>sStat(x)==="review").length,shown=allS.filter(([,x])=>sgF==="all"||sStat(x)===sgF);
-  el.innerHTML=`<span class="tag">Admin · review queue</span>`+`<h2 id="admsug" style="margin-top:6px">Suggestions (${rv} under review)</h2><div class="dseg" id="sgf">${[["review","Under review"],["approved","Approved"],["declined","Not adopted"],["all","All"]].map(([v,n])=>`<button data-f="${v}" aria-pressed="${sgF===v}">${n}</button>`).join("")}</div>
-  ${shown.length?shown.map(([k,x],i)=>`<div class="sug ${sStat(x)}">${sBadge(x)}<b>${esc(sTxt(x))}</b><div class="hint">${esc(x.by||"")} · ${fmtD(x.at)}${x.q?" · question suggestion":""}${x.type==="review"?" · review request":""}</div>${x.type==="review"&&x.rq?`<div class="srep"><b>Question:</b> ${esc(x.rq)}<br><b>App answer:</b> ${esc(x.ra||"")}${x.rsrc?`<br><b>Source:</b> ${esc(x.rsrc)}`:""}</div><button class="btn sm" data-oq="${esc(x.rq)}">Open this question</button>`:""}
-    ${x.q?`<label>Correct (one per line)<textarea id="ac${i}">${esc((x.c||[]).join("\n"))}</textarea></label><label>Wrong choices (one per line)<textarea id="aw${i}">${esc((x.w||[]).join("\n"))}</textarea></label>`:""}
+  const allS=Object.entries(SUGS).filter(([,x])=>x).sort((a,b)=>(b[1].at||0)-(a[1].at||0)),rv=allS.filter(([,x])=>/^(review|pending)$/.test(sStat(x))).length,shown=allS.filter(([,x])=>(sgF==="all"||(sgF==="open"?/^(review|pending)$/.test(sStat(x)):sStat(x)===sgF))&&(sgT==="all"||sType(x)===sgT));
+  el.innerHTML=`<span class="tag">Admin · review queue</span>`+`<h2 id="admsug" style="margin-top:6px">Suggestions (${rv} open)</h2><div class="dseg" id="sgf">${[["open","Open"],["pending","Pending"],["review","Under review"],["approved","Approved"],["declined","Not adopted"],["all","All"]].map(([v,n])=>`<button data-f="${v}" aria-pressed="${sgF===v}">${n}</button>`).join("")}</div><div class="dseg" id="sgt" style="margin-top:6px">${[["all","All types"],...Object.entries(TYPEL)].map(([v,n])=>`<button data-t="${v}" aria-pressed="${sgT===v}">${n}</button>`).join("")}</div>
+  ${shown.length?shown.map(([k,x],i)=>`<div class="sug ${sStat(x)}">${sBadge(x)}<b>${esc(sTxt(x))}</b><div class="hint">${esc(x.by||"")} · ${fmtD(x.at)}${" · "+TYPEL[sType(x)]}</div>${x.type==="review"&&x.rq?`<div class="srep"><b>Question:</b> ${esc(x.rq)}<br><b>App answer:</b> ${esc(x.ra||"")}${x.rsrc?`<br><b>Source:</b> ${esc(x.rsrc)}`:""}</div><button class="btn sm" data-oq="${esc(x.rq)}">Open this question</button>`:""}
+    ${x.q?`<label>Correct (one per line)<textarea id="ac${i}">${esc(Object.values(x.c||{}).join("\n"))}</textarea></label><label>Wrong choices (one per line)<textarea id="aw${i}">${esc(Object.values(x.w||{}).join("\n"))}</textarea></label>`:""}
     <label>Reply to ${esc(x.by||"soldier")} (optional)<textarea id="sr${i}" maxlength="400" placeholder="They'll see this on their Suggestions tab">${esc(x.reply||"")}</textarea></label>
-    <div class="ctl"><button class="btn ok sm" id="sa${i}">Approve</button><button class="btn ghost sm" id="sn${i}">Not adopted</button>${sStat(x)!=="review"?`<button class="btn ghost sm" id="sv${i}">Back to review</button>`:""}${x.q?`<button class="btn sm" id="ap${i}">Add to game</button>`:""}<button class="btn ghost sm" id="ad${i}">Delete</button></div></div>`).join(""):`<p class="hint">Nothing here.</p>`}`;
-  $("sgf").querySelectorAll("button").forEach(b=>b.onclick=()=>{sgF=b.dataset.f;drawSugAdmin()});el.querySelectorAll("[data-oq]").forEach(b=>b.onclick=()=>{const i=B.findIndex(r=>r&&r[2]===b.dataset.oq);if(i>=0)openElab(i)});
+    <div class="ctl">${sStat(x)==="pending"?`<button class="btn sm" id="su${i}">Under review</button>`:""}<button class="btn ok sm" id="sa${i}">Approve</button><button class="btn ghost sm" id="sn${i}">Not adopted</button>${!/^(review|pending)$/.test(sStat(x))?`<button class="btn ghost sm" id="sv${i}">Back to review</button>`:""}${x.q?`<button class="btn sm" id="ap${i}">Add to game</button>`:""}<button class="btn ghost sm" id="ad${i}">Delete</button></div></div>`).join(""):`<p class="hint">Nothing here.</p>`}`;
+  $("sgf").querySelectorAll("button").forEach(b=>b.onclick=()=>{sgF=b.dataset.f;drawSugAdmin()});$("sgt").querySelectorAll("button").forEach(b=>b.onclick=()=>{sgT=b.dataset.t;drawSugAdmin()});el.querySelectorAll("[data-oq]").forEach(b=>b.onclick=()=>{const i=B.findIndex(r=>r&&r[2]===b.dataset.oq);if(i>=0)openElab(i)});
   if(!FB)return;fbReady().then(db=>{
     const setS=(k,i,st)=>db.ref("suggestions/"+k).update({status:st,reply:$("sr"+i).value.trim(),rby:ME,rat:TS()});
-    shown.forEach(([k,x],i)=>{$("sa"+i).onclick=()=>setS(k,i,"approved");$("sn"+i).onclick=()=>setS(k,i,"declined");if($("sv"+i))$("sv"+i).onclick=()=>setS(k,i,"review");
+    shown.forEach(([k,x],i)=>{if($("su"+i))$("su"+i).onclick=()=>setS(k,i,"review");$("sa"+i).onclick=()=>setS(k,i,"approved");$("sn"+i).onclick=()=>setS(k,i,"declined");if($("sv"+i))$("sv"+i).onclick=()=>setS(k,i,"review");
       if($("ap"+i))$("ap"+i).onclick=async()=>{const c=lines($("ac"+i).value),w=lines($("aw"+i).value);if(!c.length)return;await db.ref("custom").push({lv:x.lv||"nco",q:x.q,c,w,note:x.note||"",by:x.by||"",at:TS()});await setS(k,i,"approved")};
       twoStep($("ad"+i),"Delete",()=>db.ref("suggestions/"+k).remove())});})}
 function drawSugList(){drawSugAdmin();const s=mySugs();
   $("sq-list").innerHTML=`<span class="tag">Your suggestions</span><h2>${s.length?s.length+" sent":"None yet"}</h2>`+(s.length?s.map(([k,x])=>`<div class="sug ${sStat(x)}">${sBadge(x)}<b>${esc(sTxt(x))}</b><div class="hint">Sent ${fmtD(x.at)}</div>${x.reply?`<div class="srep"><b>${esc(x.rby||"Admin")} replied:</b> ${esc(x.reply)}</div>`:""}</div>`).join(""):`<p class="hint">Your suggestions show up here with their status.</p>`);
-  let ch=false;s.forEach(([k,x])=>{if(sStat(x)!=="review"&&!SEEN[sKey(k,x)]){SEEN[sKey(k,x)]=1;ch=true}});if(ch)LS.set("92gSeenSug",JSON.stringify(SEEN));paintSugDot()}
+  let ch=false;s.forEach(([k,x])=>{if(!/^(review|pending)$/.test(sStat(x))&&!SEEN[sKey(k,x)]){SEEN[sKey(k,x)]=1;ch=true}});if(ch)LS.set("92gSeenSug",JSON.stringify(SEEN));paintSugDot()}
 
 /* ---------- Admin ---------- */
 const arm={};
 function twoStep(btn,label,fn){btn.onclick=()=>{if(arm[btn.id]){delete arm[btn.id];fn()}else{arm[btn.id]=1;btn.textContent="Tap again to confirm";setTimeout(()=>{if(arm[btn.id]){delete arm[btn.id];btn.textContent=label}},4000)}}}
-let admDF="all",admQS="",admSO="",sgF="review";
+let admDF="all",admQS="",admSO="",sgF="open";
 function drawAdmQ(){const el=$("admq");if(!el)return;const q=admQS.trim().toLowerCase();
   if(!qsRef&&FB)fbReady().then(db=>{if(qsRef)return;qsRef=db.ref("qstats");qsRef.on("value",s=>{QS=s.val()||{};if($("admq"))drawAdmQ()})}).catch(()=>{});
   const st=i=>QS[dk(i)]||{},sh=i=>st(i).shown||0,rt=i=>st(i).right||0,wr=i=>st(i).wrong||0,ac=i=>(rt(i)+wr(i))?rt(i)/(rt(i)+wr(i)):2;
@@ -2394,10 +2400,11 @@ const daysLeft=()=>{const d=new Date(),e=new Date(d.getFullYear(),d.getMonth()+1
 const coins=n=>(BTY[n]||{}).coins||0;
 const spent=()=>(POT[MON()]||{}).spent||0,left=()=>Math.max(0,(CFG.pot||0)-spent());
 const ladder=()=>(CFG.ladder||[]).slice().sort((a,b)=>a[0]-b[0]);
-const RATE=()=>CFG.rate||10;const bestTier=c=>c>0?[c,c*RATE()]:null;
+const RATE=()=>CFG.rate||25;const bestTier=c=>c>0?[c,c*RATE()]:null;
 const nextTier=c=>[c+1,(c+1)*RATE()];
-const $$=v=>"$"+Number(v).toLocaleString();
+const $$=v=>"$"+Number(v).toLocaleString();window.__btyx={co:()=>CO,money:v=>$$(v)};
 const gate=n=>{const st=STATS[n]||{},r=BTY[n]||{};
+  if(CFG.off)return{ok:false,why:"The bounty is paused right now.",first:false};
   if(rpOf(n)<RK[1][3])return{ok:false,why:`Opens at your first promotion (${RK[1][0]}). ${RK[1][3]-rpOf(n)} more correct answer${RK[1][3]-rpOf(n)===1?"":"s"}.`,first:true};
   if(!r.att)return{ok:true,first:true};
   const [mn,qq]=TIERS[Math.min(r.att,3)-1],dm=Math.max(0,mn*60-((st.seconds||0)-(r.lastS||0))),dq=Math.max(0,qq-((st.answered||0)-(r.lastA||0)));
@@ -2406,9 +2413,12 @@ window.__bty={gate,coins,left,get BTY(){return BTY},get CFG(){return CFG}};
 if(FB)fbReady().then(db=>{db.ref("bounty").on("value",s=>{const v=s.val()||{};CFG=Object.assign({pot:500,ladder:[[1,10],[3,25],[5,50],[10,100]],mail:""},v._cfg||{});POT=v._pot||{};CO=v._co||{};["_cfg","_pot","_co","_pay"].forEach(k=>delete v[k]);BTY=v;BLOADED=1;paint()})}).catch(()=>{});
 /* ---------- challenge flow ---------- */
 const bTag=n=>{const g=gate(n);return g.ok?`<div class="btyc on"><b><i class="gc"></i> Bounty open</b><span>Beat ${esc(BOSS)} in a 1v1, first to 15, to earn a bounty coin.${g.first?" First try is free.":""}</span></div>`:`<div class="btyc"><b>🔒 Bounty locked</b><span>${esc(g.why)}</span></div>`};
-const cm1=challengeMenu;challengeMenu=function(only){cm1.apply(this,arguments);try{const other=ME===BOSS?only:(only===BOSS?ME:null);if(!other||other===BOSS)return;const q=mc.querySelector(".chq");if(q&&!q.querySelector(".btyc")){q.insertAdjacentHTML("beforeend",ME===BOSS?bTag(other).replace("Beat "+esc(BOSS),esc(other)+" can beat you"):bTag(other));if(gate(other).ok){q.querySelectorAll(".dwin").forEach(x=>x.remove());[...q.querySelectorAll("p.hint")].filter(p=>/Play to/.test(p.textContent)).forEach(p=>p.remove());const sm=q.querySelector("#chgo small");if(sm)sm.textContent="Bounty match · first to 15 wins"}}}catch(e){}};
+let BPICK=0; /* set only when the Bounty match button is tapped */
+const cm1=challengeMenu;challengeMenu=function(only){cm1.apply(this,arguments);try{const other=ME===BOSS?only:(only===BOSS?ME:null);if(!other||other===BOSS)return;const q=mc.querySelector(".chq");if(q&&!q.querySelector(".btyc")){q.insertAdjacentHTML("beforeend",ME===BOSS?bTag(other).replace("Beat "+esc(BOSS),esc(other)+" can beat you"):bTag(other));
+  const go=$("chgo");if(go){const s0=go.onclick;go.onclick=()=>{BPICK=0;s0&&s0()};const sm=go.querySelector("small");if(sm)sm.textContent="Regular match · first to "+DWIN+" wins"}
+  if(gate(other).ok&&go){go.insertAdjacentHTML("afterend",`<button class="btn chbtn bty" id="chbty"><span class="sw"><i class="gc"></i></span>Bounty match<small>First to 15 · ${ME===BOSS?esc(other)+" can win":"win"} a coin worth ${$$(RATE())}</small></button>`);$("chbty").onclick=()=>{BPICK=1;challenge(only)}}}}catch(e){}};
 const od0=openDuel;openDuel=async function(id){const r=await od0.apply(this,arguments);try{const db=await fbReady();const d=(await db.ref("duels/"+id).once("value")).val();
-  if(d&&d.a===ME&&d.bounty==null&&(d.a===BOSS||d.b===BOSS)){const s=d.a===BOSS?d.b:d.a,ok=gate(s).ok;await db.ref("duels/"+id).update(ok?{bounty:true,bs:s,to:15}:{bounty:false,bs:s})}}catch(e){}return r};
+  if(d&&d.a===ME&&d.bounty==null&&(d.a===BOSS||d.b===BOSS)){const s=d.a===BOSS?d.b:d.a,ok=gate(s).ok&&BPICK===1;BPICK=0;await db.ref("duels/"+id).update(ok?{bounty:true,bs:s,to:15}:{bounty:false,bs:s})}}catch(e){}return r};
 async function settle(id,d){if(!id||!d||!d.bounty||!d.bs)return;const s=d.bs,won=d.state==="done"?d[d.win]===s:(d.state==="left"&&d.leaver?d.leaver!==s:null);if(won==null)return;
   const st=STATS[s]||{},m=MON();const db=await fbReady();
   await db.ref("bounty/"+s).transaction(r=>{r=r||{};r.hist=r.hist||{};if(r.hist[id])return;r.hist[id]={w:won?1:0,at:Date.now()};r.att=(r.att||0)+1;
@@ -2467,29 +2477,47 @@ async function request(n,[k,amt],meth,handle){const db=await fbReady(),m=MON();
   const id=db.ref("bounty/_co").push().key,mask=meth==="Cash App"?handle:"•••-"+handle.slice(-4);
   await db.ref("bounty/_co/"+id).set({n,coins:k,amt,meth,mask,at:Date.now(),month:m,status:"pending"});await db.ref("bountypay/"+id).set({handle});
   const nowLeft=Math.max(0,(CFG.pot||0)-((pt.snapshot&&pt.snapshot.val())||0));const msg=`${n} has decided to cash in their prize for $${amt} and selected ${meth}: ${handle}. (${k} coin${k===1?"":"s"} used; $${nowLeft} left in the ${monName()} pot.)`;
-  if(CFG.mail){try{await fetch(CFG.mail,{method:"POST",headers:{"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify({_subject:`Bounty cash in: ${n} – $${amt} by ${meth}`,name:n,amount:"$"+amt,method:meth,send_to:handle,message:msg,_template:"table"})})}catch(e){}}}
+  let ms="no email address set";if(CFG.mail){try{const r=await fetch(CFG.mail,{method:"POST",headers:{"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify({_subject:`Bounty cash in: ${n} – $${amt} by ${meth}`,name:n,amount:"$"+amt,method:meth,send_to:handle,message:msg,_template:"table"})});const j=await r.json().catch(()=>({}));
+    ms=r.ok&&String(j.success)!=="false"?"emailed":"email failed: "+(j.message||("HTTP "+r.status))}catch(e){ms="email failed: "+(e.message||"no connection")}}
+  try{await db.ref("bounty/_co/"+id+"/mail").set(ms)}catch(e){}}
 /* ---------- home + squad: a way in ---------- */
 function entry(where){const host=$(where);if(!host||!ME)return;let el=host.querySelector(".btyentry");if(!el){el=document.createElement("button");el.className="btyentry";el.onclick=window.__showBounty;const go=host.querySelector(".hm-go");if(go&&go.parentNode)go.after(el);else{const first=host.querySelector(".card,h2");first&&first.parentNode===host?first.after(el):host.prepend(el)}}
   const c=ME!==BOSS?coins(ME):0,g=ME!==BOSS?gate(ME):{ok:true};const html=`<span class="be-p">${potSVG(CFG.pot?left()/CFG.pot:0)}</span><span class="be-t"><small>Bounty pot</small><b>${$$(left())} left this month</b><em>${ME===BOSS?"You're the bounty":g.ok?`<i class="gc"></i> ${c} coin${c===1?"":"s"} · Bounty open`:"🔒 "+esc(g.why)}</em></span><span class="be-a">›</span>`;if(el.__h!==html){el.__h=html;el.innerHTML=html}}
 /* ---------- admin: payouts + settings ---------- */
-function paintAdm(){const host=$("adm");if(!host||!isAdmin()||view!=="admin")return;let s2=$("btysec");if(!s2){s2=document.createElement("div");s2.id="btysec";s2.className="bksec";const bk=$("bksec");bk?host.insertBefore(s2,bk):host.appendChild(s2)}
-  const m=MON(),pend=Object.entries(CO).filter(([,x])=>x.status==="pending").sort((a,b)=>a[1].at-b[1].at);
-  s2.innerHTML=`<h3><i class="gc"></i> Bounty</h3><p class="hint">${esc(monName())} pot: ${$$(left())} of ${$$(CFG.pot||0)} left. ${pend.length?`${pend.length} payout${pend.length===1?"":"s"} to send.`:"No payouts waiting."}</p>
-  ${pend.map(([id,x])=>`<div class="bkrow"><div><b>${esc(x.n)}: ${$$(x.amt)} by ${esc(x.meth)}</b><small id="ph${id}">${esc(x.mask)} · ${new Date(x.at).toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})}</small></div><button class="btn sm" data-sent="${id}">Mark sent</button></div>`).join("")}
+let BMT=0;function paintAdm(){clearTimeout(BMT);if(BMSG)BMT=setTimeout(()=>{BMSG="";paintAdm()},10000);const host=$("adm");if(!host||!isAdmin()||view!=="admin")return;let s2=$("btysec");if(!s2){s2=document.createElement("div");s2.id="btysec";s2.className="bksec";const bk=$("bksec");bk?host.insertBefore(s2,bk):host.appendChild(s2)}
+  const m=MON(),pend=Object.entries(CO).filter(([,x])=>x.status==="pending").sort((a,b)=>a[1].at-b[1].at);const hist=Object.entries(CO).filter(([,x])=>x&&x.status!=="pending").sort((a,b)=>(b[1].sent||b[1].dec||b[1].at)-(a[1].sent||a[1].dec||a[1].at));
+  s2.innerHTML=`<h3><i class="gc"></i> Bounty</h3><p class="hint">${esc(monName())} pot: ${$$(left())} of ${$$(CFG.pot||0)} left. ${pend.length?`${pend.length} payout${pend.length===1?"":"s"} to send.`:"No payouts waiting."}</p>${BMSG?`<p class="bmsg ${/didn't|isn't|failed/.test(BMSG)?"bad":""}">${esc(BMSG)}</p>`:""}
+  ${pend.map(([id,x])=>`<div class="bkrow"><div><b>${esc(x.n)}: ${$$(x.amt)} by ${esc(x.meth)}</b><small id="ph${id}">${esc(x.mask)} · ${new Date(x.at).toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})}${x.mail?` · <span style="color:${/failed|no email/.test(x.mail)?"#c62a20":"#2e7d4f"}">${esc(x.mail)}</span>`:""}</small></div><div class="bkact"><button class="btn sm" data-sent="${id}">Mark sent</button><button class="btn sm ghost" data-copy="${id}">Copy</button><button class="btn sm ghost" data-dec="${id}">Decline</button></div></div>`).join("")}
+  ${pend.length>1?`<div class="ctl" style="margin:4px 0 8px"><button class="btn sm ghost" id="bdecall">Decline all ${pend.length} and refund</button></div>`:""}
+  ${hist.length?`<details class="bhist"><summary>Payout history (${hist.length})</summary>${hist.slice(0,15).map(([id,x])=>`<div class="bkrow"><div><b>${esc(x.n)}: ${$$(x.amt)} by ${esc(x.meth)}</b><small>${x.status==="sent"?"Sent":"Declined, refunded"} · ${new Date(x.sent||x.dec||x.at).toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})}</small></div></div>`).join("")}<div class="ctl" style="margin:6px 0"><button class="btn sm ghost" id="bhclr">Clear history</button></div></details>`:""}
+  <h4 class="bsub">Settings</h4>
+  <div class="ctl" style="align-items:center;margin:8px 0"><span class="hint" style="margin:0">Bounty is <b>${CFG.off?"paused":"on"}</b></span><button class="btn sm ghost" id="boff">${CFG.off?"Turn on":"Pause"}</button></div>
+  <div class="ctl" style="align-items:center;margin:8px 0"><span class="hint" style="margin:0">1 coin =</span><input class="inp" id="brate" inputmode="numeric" style="max-width:90px" value="${RATE()}"><button class="btn sm ghost" id="brates">Save</button></div>
   <div class="ctl" style="align-items:center;margin:8px 0"><span class="hint" style="margin:0">Monthly pot</span><input class="inp" id="bpot" inputmode="numeric" style="max-width:100px" value="${CFG.pot||0}"><button class="btn sm ghost" id="bpots">Save</button></div>
-  <div class="ctl" style="align-items:center;margin:8px 0"><span class="hint" style="margin:0">Email cash-in requests to</span><input class="inp" id="bmail" placeholder="you@example.com" value="${esc((CFG.mail||"").replace(/^https:\/\/formsubmit\.co\/ajax\//,""))}"><button class="btn sm ghost" id="bmails">Save</button></div><p class="hint" id="bmm">${/^(Saved|Email)/.test(BMSG)?esc(BMSG):""}</p>
+  <div class="ctl" style="align-items:center;margin:8px 0"><span class="hint" style="margin:0">Email cash-in requests to</span><input class="inp" id="bmail" placeholder="you@example.com" value="${esc((CFG.mail||"").replace(/^https:\/\/formsubmit\.co\/ajax\//,""))}"><button class="btn sm ghost" id="bmails">Save</button>${CFG.mail?`<button class="btn sm ghost" id="bmailt">Send test</button>`:""}</div><p class="hint" id="bmm"></p>
   <div class="ctl" style="align-items:center;margin:8px 0"><span class="hint" style="margin:0">Pot spent this month: ${$$(spent())}</span><button class="btn sm ghost" id="bpotr" ${spent()?"":"disabled"}>Reset pot to ${$$(CFG.pot||0)}</button></div>
   <h4 class="bsub">Adjust a soldier</h4>
   <div class="badjf"><select class="inp" id="bsN"><option value="">Soldier…</option>${ROSTER.filter(n=>n!==BOSS).map(n=>`<option value="${esc(n)}" ${BSN===n?"selected":""}>${esc(n)}</option>`).join("")}</select>
-  <select class="inp" id="bsA"><option value="">Action…</option><optgroup label="Coins (1 coin = ${$$(RATE())})">${[1,2,3,4,5,10].map(k=>`<option value="c${k}">Give ${k} coin${k===1?"":"s"}</option>`).join("")}${[1,2,5].map(k=>`<option value="c-${k}">Take ${k} coin${k===1?"":"s"}</option>`).join("")}<option value="cclear">Clear all coins</option></optgroup><optgroup label="Record"><option value="wins1">Add a win</option><option value="wins-1">Remove a win</option><option value="losses1">Add a loss</option><option value="losses-1">Remove a loss</option></optgroup><optgroup label="Study lock"><option value="skip">Skip the study wait</option></optgroup></select>
-  <button class="btn" id="bsGo" disabled>Apply</button></div>${BMSG&&!/^(Saved|Email)/.test(BMSG)?`<p class="hint" style="margin:0 0 8px;color:#2f7d43;font-weight:700">${esc(BMSG)}</p>`:""}
-  <table class="btbl"><thead><tr><th>Soldier</th><th>Coins</th><th>W–L</th><th>Bounty</th></tr></thead><tbody>${ROSTER.filter(n=>n!==BOSS).map(n=>{const r=BTY[n]||{},g=gate(n);return `<tr><td>${esc(n)}</td><td><i class="gc"></i> ${coins(n)}</td><td>${r.wins||0}–${r.losses||0}</td><td class="${g.ok?"ok":""}">${g.ok?"Open":rpOf(n)<RK[1][3]?"Below PV2":"Studying"}</td></tr>`}).join("")}</tbody></table>`;
+  <select class="inp" id="bsA"><option value="">Action…</option><optgroup label="Coins (1 coin = ${$$(RATE())})">${[1,2,3,4,5,10].map(k=>`<option value="c${k}">Give ${k} coin${k===1?"":"s"}</option>`).join("")}${[1,2,5].map(k=>`<option value="c-${k}">Take ${k} coin${k===1?"":"s"}</option>`).join("")}<option value="cclear">Clear all coins</option></optgroup><optgroup label="Record"><option value="wins1">Add a win</option><option value="wins-1">Remove a win</option><option value="losses1">Add a loss</option><option value="losses-1">Remove a loss</option></optgroup><optgroup label="Study lock"><option value="skip">Skip the study wait</option></optgroup><optgroup label="Reset"><option value="reset">Reset bounty record (coins, W–L, tries)</option></optgroup></select>
+  <button class="btn" id="bsGo" disabled>Apply</button></div>
+  <div class="ctl" style="margin:0 0 8px"><button class="btn sm ghost" id="ballr">Reset every soldier's bounty record</button></div><table class="btbl"><thead><tr><th>Soldier</th><th>Coins</th><th>W–L</th><th>Bounty</th></tr></thead><tbody>${ROSTER.filter(n=>n!==BOSS).map(n=>{const r=BTY[n]||{},g=gate(n);return `<tr><td>${esc(n)}</td><td><i class="gc"></i> ${coins(n)}</td><td>${r.wins||0}–${r.losses||0}</td><td class="${g.ok?"ok":""}">${g.ok?"Open":rpOf(n)<RK[1][3]?"Below PV2":"Studying"}</td></tr>`}).join("")}</tbody></table>`;
   pend.forEach(async([id])=>{try{const db=await fbReady();const p=(await db.ref("bountypay/"+id).once("value")).val();if(p&&$("ph"+id))$("ph"+id).textContent=p.handle+" · "+$("ph"+id).textContent.split(" · ").slice(1).join(" · ")}catch(e){}});
   s2.querySelectorAll("[data-sent]").forEach(b=>{let arm=0;b.onclick=async()=>{if(!arm){arm=1;b.textContent="Tap again";setTimeout(()=>{arm=0;b.textContent="Mark sent"},4000);return}const db=await fbReady(),id=b.dataset.sent;await db.ref("bounty/_co/"+id).update({status:"sent",sent:Date.now()});await db.ref("bountypay/"+id).remove()}});
+  const two=(b,label,fn)=>{if(!b)return;let arm=0;b.onclick=async()=>{if(!arm){arm=1;const t=b.textContent;b.textContent="Tap again to confirm";setTimeout(()=>{arm=0;try{b.textContent=t}catch(e){}},4000);return}b.disabled=true;try{await fn()}catch(e){BMSG="That didn't save: "+(e.message||e)}paintAdm()}};
+  const refund=async id=>{const db=await fbReady(),x=CO[id];if(!x||x.status!=="pending")return;await db.ref("bounty/"+x.n+"/coins").transaction(c=>(c||0)+(x.coins||0));await db.ref("bounty/_pot/"+(x.month||MON())+"/spent").transaction(v=>Math.max(0,(v||0)-(x.amt||0)));await db.ref("bounty/_co/"+id).update({status:"declined",dec:Date.now()});await db.ref("bountypay/"+id).remove()};
+  s2.querySelectorAll("[data-dec]").forEach(b=>two(b,"",async()=>{const x=CO[b.dataset.dec];await refund(b.dataset.dec);BMSG=`Declined ${x.n}'s request. ${x.coins} coin${x.coins===1?"":"s"} and ${$$(x.amt)} went back.`}));
+  two($("bdecall"),"",async()=>{for(const [id] of pend)await refund(id);BMSG=`Declined ${pend.length} requests and refunded them.`});
+  two($("bhclr"),"",async()=>{const db=await fbReady();for(const [id] of hist)await db.ref("bounty/_co/"+id).remove();BMSG="Payout history cleared."});
+  s2.querySelectorAll("[data-copy]").forEach(b=>b.onclick=async()=>{const t=($("ph"+b.dataset.copy)||{}).textContent||"";const h=t.split(" · ")[0];try{await navigator.clipboard.writeText(h);b.textContent="Copied"}catch(e){b.textContent=h}setTimeout(()=>{try{b.textContent="Copy"}catch(e){}},2500)});
+  $("boff").onclick=async()=>{const db=await fbReady();await db.ref("bounty/_cfg/off").set(!CFG.off);BMSG=CFG.off?"Bounty is on again.":"Bounty paused. Nobody can start a bounty match until you turn it back on.";paintAdm()};
+  $("brates").onclick=async()=>{const v=Math.max(1,Math.round(+$("brate").value||0));const db=await fbReady();await db.ref("bounty/_cfg/rate").set(v);BMSG=`Saved. 1 coin = ${$$(v)}.`;paintAdm()};
+  if($("bmailt"))$("bmailt").onclick=async()=>{const b=$("bmailt");b.disabled=true;b.textContent="Sending…";try{const r=await fetch(CFG.mail,{method:"POST",headers:{"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify({_subject:"Bounty test email",message:"Test from the Connelly Crew study app. If you got this, cash-in emails work."})});const j=await r.json().catch(()=>({}));BMSG=r.ok&&String(j.success)!=="false"?"Test sent. Check your inbox (and spam).":"Email isn't working yet: "+(j.message||("HTTP "+r.status))+(/activat/i.test(j.message||"")?" Open the FormSubmit email in your inbox and click Activate.":"")}catch(e){BMSG="Email isn't working yet: "+(e.message||"no connection")}paintAdm()};
+  two($("ballr"),"",async()=>{const db=await fbReady();for(const n of ROSTER.filter(n=>n!==BOSS))await db.ref("bounty/"+n).remove();BMSG="Every soldier's bounty record was reset."});
   {const b=$("bpotr");let arm=0;b.onclick=async()=>{if(!arm){arm=1;b.textContent="Tap again to reset";setTimeout(()=>{arm=0;try{b.textContent="Reset pot to "+$$(CFG.pot||0)}catch(e){}},4000);return}const db=await fbReady();await db.ref("bounty/_pot/"+MON()+"/spent").set(0);BMSG="Saved. Pot reset; soldiers see the full "+$$(CFG.pot||0)+" again.";paintAdm()}}
   {const N=$("bsN"),A=$("bsA"),G=$("bsGo");const upd=()=>{BSN=N.value;G.disabled=!(N.value&&A.value)};N.onchange=upd;A.onchange=upd;upd();
    G.onclick=async()=>{const n=N.value,v=A.value;if(!n||!v)return;G.disabled=true;const db=await fbReady();let msg="";
     if(v[0]==="c"){const d=v==="cclear"?-coins(n):+v.slice(1);await db.ref("bounty/"+n+"/coins").transaction(c=>Math.max(0,(c||0)+d));await db.ref("bounty/"+n+"/adj").push({d,at:Date.now()});msg=v==="cclear"?`Cleared ${n}'s coins.`:`${d>0?"Gave":"Took"} ${Math.abs(d)} coin${Math.abs(d)===1?"":"s"} ${d>0?"to":"from"} ${n}.`}
+    else if(v==="reset"){await db.ref("bounty/"+n).remove();msg=`${n}'s bounty record was reset.`}
     else if(v==="skip"){const st=STATS[n]||{};await db.ref("bounty/"+n).update({lastA:(st.answered||0)-1e5,lastS:(st.seconds||0)-1e7});msg=`${n} can try again now.`}
     else{const f=v.startsWith("wins")?"wins":"losses",d=+v.slice(f.length);await db.ref("bounty/"+n).transaction(r=>{r=r||{};r[f]=Math.max(0,(r[f]||0)+d);if(f==="wins"){if(r.month!==MON()){r.month=MON();r.mw=0}r.mw=Math.max(0,(r.mw||0)+d)}return r});await db.ref("bounty/"+n+"/adj").push({f,d,at:Date.now()});msg=`${n}: ${d>0?"added":"removed"} a ${f==="wins"?"win":"loss"}.`}
     BMSG=msg;paintAdm()}}
@@ -2497,7 +2525,7 @@ function paintAdm(){const host=$("adm");if(!host||!isAdmin()||view!=="admin")ret
   s2.querySelectorAll("[data-cn]").forEach(b=>b.onclick=async()=>{const n=b.dataset.cn,d=+b.dataset.d;b.disabled=true;const db=await fbReady();await db.ref("bounty/"+n+"/coins").transaction(c=>Math.max(0,(c||0)+d));await db.ref("bounty/"+n+"/adj").push({d,at:Date.now()});BMSG=`${d>0?"Gave":"Took"} ${Math.abs(d)} coin${Math.abs(d)===1?"":"s"} ${d>0?"to":"from"} ${n}.`;paintAdm()});
   s2.querySelectorAll("[data-wl]").forEach(b=>b.onclick=async()=>{const n=b.dataset.wl,f=b.dataset.f,d=+b.dataset.d;b.disabled=true;const db=await fbReady();await db.ref("bounty/"+n).transaction(r=>{r=r||{};r[f]=Math.max(0,(r[f]||0)+d);if(f==="wins"){if(r.month!==MON()){r.month=MON();r.mw=0}r.mw=Math.max(0,(r.mw||0)+d)}return r});await db.ref("bounty/"+n+"/adj").push({f,d,at:Date.now()});BMSG=`${n}: ${d>0?"+1":"−1"} ${f==="wins"?"win":"loss"}.`;paintAdm()});
   s2.querySelectorAll("[data-skip]").forEach(b=>b.onclick=async()=>{const n=b.dataset.skip,st=STATS[n]||{},db=await fbReady();await db.ref("bounty/"+n).update({lastA:(st.answered||0)-1e5,lastS:(st.seconds||0)-1e7});BMSG=`${n} can try again now.`;paintAdm()});
-  $("bpots").onclick=async()=>{const v=Math.max(0,Math.round(+$("bpot").value||0));const db=await fbReady();await db.ref("bounty/_cfg/pot").set(v)};
+  $("bpots").onclick=async()=>{const v=Math.max(0,Math.round(+$("bpot").value||0));const db=await fbReady();await db.ref("bounty/_cfg/pot").set(v);BMSG=`Saved. Monthly pot = ${$$(v)}.`;paintAdm()};
   $("bmails").onclick=async()=>{const e=$("bmail").value.trim();if(e&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)&&!/^[A-Za-z0-9]{10,}$/.test(e)){$("bmm").textContent="Enter an email address.";return}const db=await fbReady();await db.ref("bounty/_cfg/mail").set(e?"https://formsubmit.co/ajax/"+e:"");BMSG=e?"Saved. The first cash-out sends a one-time confirmation email to that address. Click Activate in it, then requests arrive normally.":"Email turned off.";paintAdm()}}
 new MutationObserver(()=>{if(view==="admin"&&$("adm")&&!$("btysec"))paintAdm()}).observe(document.body,{childList:true,subtree:true});
 /* ---------- profile card ---------- */
@@ -2683,6 +2711,71 @@ function entry(){const docs=$("docs");if(!docs)return;let c=$("askent");if(!isAd
   if(!c){c=document.createElement("button");c.id="askent";c.className="askent";c.innerHTML=`<i class="ph-duotone ph-magnifying-glass" aria-hidden="true"></i><div><b>Ask the manuals</b><small>Type a question, get the passage and page</small></div><em>Beta</em>`;c.onclick=window.__showAsk;docs.parentNode.insertBefore(c,docs)}}
 entry();setInterval(entry,2000);
 })()}catch(e){console.error("v87",e)}
+
+/* ===== v88: crew online on every tab, rematch invites that show up, cash-in alerts for the admin ===== */
+try{(function(){
+/* 1. Online bar under the header on every tab except Home (Home has the full crew row). Tap it to challenge. */
+const hdr=document.querySelector("header.top");const ob=document.createElement("button");ob.id="onbar";ob.type="button";ob.hidden=true;if(hdr)hdr.after(ob);
+function paintBar(){if(!ME){ob.hidden=true;return}const o=Object.keys(PEERS||{}).filter(n=>n!==ME);ob.hidden=false;
+  const h=o.length?`<span class="odot"></span><span class="oav">${o.slice(0,4).map(n=>`<i>${esc(avOf(n))}</i>`).join("")}</span><b>${o.length} online</b><span class="onm">${esc(o.slice(0,3).join(", "))}${o.length>3?" +"+(o.length-3):""}</span><span class="och">⚔️</span>`:`<span class="odot off"></span><b>No one else online</b>`;
+  if(ob.__h!==h){ob.__h=h;ob.innerHTML=h}ob.disabled=!o.length}
+ob.onclick=()=>{if(!ob.disabled)challengeMenu()};
+const ro=renderOnline;renderOnline=function(){const r=ro.apply(this,arguments);try{paintBar()}catch(e){}return r};
+setInterval(paintBar,4000);paintBar();
+
+/* 2. Rematch: the invite used to open behind the finished match screen, so the other player never saw it.
+      A finished match closes itself when a new invite arrives; invites that came in during a match show when it ends. */
+const si=showInvite;showInvite=function(id,d){try{if(duelov.classList.contains("on")){if(DU&&(DU.state==="active"||DU.state==="invite"))return;closeDuel()}}catch(e){}return si.apply(this,arguments)};
+const cd=closeDuel;closeDuel=function(){const r=cd.apply(this,arguments);try{shownInv=null;listenInvites()}catch(e){}return r};
+
+/* 3. Admin: a pop-up for each new cash-in request, so it never depends on email alone */
+const SEEN="92gCoSeen";let seen;try{seen=new Set(JSON.parse(localStorage.getItem(SEEN)||"[]"))}catch(e){seen=new Set()}
+let coBusy=0;function coCheck(){const CO=window.__btyx&&window.__btyx.co(),$$=v=>window.__btyx.money(v);if(coBusy||!ME||!isAdmin()||!CO)return;if(menu.classList.contains("on")||duelov.classList.contains("on"))return;
+  const p=Object.entries(CO).filter(([id,x])=>x&&x.status==="pending"&&!seen.has(id)).sort((a,b)=>a[1].at-b[1].at);if(!p.length)return;
+  const [id,x]=p[0];coBusy=1;
+  mc.innerHTML=`<span class="tag"><i class="gc"></i> Cash-in request</span><h2>${esc(x.n)}: ${$$(x.amt)} by ${esc(x.meth)}</h2><p>${esc(x.mask||"")} · ${x.coins} coin${x.coins===1?"":"s"} · ${new Date(x.at).toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})}</p>${x.mail?`<p class="hint">Email: ${esc(x.mail)}</p>`:""}${p.length>1?`<p class="hint">${p.length-1} more waiting.</p>`:""}<div class="ctl"><button class="btn" id="coopen">Open payouts</button><button class="btn ghost" id="cook">Later</button></div>`;
+  const done=()=>{seen.add(id);try{localStorage.setItem(SEEN,JSON.stringify([...seen].slice(-200)))}catch(e){}menu.classList.remove("on");coBusy=0};
+  $("cook").onclick=done;$("coopen").onclick=()=>{done();try{const n=$("nav").querySelector('[data-m="admin"]');if(n)n.click()}catch(e){}};
+  menu.classList.add("on");
+  try{if("Notification" in window&&Notification.permission==="granted")new Notification("Cash-in request",{body:`${x.n}: $${x.amt} by ${x.meth}`,tag:"co"+id})}catch(e){}}
+setInterval(coCheck,3000);
+})()}catch(e){console.error("v88",e)}
+
+/* ===== v89: suggestion box Beta (admin only for now) — pick a type, fill a short form, starts as Pending ===== */
+try{(function(){
+const SBETA=()=>isAdmin(); /* flip to ()=>true to give every Soldier the new form */
+const T=[["question","New question","A question the board might ask"],["wrong","Wrong answer","Something in the app looks wrong"],["ref","Outdated reference","A manual or rule has changed"],["feature","Feature request","Something the app should do"],["other","Other","Anything else"]];
+let ST="question";
+const card=()=>$("so-t")&&$("so-t").closest(".card");
+function field(id,label,ph,big){return `<label>${label}${big?`<textarea id="${id}" maxlength="600" placeholder="${ph}"></textarea>`:`<input class="inp" id="${id}" maxlength="200" placeholder="${ph}">`}</label>`}
+const FORMS={
+  question:()=>field("sf-q","Question","e.g. What temperature must hot-held food stay at?",1)+field("sf-a","Correct answer","e.g. 135°F or above")+field("sf-w","Wrong choices (optional, one per line)","e.g. 120°F",1)+field("sf-s","Where it's from","Manual and page or paragraph, e.g. TB MED 530 para 3-501.16"),
+  wrong:()=>field("sf-q","Which question?","Paste or describe the question",1)+field("sf-a","What should the answer be?","The correct answer")+field("sf-s","Where it says so","Manual and page or paragraph"),
+  ref:()=>field("sf-q","Which publication?","e.g. ATP 4-41, AR 30-22")+field("sf-a","What changed?","e.g. New edition dated 2026, para 5-25 now says…",1)+field("sf-s","Link or date (optional)","e.g. armypubs link or publication date"),
+  feature:()=>field("sf-q","What should the app do?","Describe the feature",1),
+  other:()=>field("sf-q","Your suggestion","Type your suggestion here",1)};
+function paint(){const c=card();if(!c)return;const beta=SBETA();let box=$("sfbeta");
+  c.querySelectorAll(":scope>label").forEach(l=>l.hidden=beta);
+  if(!beta){if(box)box.remove();return}
+  if(!box){box=document.createElement("div");box.id="sfbeta";(c.querySelector(":scope>label")||$("so-m")).before(box)}
+  box.innerHTML=`<span class="tag">Beta · only you see this</span><p class="hint" style="margin:6px 0 4px;font-weight:700">What's this about?</p><div class="sftype">${T.map(([v,n,d])=>`<button data-st="${v}" aria-pressed="${ST===v}"><b>${n}</b><small>${d}</small></button>`).join("")}</div>${FORMS[ST]()}`;
+  box.querySelectorAll("[data-st]").forEach(b=>b.onclick=()=>{ST=b.dataset.st;paint()})}
+const val=id=>($(id)&&$(id).value.trim())||"";
+const go0=$("so-go").onclick;
+$("so-go").onclick=async()=>{if(!SBETA())return go0&&go0();const m=$("so-m");if(!ME){pickScreen();return}
+  const q=val("sf-q"),a=val("sf-a"),w=val("sf-w"),src=val("sf-s");
+  const need=ST==="question"?(q.length>=5&&a):ST==="wrong"?(q.length>=5&&a):q.length>=5;
+  if(!need){m.style.color="var(--acc)";m.textContent=ST==="question"||ST==="wrong"?"Fill in the question and the answer.":"Write a little more first.";return}
+  if(!FB){m.textContent="Suggestions need the hosted site.";return}
+  const rec={type:ST==="wrong"?"review":ST,by:ME,at:TS(),status:"pending"};
+  if(ST==="question"){Object.assign(rec,{q,c:[a],w:w.split("\n").map(x=>x.trim()).filter(Boolean).slice(0,6),note:src?"Source: "+src:"",src,lv:"nco",text:q})}
+  else if(ST==="wrong"){Object.assign(rec,{text:"Wrong answer report: "+q+"\nShould be: "+a+(src?"\nSource: "+src:""),rq:q,ra:"",rsrc:src})}
+  else if(ST==="ref"){Object.assign(rec,{text:"Outdated reference: "+q+"\nWhat changed: "+a+(src?"\nLink/date: "+src:""),pub:q,change:a,link:src})}
+  else rec.text=q;
+  try{const db=await fbReady();await db.ref("suggestions").push(rec);ST="question";paint();m.textContent="";sugOk();const b=document.querySelector("#sugok b");if(b)b.textContent="pending"}catch(er){m.style.color="var(--acc)";m.textContent="Couldn't send. Try again."}};
+/* repaint when the Suggestions tab opens or admin mode changes */
+let last="";setInterval(()=>{const k=(view==="suggest")+"|"+SBETA()+"|"+ME;if(k!==last){last=k;if(view==="suggest")paint()}},700);
+})()}catch(e){console.error("v89",e)}
 
 }</script>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
@@ -2962,6 +3055,7 @@ button.book{border:0;text-align:left;font:inherit;cursor:pointer;width:100%}
 <style id="v82d">
 .fb>b.nv{display:block!important;font:700 20px Oswald,sans-serif;margin-bottom:6px}.fb>b.nv.ok{color:#2f9e4f}.fb>b.nv.no{color:#d23b26}
 .numrow.rng{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center}.numrow.rng .btn{grid-column:1/-1}.numrow.rng .rto{font-weight:700;color:var(--sub)}
+.numrow.multi{flex-wrap:wrap;align-items:center}.numrow.multi .inp{flex:1 1 70px;min-width:0}.numrow.multi .btn{flex-basis:100%}
 </style>
 <style id="v83">
 .bksec{margin-top:18px;padding-top:12px;border-top:2px solid var(--line)}
@@ -3057,5 +3151,26 @@ html.rf,html.rf body{background:#120d0a!important}
 .askl{border:1px solid var(--line,#e6dfd3);border-radius:12px;padding:10px 12px;margin:8px 0;background:#fff;display:flex;flex-direction:column;gap:3px}
 .askl.bad{border-color:#c62a20;background:#fdf1f0}.askl.good{border-color:#2e7d4f}
 .askl span{color:#2e7d4f;font-weight:600}.askl small,.askmut{color:#8a7d6e;font-size:12px}
+</style>
+<style>
+/* v88: crew online bar on every tab except Home */
+#onbar{display:flex;align-items:center;gap:8px;width:calc(100% - 24px);max-width:620px;margin:0 auto 8px;padding:6px 12px;border:0;border-radius:999px;background:var(--bg2);color:var(--on);font:600 14px "Source Sans 3",sans-serif;cursor:pointer;text-align:left}
+#onbar[hidden],body[data-v=home] #onbar{display:none}
+#onbar:disabled{cursor:default;opacity:.75}
+#onbar .odot{flex:none;width:9px;height:9px;border-radius:50%;background:#3ecf6a;box-shadow:0 0 0 3px rgba(62,207,106,.25)}
+#onbar .odot.off{background:var(--mute);box-shadow:none}
+#onbar .oav{display:flex}#onbar .oav i{font-style:normal;width:24px;height:24px;display:grid;place-items:center;border-radius:50%;background:var(--card);margin-left:-6px;box-shadow:0 0 0 2px var(--bg2);font-size:14px}#onbar .oav i:first-child{margin-left:0}
+#onbar .onm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--mute);font-weight:400}
+#onbar .och{flex:none}
+.chbtn.bty{margin-top:8px;background:linear-gradient(135deg,#b8862b,#e0b54a);color:#2a1a05}
+#btysec .bkact{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+#btysec .bmsg{margin:6px 0 10px;padding:8px 10px;border-radius:10px;background:#e8f4ec;color:#2f7d43;font-weight:700;font-size:14px}#btysec .bmsg.bad{background:#fdf1f0;color:#c62a20}
+#btysec details.bhist{margin:6px 0 10px}#btysec details.bhist summary{cursor:pointer;font-weight:700;color:var(--sub);padding:4px 0}
+/* v89 suggestion types */
+.sftype{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 12px}.sftype button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:10px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);text-align:left;cursor:pointer;font:inherit}
+.sftype button b{font-size:15px}.sftype button small{font-size:12px;color:var(--mute)}.sftype button[aria-pressed=true]{border-color:var(--acc);box-shadow:0 0 0 2px color-mix(in srgb,var(--acc) 30%,transparent)}
+.sftype button:last-child:nth-child(odd){grid-column:1/-1}
+#sfbeta label{display:block;margin:0 0 10px}#sfbeta .inp,#sfbeta textarea{width:100%}
+.sbadge.pd{background:#1f5fa8;color:#fff}
 </style>
 </body></html>
