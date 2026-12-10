@@ -162,7 +162,8 @@ button{font:inherit;cursor:pointer;color:inherit}button:focus-visible,input:focu
 .dscene .tl{position:absolute;left:50%;top:-30px;transform:translateX(-50%);white-space:nowrap;padding:2px 10px;border-radius:8px;background:#1f2a17;color:#fff;font:700 15px Oswald,sans-serif}
 .iscore{font:700 clamp(48px,14vw,72px) Oswald,Impact,sans-serif;line-height:1;color:var(--ink)}
 </style>
-</head><body><div class="wrap">
+</head><body>
+<script>try{if(document.documentElement.classList.contains("rf")){const sp=document.createElement("div");sp.id="splash";sp.className="still";sp.innerHTML='<div class="sin"><img src="img/crest.webp" alt="914th QM Victory Is Served crest" fetchpriority="high"><b>CONNELLY CREW</b><small>914TH QM · 92G BOARD PREP</small></div>';document.body.appendChild(sp)}}catch(e){}</script><div class="wrap">
 <style>
 .top{display:flex;align-items:center;gap:12px;margin-bottom:10px}
 .crest{flex:none;width:48px;height:48px;border-radius:14px;background:var(--card);display:grid;place-items:center;box-shadow:0 4px 0 rgba(0,0,0,.25)}
@@ -1024,7 +1025,7 @@ const menu=$("menu"),mc=$("menucard");
 function openMenu(){if(!ME){pickScreen();return}
   /* Profile sheet: card, Settings, Admin (admins only), Close. One definition; no later layers. */
   const I=n=>`<i class="ph-duotone ph-${n}" aria-hidden="true"></i>`,R=(id,ic,t)=>`<button id="${id}">${I(ic)}<b>${t}</b>${I("caret-right")}</button>`;
-  const keep=["dsnd","dinst","dinstp","dadm","dadmp"].map(id=>$(id)).filter(Boolean);let hold=$("pmHold");if(!hold){hold=document.createElement("div");hold.id="pmHold";hold.hidden=true;document.body.appendChild(hold)}keep.forEach(n=>hold.appendChild(n));
+  const keep=["dsnd","dinst","dinstp","dadm","dadmp"].map(id=>$(id)).filter(Boolean);let hold=$("pmHold");if(!hold){hold=document.createElement("div");hold.id="pmHold";hold.hidden=true;document.body.appendChild(hold)}keep.forEach(n=>hold.appendChild(n));{const pb0=$("mebody");if(pb0)pb0.innerHTML=""}
   const au=isAdmUser(ME),ad=isAdmin();
   mc.innerHTML=window.__dogTag(ME)+
    `<div class="pm-list pm-s2"><div class="pm-h">Settings</div><div class="pm-grp" id="pmS"></div></div>`+
@@ -1043,7 +1044,9 @@ function openMenu(){if(!ME){pickScreen();return}
   mc.querySelectorAll("[data-am]").forEach(b=>b.onclick=()=>{close();const n=$("nav").querySelector(`[data-m="${b.dataset.am}"]`);if(n)n.click()});
   if($("pmTest"))$("pmTest").onclick=()=>{close();const p=$("admtp");if(p){p.hidden=false;$("admfab").setAttribute("aria-expanded","true")}};
   $("dadmp").hidden=true;$("dinstp").hidden=true;paintAdmBtn();paintSnd();
-  menu.classList.add("on");try{window.__deemo&&window.__deemo(mc);window.__syncV&&window.__syncV()}catch(e){}
+  /* show as a full page, not a pull-up sheet */
+  const pbody=$("mebody");if(pbody){pbody.innerHTML="";while(mc.firstChild)pbody.appendChild(mc.firstChild);menu.classList.remove("on");setView("me","Profile");window.scrollTo(0,0)}else menu.classList.add("on");
+  try{window.__deemo&&window.__deemo(pbody||mc);window.__syncV&&window.__syncV()}catch(e){}
   document.dispatchEvent(new Event("pm:open"))}
 $("mebtn").onclick=openMenu;menu.onclick=e=>{if(e.target===menu)menu.classList.remove("on")};
 
@@ -1738,7 +1741,7 @@ insig=function(i,cls){let s=insig0(i,cls);s=s.split('fill="#f2c14e" stroke="#7a5
 
 /* --- splash (once per visit) --- */
 let seenSplash=false;try{seenSplash=sessionStorage.getItem("92gSplash")==="1";sessionStorage.setItem("92gSplash","1")}catch(e){}
-if(!seenSplash){const sp=document.createElement("div");sp.id="splash";sp.innerHTML=`<div class="sin"><img src="img/crest.webp" alt="914th QM Victory Is Served crest"><b>CONNELLY CREW</b><small>914TH QM · 92G BOARD PREP</small></div>`;if(document.documentElement.classList.contains("rf")){sp.classList.add("still");try{sessionStorage.removeItem("92gRf")}catch(e){}}document.body.appendChild(sp);
+if(!seenSplash){const pre=document.getElementById("splash");const sp=pre||document.createElement("div");if(!pre){sp.id="splash";sp.innerHTML=`<div class="sin"><img src="img/crest.webp" alt="914th QM Victory Is Served crest"><b>CONNELLY CREW</b><small>914TH QM · 92G BOARD PREP</small></div>`;document.body.appendChild(sp)}if(document.documentElement.classList.contains("rf")){sp.classList.add("still");try{sessionStorage.removeItem("92gRf")}catch(e){}}
   const kill=()=>{sp.classList.add("off");setTimeout(()=>{sp.remove();document.documentElement.classList.remove("rf")},600)};setTimeout(kill,1700);sp.onclick=kill}
 /* --- nav: remove Challenge, icons, mission cards, Interactive --- */
 const nav=$("nav"),dl=nav.querySelector('[data-m="duel"]');if(dl)dl.remove();
@@ -1904,7 +1907,7 @@ tb.onclick=e=>{const b=e.target.closest("button");if(!b)return;const k=b.dataset
   else if(k==="lib"&&view!=="sheet")nav.querySelector('[data-m="sheet"]').click();
   else if(k==="me")openMenu()};
 function syncV(){const on=document.querySelector(".view.on"),v=on?on.id.slice(2):"",mo=menu.classList.contains("on");document.body.dataset.v=v;
-  const t=mo?"me":v==="home"?"home":STUDYV.has(v)?"study":(v==="squad"||v==="board")?"squad":v==="sheet"?"lib":"";
+  const t=(mo||v==="me")?"me":v==="home"?"home":STUDYV.has(v)?"study":(v==="squad"||v==="board")?"squad":v==="sheet"?"lib":"";
   tb.querySelectorAll("button").forEach(b=>b.dataset.t===t?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current"))}
 const vo=new MutationObserver(syncV);document.querySelectorAll(".view").forEach(s=>vo.observe(s,{attributes:true,attributeFilter:["class"]}));vo.observe(menu,{attributes:true,attributeFilter:["class"]});
 /* ---------- profile sheet ---------- */
@@ -2047,7 +2050,7 @@ tb.onclick=e=>{const b=e.target.closest("button");if(!b)return;const k=b.dataset
   else if(k==="lib"){if(view!=="sheet")navClick("sheet")}
   else if(k==="me")openMenu()};
 function tabMark(){const on=document.querySelector(".view.on"),v=on?on.id.slice(2):"",mo=menu.classList.contains("on");
-  const t=mo?"me":v==="home"?"home":STUDY.has(v)?"study":(v==="squad"||v==="board")?"squad":(v==="sheet"||v==="allq")?"lib":"";
+  const t=(mo||v==="me")?"me":v==="home"?"home":STUDY.has(v)?"study":(v==="squad"||v==="board")?"squad":(v==="sheet"||v==="allq")?"lib":"";
   tb.querySelectorAll("button").forEach(b=>b.dataset.t===t?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current"))}
 const vo=new MutationObserver(tabMark);document.querySelectorAll(".view").forEach(s=>vo.observe(s,{attributes:true,attributeFilter:["class"]}));vo.observe(menu,{attributes:true,attributeFilter:["class"]});
 /* 10: What to study for guests */
@@ -2585,10 +2588,10 @@ const rb=$("rfbtn");if(rb){const old=rb.onclick;rb.onclick=function(){try{sessio
   try{menu.classList.remove("on");if(!$("splash")){const sp=document.createElement("div");sp.id="splash";sp.className="still";document.documentElement.classList.add("rf");sp.innerHTML=`<div class="sin"><img src="img/crest.webp" alt="914th QM Victory Is Served crest"><b>CONNELLY CREW</b><small>914TH QM · 92G BOARD PREP</small></div>`;document.body.appendChild(sp)}}catch(e){}
   return old&&old.apply(this,arguments)}}
 /* profile card and admin section refresh while the sheet is open */
-let lastAdm=null,busy=0;setInterval(()=>{try{if(!menu.classList.contains("on")||!ME||busy)return;const dt=mc.querySelector(".dtwrap");if(!dt||!mc.querySelector(".pm-s2"))return;
-  const a=isAdmin();if(lastAdm!==null&&a!==lastAdm){busy=1;lastAdm=a;const y=mc.scrollTop;openMenu();mc.scrollTop=y;busy=0;return}lastAdm=a;
+let lastAdm=null,busy=0;const PCn=()=>view==="me"&&$("mebody")?$("mebody"):(menu.classList.contains("on")?mc:null);setInterval(()=>{try{const PC=PCn();if(!PC||!ME||busy)return;const dt=PC.querySelector(".dtwrap");if(!dt||!PC.querySelector(".pm-s2"))return;
+  const a=isAdmin();if(lastAdm!==null&&a!==lastAdm){busy=1;lastAdm=a;const y=PC===mc?mc.scrollTop:window.scrollY;openMenu();if(PC===mc)mc.scrollTop=y;else window.scrollTo(0,y);busy=0;return}lastAdm=a;
   const h=window.__dogTag(ME);if(dt.__src!==h){const t=document.createElement("div");t.innerHTML=h;const nw=t.firstElementChild;if(nw){nw.__src=h;if(dt.__src!==undefined||dt.outerHTML!==nw.outerHTML){dt.replaceWith(nw)}else dt.__src=h}}}catch(e){}},800);
-document.addEventListener("pm:open",()=>{try{lastAdm=isAdmin();const dt=mc.querySelector(".dtwrap");if(dt)dt.__src=window.__dogTag(ME)}catch(e){}});
+document.addEventListener("pm:open",()=>{try{lastAdm=isAdmin();const dt=(PCn()||mc).querySelector(".dtwrap");if(dt)dt.__src=window.__dogTag(ME)}catch(e){}});
 })()}catch(e){console.error("v86c",e)}
 
 /* ===== v87: Ask the manuals (Beta, admin only) ===== */
@@ -2826,6 +2829,16 @@ document.addEventListener("pm:open",hide);setInterval(hide,1000);
 })()}catch(e){console.error("v91",e)}
 /* Leaderboard is for everyone: a way in from the Squad tab */
 try{(function(){const add=()=>{const sq=$("v-squad");if(!sq||$("sqlb"))return;const b=document.createElement("button");b.id="sqlb";b.className="sqlb";b.innerHTML=`<span>🏆</span><b>Leaderboard</b><small>Crew standings</small><em>›</em>`;b.onclick=()=>{const n=$("nav").querySelector('[data-m="board"]');if(n)n.click()};sq.prepend(b)};add();setInterval(add,2000)})()}catch(e){console.error("v91b",e)}
+
+/* ===== v92: Profile is a full page like the others (was a pull-up sheet). openMenu now fills #mebody. ===== */
+try{(function(){
+const pg=document.createElement("section");pg.className="view";pg.id="v-me";pg.innerHTML=`<div id="mebody"></div>`;$("v-play").before(pg);
+/* admin tools fold away under one header */
+document.addEventListener("pm:open",()=>{const adm=document.querySelector("#mebody .pm-adm");if(!adm)return;const h=adm.querySelector(".pm-h");if(!h||h.querySelector(".pm-tg"))return;
+  let open=false;try{open=!!localStorage.getItem("92gAdmOpen")}catch(e){}adm.classList.toggle("open",open);
+  h.insertAdjacentHTML("beforeend",`<span class="pm-tg">${open?"Hide":"Show"}</span>`);
+  h.onclick=()=>{const o=adm.classList.toggle("open");try{localStorage.setItem("92gAdmOpen",o?"1":"")}catch(e){}h.querySelector(".pm-tg").textContent=o?"Hide":"Show"}});
+})()}catch(e){console.error("v92",e)}
 
 }</script>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
@@ -3234,5 +3247,22 @@ html.rf,html.rf body{background:#120d0a!important}
 #admadj{border-top:0!important;padding-top:0!important;margin-top:0!important}#admadj h3{margin-top:4px}
 .sqlb{width:100%;display:grid;grid-template-columns:auto 1fr auto;grid-template-rows:auto auto;column-gap:12px;align-items:center;text-align:left;border:0;border-radius:16px;padding:12px 16px;margin:0 0 14px;background:var(--card);color:var(--ink);cursor:pointer}
 .sqlb span{grid-row:1/3;font-size:26px}.sqlb b{font-size:17px}.sqlb small{grid-column:2;color:var(--mute);font-size:13px}.sqlb em{grid-row:1/3;grid-column:3;font-style:normal;font-size:24px;color:var(--acc)}
+/* v92 Profile page */
+#v-me{padding-bottom:12px}#v-me .pm-close,#v-me #dinst,#v-me #dinstp{display:none!important}
+#v-me .dtwrap{margin:0 0 18px}
+#v-me .pm-h{color:var(--mute);font:700 12px "Source Sans 3",sans-serif;letter-spacing:.14em;text-transform:uppercase;margin:0 2px 8px;display:flex;justify-content:space-between;align-items:center}
+#v-me .pm-grp{display:grid;grid-template-columns:1fr 1fr;gap:10px;background:none!important;box-shadow:none!important;border-radius:0;overflow:visible}
+#v-me .pm-grp>button{flex-direction:column;align-items:flex-start!important;justify-content:space-between;gap:10px;min-height:80px;padding:14px!important;border-radius:16px!important;background:var(--card)!important;color:var(--ink);box-shadow:0 4px 14px rgba(0,0,0,.18);font-size:15px}
+#v-me .pm-grp>button>i:first-child,#v-me .pm-grp>button>span:first-child{font-size:26px;color:#b8862a;flex:none;width:auto}
+#v-me .pm-grp>button>i:last-child:not(:first-child){display:none}
+#v-me .pm-grp>button>b{flex:none}
+#v-me .pm-grp>button .pmv{position:absolute;top:12px;right:12px}#v-me .pm-grp>button{position:relative}
+#v-me .pm-s2{margin-bottom:18px}
+#v-me .pm-adm{border:0;padding:0;background:none}
+#v-me .pm-adm .pm-h{cursor:pointer;padding:12px 14px;border-radius:14px;background:var(--bg2);color:var(--on);margin:0;letter-spacing:.08em}
+#v-me .pm-adm .pm-h small{display:none}
+#v-me .pm-adm .pm-tg{color:#f2b04e;font-size:12px;letter-spacing:.08em}
+#v-me .pm-adm .pm-grp,#v-me .pm-adm .pm-note{display:none}#v-me .pm-adm.open .pm-grp{display:grid;margin-top:10px}#v-me .pm-adm.open .pm-note{display:block}
+#v-me .pm-grp>[hidden]{display:none!important}#v-me .pm-grp>*{margin:0!important;align-self:stretch}
 </style>
 </body></html>
