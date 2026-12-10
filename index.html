@@ -989,7 +989,7 @@ let ADM=false,ADJ=false,ADMTEST=false;try{ADM=sessionStorage.getItem("92gAdm")==
 let ADMINS={};const isAdmUser=n=>!!n&&(n===ADMIN||!!ADMINS[n]);
 const isAdmin=()=>isAdmUser(ME)&&ADM;
 function setAdm(on){ADM=on;if(!on&&FB&&UID())fbReady().then(db=>db.ref("asess/"+UID()).remove()).catch(()=>{});try{on?sessionStorage.setItem("92gAdm","1"):sessionStorage.removeItem("92gAdm")}catch(e){}paintMe();
-  if(!on&&(view==="admin"||view==="board"||view==="nco"||view==="qb"))showPlay("Endless");else if(view==="play"&&cur)render();if(view==="admin")drawAdmin();if(view==="allq")drawQrev();if(view==="suggest")drawSugList()}
+  if(!on&&(view==="admin"||view==="nco"||view==="qb"))showPlay("Endless");else if(view==="play"&&cur)render();if(view==="admin")drawAdmin();if(view==="allq")drawQrev();if(view==="suggest")drawSugList()}
 async function hash(name,pin){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(name+":"+pin+":914crew"));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
 const who=$("who"),wc=$("whocard");
 let GUEST=LS.get("92gGuest","")==="1";
@@ -1017,7 +1017,7 @@ function avatarScreen(first){who.classList.add("on");let pick=avOf(ME);
 function login(name,isNew){ME=name;LS.set("92gMe",name);GUEST=false;LS.del("92gGuest");who.classList.remove("on");paintMe();startPresence();
   if(isNew||!(USERS[name]&&USERS[name].avatar))avatarScreen(true)}
 function logout(){if(FB&&UID())fbReady().then(db=>{db.ref("asess/"+UID()).remove().catch(()=>{});db.ref("sess/"+UID()).remove().catch(()=>{})}).catch(()=>{});ADM=false;try{sessionStorage.removeItem("92gAdm")}catch(e){}studyStop();stopPresence();ME="";LS.del("92gMe");H={};HIST=[];PFOR="";PAT=0;LS.del("92gMiss");LS.del("92gHist2");LS.del("92gProgFor");LS.del("92gProgAt");paintRv();paintMe();pickScreen()}
-function paintMe(){$("mename").textContent=ME||(GUEST?"Guest":"Sign in");$("meav").textContent=ME?avOf(ME):"👤";$("merk").innerHTML=ME?rkB(ME):"";document.querySelector('[data-m=admin]').hidden=!isAdmin();document.querySelector('[data-m=nco]').hidden=!isAdmin();document.querySelector('[data-m=qb]').hidden=!isAdmin();document.querySelector('[data-m=board]').hidden=!isAdmin();$("admfab").hidden=!isAdmin();if(!isAdmin())$("admtp").hidden=true;renderOnline()}
+function paintMe(){$("mename").textContent=ME||(GUEST?"Guest":"Sign in");$("meav").textContent=ME?avOf(ME):"👤";$("merk").innerHTML=ME?rkB(ME):"";document.querySelector('[data-m=admin]').hidden=!isAdmin();document.querySelector('[data-m=nco]').hidden=!isAdmin();document.querySelector('[data-m=qb]').hidden=!isAdmin();document.querySelector('[data-m=board]').hidden=false;$("admfab").hidden=!isAdmin();if(!isAdmin())$("admtp").hidden=true;renderOnline()}
 
 /* ---------- Profile menu & themes ---------- */
 const menu=$("menu"),mc=$("menucard");
@@ -1035,7 +1035,7 @@ function openMenu(){if(!ME){pickScreen();return}
   S.appendChild($("dsnd"));S.insertAdjacentHTML("beforeend",R("mav","user-circle","Change icon"));S.appendChild($("dinst"));S.appendChild($("dinstp"));
   S.insertAdjacentHTML("beforeend",R("pmRf","arrows-clockwise","Refresh the app")+R("pmIdea","lightbulb","Send an idea")+R("mout","sign-out","Switch user"));
   if(au){const A=$("pmA");A.appendChild($("dadm"));A.appendChild($("dadmp"));
-    if(ad)A.insertAdjacentHTML("beforeend",[["board","trophy","Leaderboard"],["nco","chart-bar","NCO dashboard"],["qb","flask","Question Builder"],["admin","wrench","Admin settings"]].map(([m,ic,t])=>`<button data-am="${m}">${I(ic)}<b>${t}</b>${I("caret-right")}</button>`).join("")+R("pmTest","sliders-horizontal","Test panel"))}
+    if(ad)A.insertAdjacentHTML("beforeend",[["nco","chart-bar","NCO dashboard"],["qb","flask","Question Builder"],["admin","wrench","Admin settings"]].map(([m,ic,t])=>`<button data-am="${m}">${I(ic)}<b>${t}</b>${I("caret-right")}</button>`).join("")+R("pmTest","sliders-horizontal","Test panel"))}
   const close=()=>menu.classList.remove("on");
   if(window.__push&&$("pmPush"))$("pmPush").onclick=window.__push.toggle;
   $("mav").onclick=()=>{close();avatarScreen(false)};$("mout").onclick=()=>{close();logout()};$("mx").onclick=close;
@@ -1059,7 +1059,7 @@ async function admPanel(){const p=$("dadmp");if(!p.hidden){p.hidden=true;return}
   p.innerHTML=`<p>${isNew?"Create an admin pass key (at least 4 numbers). You'll need it each time you turn on Admin Mode.":"Enter your admin pass key."}</p><input type="password" id="ak1" inputmode="numeric" pattern="[0-9]*" autocomplete="off" placeholder="pass key">${isNew?'<input type="password" id="ak2" inputmode="numeric" pattern="[0-9]*" autocomplete="off" placeholder="type it again">':''}<p class="m" id="akm"></p><button id="akgo">${isNew?"Save and turn on":"Unlock"}</button>`;
   $("ak1").focus();const go=async()=>{const a=$("ak1").value.trim(),m=$("akm");if(a.length<4||!/^[0-9]+$/.test(a)){m.textContent="Pass keys are numbers only, at least 4.";return}
     const h=await hash(ME,"admin:"+a);if(isNew){if(!/^[0-9]+$/.test(a)){m.textContent="Numbers only.";return}if($("ak2").value.trim()!==a){m.textContent="Pass keys don't match.";return}try{const db=await fbReady();await db.ref("adminkeys/"+ME).set(h);await db.ref("users/"+ME+"/ak").set(true)}catch(e){m.textContent="Couldn't save. Try again.";return}}
-    try{const db=await fbReady();await db.ref("asess/"+UID()).set({n:ME,k:h})}catch(e){m.textContent=isNew?"Couldn't turn on Admin Mode. Try again.":"Wrong pass key.";$("ak1").value="";return}
+    try{const db=await fbReady();await db.ref("asess/"+UID()).set({n:ME,k:h});try{if(ME===ADMIN)localStorage.setItem("92gAk",h)}catch(x){}}catch(e){m.textContent=isNew?"Couldn't turn on Admin Mode. Try again.":"Wrong pass key.";$("ak1").value="";return}
     p.hidden=true;setAdm(true);paintAdmBtn()};
   $("akgo").onclick=go;p.querySelectorAll("input").forEach(i=>i.onkeydown=e=>{if(e.key==="Enter")go()})}
 $("dadm").onclick=()=>{if(!isAdmUser(ME))return;if(isAdmin()){setAdm(false);paintAdmBtn()}else admPanel()};
@@ -1386,7 +1386,7 @@ async function allTime(){card.innerHTML=`<span class="tag">Squad game wins</span
 let sortBy="correct";
 const XP=new Set();
 const dpct=(r,k)=>{const d=r.byDiff&&r.byDiff[k];return d&&d.answered?`${Math.round((d.correct||0)/d.answered*100)}% <small>(${d.correct||0}/${d.answered})</small>`:"–"};
-function drawBoard(){$("lbsort").hidden=!isAdmin();if(!isAdmin()){$("lbbody").innerHTML=`<span class="tag">Leaderboard</span><h2>Admin only</h2><p class="hint">Fede keeps the crew leaderboard.</p>`;return}const rows=ROSTER.map(n=>({n,...(STATS[n]||{})})).sort((a,b)=>(b[sortBy]||0)-(a[sortBy]||0)||(b.correct||0)-(a.correct||0));
+function drawBoard(){$("lbsort").hidden=false;const rows=ROSTER.map(n=>({n,...(STATS[n]||{})})).sort((a,b)=>(b[sortBy]||0)-(a[sortBy]||0)||(b.correct||0)-(a.correct||0));
   $("lbbody").innerHTML=`<span class="tag">Connelly Crew</span><h2>${sortBy==="correct"?"Most correct answers":"Most time studying"}</h2><table class="lbt"><thead><tr><th></th><th>Soldier</th><th class="n">Correct</th><th class="n acc">Accuracy</th><th class="n">Time</th></tr></thead><tbody>${rows.map((r,i)=>`<tr class="row ${r.n===ME?"mine":""}" data-n="${esc(r.n)}" aria-expanded="${XP.has(r.n)}"><td class="medal">${["🥇","🥈","🥉"][i]||i+1}</td><td><span class="nm">${avH(r.n,"s")}${esc(r.n)} <small class="rkn">${RK[rIdx(rpOf(r.n))][0]} · ${wlOf(r.n)}</small>${PEERS[r.n]?'<span class="dot" title="Online"></span>':""}</span></td><td class="n">${r.correct||0}</td><td class="n acc">${r.answered?Math.round((r.correct||0)/r.answered*100):0}%</td><td class="n">${fmtHM(r.seconds)}</td></tr>`+(XP.has(r.n)?`<tr class="xp"><td></td><td colspan="4">Easy ${dpct(r,"easy")} · Medium ${dpct(r,"medium")} · Hard ${dpct(r,"hard")}</td></tr>`:"")).join("")}</tbody></table><p class="hint">Tap a soldier to see their Easy, Medium and Hard accuracy. Every answer counts: Endless study, flashcards and squad games. Study time runs from your first answer (or Start) and pauses after a minute without an answer.</p>`;$("lbbody").querySelectorAll("tr.row").forEach(tr=>tr.onclick=()=>{const n=tr.dataset.n;XP.has(n)?XP.delete(n):XP.add(n);drawBoard()})}
 document.querySelectorAll("#lbsort button").forEach(b=>b.onclick=()=>{sortBy=b.dataset.s;document.querySelectorAll("#lbsort button").forEach(x=>x.setAttribute("aria-pressed",x===b));drawBoard()});
 
@@ -2811,6 +2811,22 @@ function act(g){if(g==="miss"){const w=weakList();if(!w.length)return;DRILL=w.ma
 setInterval(()=>{try{if(view==="home")paint()}catch(e){}},1500);
 })()}catch(e){console.error("v90",e)}
 
+/* ===== v91: Fede's admin is always on. After the pass key is entered once on a device, the app re-opens the admin session by itself. ===== */
+try{(function(){
+const KEY="92gAk";const key=()=>{try{return localStorage.getItem(KEY)}catch(e){return null}};
+let busy=0;async function auto(){if(busy||ME!==ADMIN||!FB)return;const h=key();if(!h)return;busy=1;
+  try{const db=await fbReady();const u=UID();if(!u){busy=0;return}
+    const s=(await db.ref("sess/"+u+"/n").once("value")).val();if(s!==ME){busy=0;return}
+    const cur=(await db.ref("asess/"+u).once("value")).val();if(!cur||cur.n!==ME)await db.ref("asess/"+u).set({n:ME,k:h});
+    if(!ADM){setAdm(true);try{paintAdmBtn()}catch(e){}}}catch(e){}busy=0}
+setInterval(auto,3000);setTimeout(auto,800);
+/* no on/off switch for Fede once the key is remembered */
+const hide=()=>{if(ME===ADMIN&&key()&&ADM){["dadm","dadmp"].forEach(id=>{const r=$(id);if(r)r.hidden=true})}};
+document.addEventListener("pm:open",hide);setInterval(hide,1000);
+})()}catch(e){console.error("v91",e)}
+/* Leaderboard is for everyone: a way in from the Squad tab */
+try{(function(){const add=()=>{const sq=$("v-squad");if(!sq||$("sqlb"))return;const b=document.createElement("button");b.id="sqlb";b.className="sqlb";b.innerHTML=`<span>🏆</span><b>Leaderboard</b><small>Crew standings</small><em>›</em>`;b.onclick=()=>{const n=$("nav").querySelector('[data-m="board"]');if(n)n.click()};sq.prepend(b)};add();setInterval(add,2000)})()}catch(e){console.error("v91b",e)}
+
 }</script>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 <style id="v70">
@@ -3216,5 +3232,7 @@ html.rf,html.rf body{background:#120d0a!important}
 .hmn-t{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;border:0;border-radius:16px;padding:12px 14px;background:var(--card);color:var(--ink);cursor:pointer}
 .hmn-t b{font:700 26px Oswald,sans-serif;line-height:1.1}.hmn-t b.sm{font:700 15px "Source Sans 3",sans-serif}.hmn-t small{font-size:12px;color:var(--mute)}.hmn-t em{font-style:normal;font-size:12px;color:var(--acc);font-weight:700;margin-top:2px}.hmn-t:disabled{cursor:default;opacity:.8}
 #admadj{border-top:0!important;padding-top:0!important;margin-top:0!important}#admadj h3{margin-top:4px}
+.sqlb{width:100%;display:grid;grid-template-columns:auto 1fr auto;grid-template-rows:auto auto;column-gap:12px;align-items:center;text-align:left;border:0;border-radius:16px;padding:12px 16px;margin:0 0 14px;background:var(--card);color:var(--ink);cursor:pointer}
+.sqlb span{grid-row:1/3;font-size:26px}.sqlb b{font-size:17px}.sqlb small{grid-column:2;color:var(--mute);font-size:13px}.sqlb em{grid-row:1/3;grid-column:3;font-style:normal;font-size:24px;color:var(--acc)}
 </style>
 </body></html>
