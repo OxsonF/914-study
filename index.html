@@ -2848,6 +2848,142 @@ function close(){RV.on=false;try{interHub()}catch(e){}}
 setInterval(()=>{try{if(view==="inter")entry()}catch(e){}},700);
 })()}catch(e){console.error("v93",e)}
 
+/* ===== v95: Army Study Guide — landing page + four sections (UDL, NCO, 92G, Connelly) ===== */
+try{(function(){
+const DT="https://armypubs.army.mil/ProductMaps/PubForm/Details.aspx?PUB_ID=";
+const ESD="https://www.esd.whs.mil/Directives/forms/";
+/* [number, title, date or note, url, tag] */
+const RES={
+udl:{t:"UDL Resources",s:"Unit Deterrence Leader · Army Substance Abuse Program",g:[
+ ["Regulations",[
+  ["AR 600-85","The Army Substance Abuse Program","4 Oct 2024",DT+"1029227"],
+  ["DA PAM 600-85","Federal Drug-Free Workplace Procedural Guidance (civilian testing)","29 Jul 2020",DT+"1020505"],
+  ["AR 600-8-2","Suspension of Favorable Personnel Actions (Flag)","5 Apr 2021",DT+"1021012"],
+  ["AR 135-178","Enlisted Administrative Separations (Reserve)","6 Jun 2025",DT+"1030746"],
+  ["AR 635-200","Active Duty Enlisted Administrative Separations","30 Jun 2025",DT+"1028615"]]],
+ ["Collection and drug testing",[
+  ["DD Form 2624","Specimen custody document (drug testing)","DoD form",ESD,"DD"],
+  ["AFMES Form 1323","Toxicological request form","Ask your ASAP office","" ,"ASAP"]]],
+ ["Securing the testing supplies",[
+  ["DA Form 5513","Key Control Register and Inventory","Jan 2016",DT+"1002447"],
+  ["SF 700","Security Container Information","GSA form","https://www.gsa.gov/reference/forms","GSA"],
+  ["SF 702","Security Container Check Sheet","GSA form","https://www.gsa.gov/reference/forms","GSA"]]],
+ ["After a positive test or incident",[
+  ["DA Form 3881","Rights Warning Procedure/Waiver Certificate","Sep 2026",DT+"1033661"],
+  ["DA Form 268","Report to Suspend Favorable Personnel Actions (Flag)","Apr 2021",DT+"1021024"],
+  ["DA Form 4856","Developmental Counseling Form","Mar 2023",DT+"1026753"],
+  ["DA Form 8003","Command Referral for a Substance Use Disorder (SUD) Evaluation","May 2018",DT+"1004741"],
+  ["DA Form 4833","Commander's Report of Disciplinary or Administrative Action","Mar 2014",DT+"44588"],
+  ["DA Form 5018","ASAP Client's Consent Statement for Release of Treatment Information","Sep 2023",DT+"1027618"]]],
+ ["Civilian drug testing",[
+  ["DA Form 5019","Condition of Employment — Critical Positions","Nov 2001",DT+"50263"],
+  ["DA Form 7412","Condition of Employment — Safety-Sensitive Positions (DOT)","Nov 2001",DT+"79454"]]],
+ ["Help and websites",[
+  ["UDL Certification Course","3-day course; certification lasts 24 months, then recertify","Sign up through your installation ASAP office","","Info"],
+  ["UDL Handbook","Drug testing procedures for collectors","Needs a CAC; ask your ASAP office for the current version","","CAC"],
+  ["Army Publishing Directorate","Search any publication or form","armypubs.army.mil","https://armypubs.army.mil/","Web"]]]
+]},
+nco:{t:"NCO Resources",s:"Creed · NCO Guide · Counseling · NCOERs · Regulations",creed:1,g:[
+ ["NCO Guide",[
+  ["TC 7-22.7","The Noncommissioned Officer Guide","19 Aug 2025",DT+"1031676"],
+  ["TC 7-21.13","The Soldier's Guide","17 Sep 2025",DT+"1031937"],
+  ["DA PAM 600-25","U.S. Army NCO Professional Development Guide","11 Sep 2023",DT+"1027321"]]],
+ ["Counseling",[
+  ["ATP 6-22.1","Providing Feedback: Counseling–Coaching–Mentoring","13 Feb 2024",DT+"1028389"],
+  ["DA Form 4856","Developmental Counseling Form","Mar 2023",DT+"1026753"],
+  ["DA Form 7906","Individual Development Plan (IDP)","Nov 2022",DT+"1025947"],
+  ["GTA 22-01-002","Counseling Enhancement Tool — Soldier","Sep 2023",DT+"1027854"],
+  ["GTA 22-01-003","Counseling Enhancement Tool — Leader","Sep 2023",DT+"1027853"]]],
+ ["NCOERs",[
+  ["AR 623-3","Evaluation Reporting System (policy)","14 Feb 2025",DT+"1030520"],
+  ["DA PAM 623-3","Evaluation Reporting System (step-by-step procedures)","12 Feb 2025",DT+"1030524"],
+  ["DA Form 2166-9-1A","NCOER Support Form","Nov 2015",DT+"105769"],
+  ["DA Form 2166-9-1","NCOER (SGT)","Nov 2015",DT+"105899"],
+  ["DA Form 2166-9-2","NCOER (SSG–1SG/MSG)","Nov 2015",DT+"105900"],
+  ["DA Form 2166-9-3","NCOER (CSM/SGM)","Nov 2015",DT+"105901"],
+  ["Evaluation Entry System (EES)","Build, sign and submit NCOERs and support forms","Needs a CAC","https://evaluations.hrc.army.mil/","CAC"],
+  ["HRC","Human Resources Command — evaluations, promotions, records","hrc.army.mil","https://www.hrc.army.mil/","Web"]]],
+ ["Leadership",[
+  ["ADP 6-22","Army Leadership and the Profession","31 Jul 2019",DT+"1007609"],
+  ["FM 6-22","Developing Leaders","1 Nov 2022",DT+"1025933"],
+  ["FM 7-22","Holistic Health and Fitness","1 Oct 2020",DT+"1020968"]]],
+ ["Regulations",[
+  ["AR 600-20","Army Command Policy","15 Apr 2026",DT+"1032815"],
+  ["AR 600-100","Army Profession and Leadership Policy","27 Mar 2025",DT+"1029642"],
+  ["AR 350-1","Army Training and Leader Development","1 Jun 2025",DT+"1030846"],
+  ["AR 600-8-19","Enlisted Promotions and Demotions","6 Mar 2026",DT+"1030986"],
+  ["AR 601-280","Army Retention Program","14 Apr 2023",DT+"1024881"],
+  ["AR 600-8-22","Military Awards","11 May 2026",DT+"1032924"],
+  ["AR 670-1","Wear and Appearance of Army Uniforms and Insignia","26 Jan 2021",DT+"1020639"],
+  ["AR 600-9","The Army Body Composition Program","16 Jul 2019",DT+"1004922"],
+  ["AR 600-52","SHARP Program","11 Feb 2025",DT+"1030522"],
+  ["AR 27-10","Military Justice","8 Jan 2025",DT+"1029197"],
+  ["AR 135-178","Enlisted Administrative Separations (Reserve)","6 Jun 2025",DT+"1030746"],
+  ["AR 635-200","Active Duty Enlisted Administrative Separations","30 Jun 2025",DT+"1028615"],
+  ["AR 635-8","Separation Processing and Documents","17 Sep 2019",DT+"1004894"],
+  ["AR 600-81","Transition Assistance Program","25 Mar 2026",DT+"1031539"],
+  ["DA Form 2028","Recommended Changes to Publications and Blank Forms","Jun 2018",DT+"1004927"]]],
+ ["Websites",[
+  ["IPPS-A","Your personnel record, promotions and board elections","Needs a CAC","https://my.ippsa.army.mil/","CAC"],
+  ["Army Training Network","Training management and doctrine help","atn.army.mil","https://atn.army.mil/","Web"],
+  ["Central Army Registry","Training packages, GTAs and doctrine","atiam.train.army.mil","https://atiam.train.army.mil/catalog/dashboard","Web"],
+  ["Army Publishing Directorate","Search any publication or form","armypubs.army.mil","https://armypubs.army.mil/","Web"]]]
+]}};
+const CREED=`No one is more professional than I. I am a noncommissioned officer, a leader of Soldiers. As a noncommissioned officer, I realize that I am a member of a time honored corps, which is known as "The Backbone of the Army." I am proud of the Corps of noncommissioned officers and will at all times conduct myself so as to bring credit upon the Corps, the military service and my country regardless of the situation in which I find myself. I will not use my grade or position to attain pleasure, profit, or personal safety.
+
+Competence is my watchword. My two basic responsibilities will always be uppermost in my mind—accomplishment of my mission and the welfare of my Soldiers. I will strive to remain technically and tactically proficient. I am aware of my role as a noncommissioned officer. I will fulfill my responsibilities inherent in that role. All Soldiers are entitled to outstanding leadership; I will provide that leadership. I know my Soldiers and I will always place their needs above my own. I will communicate consistently with my Soldiers and never leave them uninformed. I will be fair and impartial when recommending both rewards and punishment.
+
+Officers of my unit will have maximum time to accomplish their duties; they will not have to accomplish mine. I will earn their respect and confidence as well as that of my Soldiers. I will be loyal to those with whom I serve; seniors, peers, and subordinates alike. I will exercise initiative by taking appropriate action in the absence of orders. I will not compromise my integrity, nor my moral courage. I will not forget, nor will I allow my comrades to forget that we are professionals, noncommissioned officers, leaders!`;
+const E=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const IC={DD:"📝",GSA:"📝",ASAP:"📝",CAC:"🔒",Web:"🌐",Info:"🎓"};
+const ico=n=>/Form|SF /.test(n)?"📝":/^(AR|DA PAM)/.test(n)?"📘":/^(ATP|ADP|FM|TC|GTA)/.test(n)?"📗":"🔗";
+const row=([n,t,d,u,tag])=>{const inner=`<i>${tag&&IC[tag]?IC[tag]:ico(n)}</i><div><b>${E(n)}${tag?` <span class="rtag">${E(tag)}</span>`:""}</b><small>${E(t)}</small><em>${E(d)}</em></div>${u?'<span class="rgo">›</span>':""}`;
+  return u?`<a class="rrow" href="${E(u)}" target="_blank" rel="noopener">${inner}</a>`:`<div class="rrow">${inner}</div>`};
+/* page for UDL / NCO */
+const pg=document.createElement("section");
+const TB=$("tabbar");if(TB)TB.addEventListener("click",e=>{const b=e.target.closest("button");const sc=document.body.dataset.sec;if(!b||(sc!=="udl"&&sc!=="nco"))return;if(b.dataset.t==="home"){e.stopImmediatePropagation();go(sc)}},true);
+const mark=()=>{const sc=document.body.dataset.sec;if((sc==="udl"||sc==="nco")&&TB&&pg.classList.contains("on"))TB.querySelectorAll("button").forEach(x=>x.dataset.t==="home"?x.setAttribute("aria-current","page"):x.removeAttribute("aria-current"))};
+new MutationObserver(()=>setTimeout(mark,0)).observe(document.body,{attributes:true,attributeFilter:["data-v"]});pg.className="view";pg.id="v-res";$("v-play").before(pg);
+function drawRes(k){const R=RES[k];pg.innerHTML=`<div class="rhd"><p>${R.s}</p></div>`+
+  (R.creed?`<details class="creed"><summary><span>🎖️</span><b>The NCO Creed</b><em>Tap to read</em></summary><div>${CREED.split("\n\n").map(p=>`<p>${E(p)}</p>`).join("")}</div></details>`:"")+
+  R.g.map(([h,rows])=>`<div class="rsec">${E(h)}</div><div class="rgrp">${rows.map(row).join("")}</div>`).join("")+
+  `<p class="rnote">Links open the official Army Publishing Directorate page for each item, where the newest version is posted.</p>`}
+/* section bar */
+const bar=document.createElement("nav");bar.id="secbar";bar.setAttribute("aria-label","Sections");
+const SECS=[["udl","UDL"],["nco","NCO"],["g92","92G"],["crew","Connelly"]];
+bar.innerHTML=SECS.map(([k,l])=>`<button data-s="${k}">${l}</button>`).join("");
+
+let prev="home";
+function go(k){LS.set("92gSec",k);try{sessionStorage.setItem("92gSecS",k)}catch(e){}
+  document.body.dataset.sec=k;bar.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.s===k));
+  land.classList.remove("on");
+  if(k==="udl"||k==="nco"){const on=document.querySelector(".view.on");if(on&&on.id!=="v-res")prev=on.id.slice(2);
+    drawRes(k);document.querySelectorAll(".view").forEach(s=>s.classList.toggle("on",s===pg));window.scrollTo(0,0);setTimeout(mark,0)}
+  else{if(pg.classList.contains("on")){pg.classList.remove("on");if(window.__goHome)window.__goHome();else setView(prev)}
+    if(k==="g92")toStudy();else if(k==="crew"&&window.__goHome)window.__goHome();
+    window.scrollTo(0,0)}}
+bar.onclick=e=>{const b=e.target.closest("button");if(b)go(b.dataset.s)};
+/* landing */
+const land=document.createElement("div");land.id="land";
+const hr=new Date().getHours(),greet=hr<12?"Good morning":hr<18?"Good afternoon":"Good evening";
+land.innerHTML=`<div class="lin"><img class="lcrest" src="img/crest.webp" alt="914th QM crest"><div class="leb">914TH QUARTERMASTER</div><h1>Army Study Guide</h1><div class="lrule">VICTORY IS SERVED</div><p class="lhi" id="lhi"></p>
+<div class="lgrid"><button data-s="udl"><span class="lic">🧪</span><span><b>UDL</b><small>Unit Deterrence Leader resources</small></span></button>
+<button data-s="nco"><span class="lic">🎖️</span><span><b>NCO</b><small>Creed, counseling, NCOERs, regs</small></span></button>
+<button data-s="g92"><span class="lic">🍳</span><span><b>92G</b><small>Food service study guide</small></span></button>
+<button data-s="crew"><span class="lic">⚔️</span><span><b>Connelly</b><small>Squad app · challenges · leaderboard</small></span></button></div>
+<div class="lft">Switch anytime from Profile → Switch section</div></div>`;
+document.body.appendChild(land);
+land.onclick=e=>{const b=e.target.closest("button[data-s]");if(b)go(b.dataset.s)};
+const hi=()=>{const n=(typeof ME==="string"&&ME)?", "+ME:"";$("lhi").textContent=`${greet}${n}. Pick a section.`};hi();
+let cur=null;try{cur=sessionStorage.getItem("92gSecS")}catch(e){}
+if(cur&&SECS.some(s=>s[0]===cur))go(cur);else{document.body.dataset.sec=LS.get("92gSec")||"crew";bar.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.s===document.body.dataset.sec));land.classList.add("on");setTimeout(hi,1200)}
+function toStudy(){if(document.body.dataset.sec!=="g92")return;const on=document.querySelector(".view.on");if(!on||["v-home","v-squad","v-board","v-res"].includes(on.id)){const b=document.querySelector('#tabbar [data-t="study"]');if(b)b.click()}}
+const hv=$("v-home");if(hv)new MutationObserver(()=>{if(hv.classList.contains("on")&&document.body.dataset.sec==="g92")setTimeout(toStudy,0)}).observe(hv,{attributes:true,attributeFilter:["class"]});
+function openLand(){hi();land.classList.add("on");land.scrollTop=0}
+document.addEventListener("pm:open",()=>{const b=document.getElementById("mebody");if(!b||b.querySelector(".pmsec"))return;b.insertAdjacentHTML("afterbegin",'<button class="pmsec" id="pmsec"><span>🧭</span><b>Switch section</b><em>UDL · NCO · 92G · Connelly</em></button>');$("pmsec").onclick=openLand});
+window.__sec={go,RES,openLand};
+})()}catch(e){console.error("v95",e)}
+
 }</script>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 <style id="v70">
@@ -3293,5 +3429,69 @@ html.rf,html.rf body{background:#120d0a!important}
 #ictl .btn.danger{background:#c62a20;color:#fff}
 .ivrev{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;margin:6px 0 14px;padding:12px 14px;border-radius:14px;border:1.5px dashed #d8a440;background:#fff8e6;color:var(--ink);text-align:left;cursor:pointer}.ivrev b{font-size:16px}.ivrev small{color:var(--mute)}
 .ivrow{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line)}.ivrow small{display:block;color:var(--mute);font-size:12px}.ivrow b{display:block}.ivrow span{color:#2e7d4f;font-weight:600;font-size:14px}
+
+/* v95 sections: landing + section bar + resource pages */
+#land{position:fixed;inset:0;z-index:60;display:none;overflow-y:auto;background:radial-gradient(120% 60% at 50% 0,#4a3014 0,#1a110a 55%,#0e0a07 100%);color:#f6e7c8}
+#land.on{display:block}
+#land:before{content:"";position:fixed;inset:0;pointer-events:none;background:repeating-linear-gradient(135deg,rgba(216,164,64,.035) 0 2px,transparent 2px 14px)}
+#land .lin{position:relative;max-width:520px;margin:0 auto;padding:calc(30px + env(safe-area-inset-top)) 18px calc(24px + env(safe-area-inset-bottom))}
+#land .lcrest{display:block;height:180px;width:auto;max-width:70%;margin:0 auto;object-fit:contain;filter:drop-shadow(0 10px 30px rgba(216,164,64,.35));animation:lup .5s ease both}
+#land .leb{text-align:center;margin:16px 0 4px;color:#d8a440;font:700 12px "Source Sans 3",sans-serif;letter-spacing:.32em}
+#land h1{text-align:center;font:700 clamp(30px,9vw,38px)/1.05 Georgia,"Times New Roman",serif;margin:0;color:#f6e7c8}
+#land .lrule{display:flex;align-items:center;gap:10px;margin:14px 30px 6px;color:#d8a440;font-size:11px;letter-spacing:.2em}
+#land .lrule:before,#land .lrule:after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,#d8a440,transparent)}
+#land .lhi{text-align:center;color:rgba(246,231,200,.65);margin:8px 0 22px;font-size:16px}
+#land .lgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#land .lgrid button{all:unset;box-sizing:border-box;cursor:pointer;border-radius:18px;padding:16px 14px;aspect-ratio:1/1;min-height:0;display:flex;flex-direction:column;justify-content:space-between;gap:10px;background:linear-gradient(160deg,#2a1d13,#17100b);box-shadow:0 0 0 1px rgba(216,164,64,.3),0 8px 22px rgba(0,0,0,.4);color:#f6e7c8;animation:lup .45s ease both;transition:transform .12s}
+#land .lgrid button:active{transform:scale(.97)}
+#land .lgrid button:nth-child(2){animation-delay:.05s}#land .lgrid button:nth-child(3){animation-delay:.1s}#land .lgrid button:nth-child(4){animation-delay:.15s}
+#land .lic{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-size:23px;background:rgba(216,164,64,.15)}
+#land .lgrid b{display:block;font:700 23px Georgia,serif}#land .lgrid small{display:block;color:rgba(246,231,200,.6);font:14px/1.25 "Source Sans 3",sans-serif;margin-top:2px}
+#land .lgrid .lw,#land .lgrid .lw2{grid-column:1/-1;min-height:0;flex-direction:row;align-items:center;gap:14px}
+#land .lgrid .lw{grid-column:1/-1;min-height:0;flex-direction:row;align-items:center;gap:14px;background:linear-gradient(135deg,#e0b54a,#a8761f);color:#2a1a05;box-shadow:0 10px 28px rgba(216,164,64,.3)}
+#land .lw .lic{background:rgba(42,26,5,.15)}#land .lw small{color:rgba(42,26,5,.75)}#land .lw em{margin-left:auto;font:400 26px sans-serif;font-style:normal}
+#land .lft{text-align:center;margin-top:20px;font-size:12px;color:rgba(246,231,200,.4);letter-spacing:.08em}
+@keyframes lup{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+#secbar{display:flex;gap:6px;margin:0 0 12px}
+#secbar button{flex:1;min-height:38px;border:0;border-radius:999px;background:#1c1511;box-shadow:0 0 0 1px rgba(216,164,64,.28);color:rgba(246,231,200,.75);font:700 14px "Source Sans 3",sans-serif;cursor:pointer}
+#secbar button[aria-pressed=true]{background:#d8a440;color:#2a1a05;box-shadow:none}
+body[data-sec=udl] #onbar,body[data-sec=nco] #onbar,body[data-sec=udl] #who,body[data-sec=nco] #who,body[data-sec=udl] #online,body[data-sec=nco] #online{display:none!important}
+
+/* 92G: study only, no game parts */
+body[data-sec=g92] #tabbar [data-t=squad],body[data-sec=g92] #onbar,body[data-sec=g92] #online,body[data-sec=g92] .btyentry,body[data-sec=g92] #sqlb,body[data-sec=g92] .hm-on{display:none!important}
+/* resource pages */
+#v-res{padding-bottom:20px}
+#v-res .rhd h2{font:700 30px Georgia,serif;margin:6px 4px 2px;color:#f6e7c8}#v-res .rhd p{margin:0 4px 16px;color:rgba(246,231,200,.6)}
+#v-res .rsec{margin:16px 4px 8px;color:#d8a440;font:700 12px "Source Sans 3",sans-serif;letter-spacing:.14em;text-transform:uppercase}
+#v-res .rgrp{background:#1c1511;border-radius:14px;overflow:hidden;box-shadow:0 0 0 1px rgba(216,164,64,.28)}
+#v-res .rrow{display:flex;align-items:center;gap:12px;padding:12px 14px;border-top:1px solid rgba(255,255,255,.07);color:#f6e7c8;text-decoration:none}
+#v-res .rrow:first-child{border-top:0}#v-res a.rrow:active{background:rgba(255,255,255,.05)}
+#v-res .rrow>i{font-style:normal;flex:0 0 22px;text-align:center;font-size:18px}
+#v-res .rrow>div{flex:1;min-width:0}#v-res .rrow b{display:block;font-size:15px}#v-res .rrow small{display:block;color:rgba(246,231,200,.62);font-size:13px;line-height:1.3}
+#v-res .rrow em{display:block;font-style:normal;color:#d8a440;font-size:12px;margin-top:2px;opacity:.85}
+#v-res .rtag{font-size:10px;font-weight:700;padding:2px 6px;border-radius:6px;background:rgba(216,164,64,.18);color:#d8a440;vertical-align:2px}
+#v-res .rgo{color:rgba(246,231,200,.35);font-size:22px}
+#v-res .rnote{color:rgba(246,231,200,.45);font-size:13px;margin:16px 4px 0}
+#v-res .creed{background:linear-gradient(160deg,#2a1d13,#17100b);border-radius:14px;box-shadow:0 0 0 1px rgba(216,164,64,.35);margin-bottom:6px}
+#v-res .creed summary{list-style:none;display:flex;align-items:center;gap:12px;padding:14px;cursor:pointer;color:#f6e7c8}#v-res .creed summary::-webkit-details-marker{display:none}
+#v-res .creed summary b{flex:1;font:700 18px Georgia,serif}#v-res .creed summary em{font-style:normal;color:#d8a440;font-size:13px}
+#v-res .creed[open] summary em{visibility:hidden}
+#v-res .creed div{padding:0 16px 8px;color:rgba(246,231,200,.85);font:16px/1.55 Georgia,serif}
+#land .lw2 em{margin-left:auto;font:400 26px sans-serif;font-style:normal;color:#d8a440}
+body[data-sec=g92] #where{font-size:0!important}body[data-sec=g92] #where::after{content:"92G Study Guide";font-size:26px}
+#v-res .rback{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:4px;margin:2px 0 6px;padding:6px 12px 6px 8px;border-radius:999px;color:#d8a440;font:700 15px "Source Sans 3",sans-serif;box-shadow:0 0 0 1px rgba(216,164,64,.35)}
+#mebody .pmsec{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:14px;width:100%;min-height:54px;margin:0 0 18px;padding:0 14px;border-radius:14px;background:#1c1511;box-shadow:0 0 0 1px rgba(216,164,64,.28);color:#f6e7c8;font:600 15px "Source Sans 3",sans-serif}
+#mebody .pmsec span{font-size:20px;width:22px;text-align:center}#mebody .pmsec b{flex:1;font:inherit}#mebody .pmsec em{font-style:normal;color:rgba(246,231,200,.5);font-size:12px}
+/* 92G: study, library and settings only */
+body[data-sec=g92] #tabbar [data-t=home],body[data-sec=g92] #mebody .dtwrap,body[data-sec=udl] #mebody .dtwrap,body[data-sec=nco] #mebody .dtwrap,body[data-sec=g92] .top .me{display:none!important}
+body[data-sec=g92] #tabbar [data-t=me] span{font-size:0}body[data-sec=g92] #tabbar [data-t=me] span::after{content:"Settings";font-size:12px}
+/* UDL / NCO: same layout as 92G (title on top, Resources + Settings at the bottom) */
+body[data-sec=udl] #tabbar [data-t=study],body[data-sec=udl] #tabbar [data-t=squad],body[data-sec=udl] #tabbar [data-t=lib],body[data-sec=nco] #tabbar [data-t=study],body[data-sec=nco] #tabbar [data-t=squad],body[data-sec=nco] #tabbar [data-t=lib],body[data-sec=udl] .top .me,body[data-sec=nco] .top .me{display:none!important}
+body[data-sec=udl] #tabbar [data-t=me] span,body[data-sec=nco] #tabbar [data-t=me] span,body[data-sec=udl] #tabbar [data-t=home] span,body[data-sec=nco] #tabbar [data-t=home] span{font-size:0}
+body[data-sec=udl] #tabbar [data-t=me] span::after,body[data-sec=nco] #tabbar [data-t=me] span::after{content:"Settings";font-size:12px}
+body[data-sec=udl] #tabbar [data-t=home] span::after,body[data-sec=nco] #tabbar [data-t=home] span::after{content:"Resources";font-size:12px}
+body[data-sec=udl] #where,body[data-sec=nco] #where{font-size:0!important}
+body[data-sec=udl] #where::after{content:"UDL Resources";font-size:26px}body[data-sec=nco] #where::after{content:"NCO Resources";font-size:26px}
+#v-res .rhd p{margin-top:0}
 </style>
 </body></html>
