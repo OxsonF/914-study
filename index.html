@@ -2958,7 +2958,7 @@ function go(k){LS.set("92gSec",k);try{sessionStorage.setItem("92gSecS",k)}catch(
   document.body.dataset.sec=k;bar.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.s===k));
   land.classList.remove("on");
   if(k==="udl"||k==="nco"){const on=document.querySelector(".view.on");if(on&&on.id!=="v-res")prev=on.id.slice(2);
-    drawRes(k);document.querySelectorAll(".view").forEach(s=>s.classList.toggle("on",s===pg));window.scrollTo(0,0);setTimeout(mark,0)}
+    if(window.__ug)window.__ug.open();else{drawRes(k);document.querySelectorAll(".view").forEach(s=>s.classList.toggle("on",s===pg))}window.scrollTo(0,0)}
   else{if(pg.classList.contains("on")){pg.classList.remove("on");if(window.__goHome)window.__goHome();else setView(prev)}
     if(k==="g92")toStudy();else if(k==="crew"&&window.__goHome)window.__goHome();
     window.scrollTo(0,0)}}
@@ -2977,12 +2977,139 @@ land.onclick=e=>{const b=e.target.closest("button[data-s]");if(b)go(b.dataset.s)
 const hi=()=>{const n=(typeof ME==="string"&&ME)?", "+ME:"";$("lhi").textContent=`${greet}${n}. Pick a section.`};hi();
 let cur=null;try{cur=sessionStorage.getItem("92gSecS")}catch(e){}
 if(cur&&SECS.some(s=>s[0]===cur))go(cur);else{document.body.dataset.sec=LS.get("92gSec")||"crew";bar.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.s===document.body.dataset.sec));land.classList.add("on");setTimeout(hi,1200)}
-function toStudy(){if(document.body.dataset.sec!=="g92")return;const on=document.querySelector(".view.on");if(!on||["v-home","v-squad","v-board","v-res"].includes(on.id)){const b=document.querySelector('#tabbar [data-t="study"]');if(b)b.click()}}
+function toStudy(){if(document.body.dataset.sec!=="g92")return;const on=document.querySelector(".view.on");if(!on||["v-home","v-squad","v-board","v-res","v-ustudy","v-ulib"].includes(on.id)){const b=document.querySelector('#tabbar [data-t="study"]');if(b)b.click()}}
 const hv=$("v-home");if(hv)new MutationObserver(()=>{if(hv.classList.contains("on")&&document.body.dataset.sec==="g92")setTimeout(toStudy,0)}).observe(hv,{attributes:true,attributeFilter:["class"]});
 function openLand(){hi();land.classList.add("on");land.scrollTop=0}
 document.addEventListener("pm:open",()=>{const b=document.getElementById("mebody");if(!b||b.querySelector(".pmsec"))return;b.insertAdjacentHTML("afterbegin",'<button class="pmsec" id="pmsec"><b>Switch section</b><em>UDL · NCO · 92G · Connelly</em></button>');$("pmsec").onclick=openLand});
-window.__sec={go,RES,openLand};
+window.__sec={go,RES,openLand,CREED};
 })()}catch(e){console.error("v95",e)}
+
+/* ===== v96: UDL and NCO match 92G — Study (Flashcards), Library, Settings ===== */
+try{(function(){
+/* [topic, question, answer, source] — every card checked against the source named */
+const CARDS={
+udl:[
+["Appointment","What is the lowest grade that can serve as a UDL?","An officer, warrant officer, or NCO in the grade of E-5 or above.","AR 600-85, para 9-6a(1)"],
+["Appointment","What is the lowest grade that can serve as a BDL?","E-5 promotable or above.","AR 600-85, para 9-6a(1)"],
+["Appointment","Who appoints the UDL, and how?","The company (or equivalent) commander, on orders.","AR 600-85, para 2-33b"],
+["Appointment","Can a Soldier currently enrolled in mandatory SUD treatment be a UDL?","No.","AR 600-85, para 9-6a(4)"],
+["Appointment","What is the lowest grade for a civilian employee serving as a UDL?","GS-5 or pay grade equivalent.","AR 600-85, para 9-6b(1)(a)"],
+["Certification","What program must a UDL be trained and certified through?","The DA UDL Certification Training Program (CTP).","AR 600-85, paras 2-33c and 9-6c"],
+["Certification","How often must a UDL be recertified?","Every 24 months, by passing the UDL CTP exam.","AR 600-85, para 9-6d(1)"],
+["Duties","What must the UDL keep the commander informed of?","The status of the ASAP and trends in alcohol and other drug abuse in the company.","AR 600-85, para 2-33g"],
+["Duties","Who supervises and gives technical guidance to UDLs?","The BDL.","AR 600-85, para 2-32d"],
+["Testing rate","What is the required random urinalysis rate?","10 percent of assigned end strength each month.","AR 600-85, para 4-2c"],
+["Testing rate","How often must a Soldier with Top Secret or SCI access give a specimen?","At least once each fiscal year.","AR 600-85, para 4-8b"],
+["Testing rate","At what rate are DA Civilians in drug testing positions tested?","50 percent per fiscal year.","AR 600-85, para 5-3d"],
+["Test codes","What does test code IR mean?","Inspection random.","AR 600-85, para 4-5a(1)"],
+["Test codes","What does test code IU mean?","Inspection unit (unit sweep): the whole unit or sub-unit is tested.","AR 600-85, para 4-5a(3)"],
+["Test codes","What does test code IO mean?","Inspection other, such as makeup tests for Soldiers missed in random testing, under the commander's policy.","AR 600-85, para 4-5a(2)"],
+["Test codes","What does test code PO mean?","Search or seizure / probable cause.","AR 600-85, para 4-5b"],
+["Test codes","What does test code CO mean?","Competence for duty.","AR 600-85, para 4-5c"],
+["Test codes","What does test code RO mean?","Rehabilitation.","AR 600-85, para 4-5d"],
+["Test codes","What does test code AO mean?","Mishap or safety inspection.","AR 600-85, para 4-5e"],
+["Test codes","What does test code VO mean?","Voluntary (member consent).","AR 600-85, para 4-5f"],
+["Test codes","What does test code MO mean?","Medical examination.","AR 600-85, para 4-5g"],
+["Test codes","What does test code NO mean?","New entrant.","AR 600-85, para 4-5h"],
+["Test codes","What does test code OO mean?","Other, such as an inspection directed by HQDA.","AR 600-85, para 4-5i"],
+["Collection","Who can be an observer?","An officer, warrant officer, NCO (E-5 or above), or DA Civilian (GS-5 or equivalent) — the same gender as the Soldier observed.","AR 600-85, para 4-9c"],
+["Collection","What must the observer actually watch?","The bottle from the moment the UDL hands it over, and urine leaving the Soldier's body and entering the bottle.","AR 600-85, para 4-9d"],
+["Collection","How long does a Soldier have to report to the testing site after being notified?","2 hours.","AR 600-85, para 4-10b"],
+["Collection","How much may a Soldier drink while trying to give a specimen?","8 ounces every half hour, not to exceed 40 ounces.","AR 600-85, para 4-11e"],
+["Collection","What form is the chain of custody document?","DD Form 2624 (Specimen Custody Document – Drug Testing).","AR 600-85, para 4-22"],
+["Collection","Is the DD Form 2624 sent to the drug testing lab?","No.","AR 600-85, para 4-13b"],
+["After a positive","After a positive drug test, the commander must refer the Soldier to BH for a SUD evaluation within how long?","5 duty days.","AR 600-85, para 7-4b"],
+["After a positive","On the DA Form 8003 for a positive test, what is the reason for referral marked as?","Biochemical.","AR 600-85, para 7-4b"],
+["After a positive","After a positive test, what must the commander initiate?","Administrative separation.","AR 600-85, para 10-4c(2)"],
+["After a positive","Army Reserve: how soon must the commander counsel a Soldier after an MRO-verified positive?","Within 30 calendar days, or by the close of the next battle assembly.","AR 600-85, para 16-8c(1)"],
+["Limited Use","Is Limited Use something a commander grants?","No. It is automatic, and it cannot be vacated or withdrawn.","AR 600-85, para 10-12b"],
+["Limited Use","What is the most desirable way to identify a substance use disorder?","Voluntary (self) identification.","AR 600-85, para 7-3a"]
+],
+nco:[
+["NCO Creed","What is the first line of the NCO Creed?","\"No one is more professional than I.\"","NCO Creed"],
+["NCO Creed","What is the NCO Corps known as, according to the Creed?","\"The Backbone of the Army.\"","NCO Creed"],
+["NCO Creed","What are the NCO's two basic responsibilities?","Accomplishment of the mission and the welfare of the Soldiers.","NCO Creed"],
+["NCO Creed","Complete the line: \"Competence is my ___.\"","Watchword.","NCO Creed"],
+["NCO Creed","What does the Creed say all Soldiers are entitled to?","Outstanding leadership.","NCO Creed"],
+["NCO Creed","Complete the line: \"Officers of my unit will have maximum time to ___.\"","Accomplish their duties; they will not have to accomplish mine.","NCO Creed"],
+["NCO Guide","The 2025 NCO Guide focuses on which NCO Common Core Competencies?","Leadership, Operations, and Program Management.","TC 7-22.7 (Aug 2025), NCOLCoE"],
+["Counseling","What is the current counseling manual and its date?","ATP 6-22.1, Providing Feedback: Counseling–Coaching–Mentoring, 13 February 2024 (replaced the 1 July 2014 edition).","ATP 6-22.1"],
+["Counseling","How does ATP 6-22.1 define counseling?","The process leaders use to guide subordinates to improve performance and develop potential.","ATP 6-22.1, para 1-85"],
+["Counseling","How does ATP 6-22.1 define coaching?","A development technique used for a skill, task, or specific behavior.","ATP 6-22.1, para 1-86"],
+["Counseling","What is mentorship?","A voluntary developmental relationship between a person with more experience and one with less, built on mutual trust and respect.","ATP 6-22.1, para 1-87"],
+["Counseling","What are the three major categories of developmental counseling?","Performance, professional growth, and event counseling.","ATP 6-22.1, para 2-4"],
+["Counseling","Name examples of event-oriented counseling.","Exceptional or poor performance, newcomer orientation, crisis, referral, promotion, leaving service, and adverse separation.","ATP 6-22.1, para 2-10"],
+["Counseling","What are the four stages of the counseling process?","Identify the need, prepare, conduct the session, and follow up.","ATP 6-22.1, para 2-29"],
+["Counseling","What is the nondirective approach?","The leader uses experience, insight and judgment to help the subordinate develop solutions. Preferred for most sessions.","ATP 6-22.1, para 2-42"],
+["Counseling","What is the directive approach?","The leader directs a course of action for the subordinate. Suits on-the-spot corrections.","ATP 6-22.1, para 2-43"],
+["Counseling","What is the combined approach?","A blend of directive and nondirective techniques.","ATP 6-22.1, para 2-44"],
+["Counseling","What are the steps of conducting a counseling session?","Open the session, get the subordinate's perspective, discuss and summarize, develop a plan of action, close the session, document it.","ATP 6-22.1, para 2-50"],
+["Counseling","During assessment, who ultimately decides if standards were met?","The leader.","ATP 6-22.1, para 2-61"],
+["Counseling","What form is used to document counseling?","DA Form 4856 (Developmental Counseling Form).","ATP 6-22.1, para 2-64"],
+["NCOERs","Which regulation and pamphlet cover NCOERs?","AR 623-3 (14 Feb 2025) and DA PAM 623-3 (12 Feb 2025).","AR 623-3; DA PAM 623-3"],
+["NCOERs","When must NCO counseling start, and how often after that?","Within 30 days after the start of the rating period, then quarterly.","AR 623-3, para 1-8e"],
+["NCOERs","What is the NCOER support form?","DA Form 2166-9-1A.","AR 623-3"],
+["NCOERs","Which NCOER form is used for a SGT?","DA Form 2166-9-1 — always, even if promotable.","AR 623-3, para 2-11b(3)"],
+["NCOERs","Which NCOER forms cover SSG–1SG/MSG and CSM/SGM?","DA Form 2166-9-2 (SSG–1SG/MSG) and DA Form 2166-9-3 (CSM/SGM).","AR 623-3, para 1-1"],
+["NCOERs","How long must the rater supervise the NCO (active component)?","At least 90 calendar days.","AR 623-3, para 2-5a(2)"],
+["NCOERs","How long must the rater supervise for Army Reserve TPU and National Guard?","At least 120 calendar days.","AR 623-3, para 2-5a(2)"],
+["NCOERs","What is the senior rater's minimum time?","60 calendar days (90 for Army Reserve and National Guard).","AR 623-3, para 2-7b(3)"],
+["NCOERs","What is the minimum senior rater grade for a SGT?","SFC (E-7) or SSG(P).","AR 623-3, table 2-1"],
+["NCOERs","What is the minimum senior rater grade for a SSG?","MSG (E-8) or SFC(P).","AR 623-3, table 2-1"],
+["NCOERs","What are the rater's performance boxes?","Far Exceeded Standard, Exceeded Standard, Met Standard, Did Not Meet Standard.","AR 623-3, para 2-18b(2)"],
+["NCOERs","What are the senior rater's boxes?","Most Qualified, Highly Qualified, Qualified, Not Qualified.","AR 623-3, para 3-9b(2)"],
+["NCOERs","What is the limit on Most Qualified ratings?","No more than 24 percent of a senior rater's ratings for a grade.","AR 623-3, para 3-9b(2)(b)"],
+["NCOERs","When is an NCOER due to HQDA?","Within 90 days of the Thru date.","AR 623-3, para 3-9b(3)(f)(1)"],
+["NCOERs","When is an Annual NCOER due?","After one calendar year of duty with no nonrated time since the last report's Thru date.","AR 623-3, para 3-42a"],
+["NCOERs","When is a Change of Rater NCOER required?","When the NCO stops serving under the rater's supervision and the minimum rating time is met.","AR 623-3, para 3-41b"],
+["NCOERs","When is a supplementary review required?","When the senior rater is SFC–1SG/MSG, WO1–CW2 or 2LT/1LT, or when there are no uniformed Army rating officials.","AR 623-3, para 2-8b(2)"],
+["NCOERs","TDY or special duty: when is a report required, and what about 60–89 days?","A report at 90 or more days under a different supervisor; 60–89 days gets a letter of input.","AR 623-3, paras 3-45, 3-46 and table 3-1"]
+]};
+const E=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const RES=window.__sec.RES;
+/* spell out every acronym the first time it shows on a card */
+const ACR=[["UDLs","Unit Deterrence Leaders"],["UDL","Unit Deterrence Leader"],["BDL","Battalion Deterrence Leader"],["SUD","substance use disorder"],["BH","behavioral health"],["CTP","Certification Training Program"],["ASAP","Army Substance Abuse Program"],["SCI","Sensitive Compartmented Information"],["HQDA","Headquarters, Department of the Army"],["MRO","Medical Review Officer"],["GS-5","General Schedule grade 5"],["DA Civilians","Department of the Army Civilians"],["DA Civilian","Department of the Army Civilian"],["NCOERs","Noncommissioned Officer Evaluation Reports"],["NCOER","Noncommissioned Officer Evaluation Report"],["NCOs","noncommissioned officers"],["NCO","noncommissioned officer"],["TDY","temporary duty"],["TPU","Troop Program Unit"],["ATP","Army Techniques Publication"],["DA PAM","Department of the Army Pamphlet"],["AR","Army Regulation"],["DD","Department of Defense"],["DA","Department of the Army"],["SGT","Sergeant"],["SSG(P)","Staff Sergeant (promotable)"],["SFC(P)","Sergeant First Class (promotable)"],["SSG","Staff Sergeant"],["SFC","Sergeant First Class"],["MSG","Master Sergeant"],["1SG","First Sergeant"],["CSM","Command Sergeant Major"],["SGM","Sergeant Major"],["WO1","Warrant Officer 1"],["CW2","Chief Warrant Officer 2"],["2LT","Second Lieutenant"],["1LT","First Lieutenant"],["E-5","pay grade E-5, Sergeant"],["E-7","pay grade E-7"],["E-8","pay grade E-8"]];
+const SKIP=new Set(["E-5","E-7","E-8"]);
+function spell(txt,seen){let out=E(txt);for(const [a,f] of ACR){if(SKIP.has(a)||seen.has(a))continue;if(String(txt).toLowerCase().includes(f.toLowerCase())){seen.add(a);continue}const re=new RegExp("(^|[^A-Za-z0-9-])("+a.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+")(?![A-Za-z0-9(])","");if(re.test(out)){out=out.replace(re,(m,p1,p2)=>`${p1}${p2} <span class="acr">(${E(f)})</span>`);seen.add(a);ACR.forEach(([b])=>{if(b!==a&&(a.startsWith(b)||b.startsWith(a)))seen.add(b)})}}return out}
+
+/* views */
+const st=document.createElement("section");st.className="view";st.id="v-ustudy";
+const lib=document.createElement("section");lib.className="view";lib.id="v-ulib";
+$("v-play").before(st);$("v-play").before(lib);
+const SEC=()=>document.body.dataset.sec;
+const isG=()=>SEC()==="udl"||SEC()==="nco";
+function show(v){document.querySelectorAll(".view").forEach(s=>s.classList.toggle("on",s===v));window.scrollTo(0,0);mark()}
+const TB=$("tabbar");
+function mark(){if(!isG()||!TB)return;const on=document.querySelector(".view.on");const t=on===st?"study":on===lib?"lib":on&&on.id==="v-me"?"me":"";TB.querySelectorAll("button").forEach(x=>x.dataset.t===t?x.setAttribute("aria-current","page"):x.removeAttribute("aria-current"))}
+new MutationObserver(()=>setTimeout(mark,0)).observe(document.body,{attributes:true,attributeFilter:["data-v"]});
+/* Study: Flashcards tile, then the deck */
+let deck=[],di=0,flip=false,know=0,learn=[];
+function hub(){const k=SEC(),n=CARDS[k].length;st.innerHTML=`<div class="hm-ms ug-ms"><button data-hm="cards" id="ugGo"><b>Flashcards</b><span>${n} cards · flip and self-check</span></button></div>`;$("ugGo").onclick=()=>startDeck()}
+function startDeck(list){const k=SEC();deck=list||shuf(CARDS[k]);di=0;flip=false;know=0;learn=[];draw()}
+function draw(){const n=deck.length;
+  if(di>=n){st.innerHTML=`<div class="stats"><span>Set complete</span><span>Know it ${know} · Still learning ${learn.length}</span></div><div class="card ticket"><div class="done"><span class="tag">Set complete</span><div class="big">${know}/${n}</div><h2>${learn.length?"Run the ones you're still learning.":"You know this whole set."}</h2></div></div><div class="ctl">${learn.length?`<button class="btn" id="ugL">Study ${learn.length} again</button>`:""}<button class="btn ghost" id="ugR">Restart set</button><button class="btn ghost" id="ugB">Back</button></div>`;
+    if($("ugL")){const l=learn.slice();$("ugL").onclick=()=>startDeck(shuf(l))}$("ugR").onclick=()=>startDeck();$("ugB").onclick=hub;return}
+  const[tp,q,a,src]=deck[di];const seen=new Set();
+  st.innerHTML=`<div class="stats"><span>Card ${di+1} of ${n}</span><span>Know it ${know} · Still learning ${learn.length}</span></div>
+  <div class="card ticket" id="ugCard" style="cursor:pointer"><span class="tag">${E(tp)}</span><h2>${spell(q,seen)}</h2>${flip?`<div class="fb"><ul><li>${spell(a,seen)}</li></ul><small class="src">Source: ${E(src)}</small></div>`:`<p class="hint">Say it out loud, then tap to flip.</p>`}</div>
+  <div class="ctl">${flip?`<button class="btn ghost" id="ugS">Still learning</button><button class="btn ok" id="ugK">Know it</button>`:`<button class="btn" id="ugF">Flip card</button>`}<button class="btn ghost" id="ugX">End</button></div>`;
+  $("ugCard").onclick=()=>{flip=!flip;draw()};
+  if(flip){$("ugS").onclick=()=>{learn.push(deck[di]);di++;flip=false;draw()};$("ugK").onclick=()=>{know++;di++;flip=false;draw()}}else $("ugF").onclick=()=>{flip=true;draw()};
+  $("ugX").onclick=hub}
+/* Library: same layout as the 92G Library */
+function drawLib(){const R=RES[SEC()];
+  const cls=(h,n)=>/^Regulation/.test(h)||/^NCO Guide|^Leadership/.test(h)?"bkg-core":/Form|^SF /.test(n)?"folder":"bkg-oth";
+  const doc=h=>([n,t,d,u])=>{const inner=`<b>${E(n)}</b><span class="t">${E(t)}</span><span class="d">${E(d)}</span>`;return u?`<a class="book ${cls(h,n)}" href="${E(u)}" target="_blank" rel="noopener">${inner}</a>`:`<div class="book nolink ${cls(h,n)}">${inner}</div>`};
+  lib.innerHTML=`<div class="docsw"><h2>${SEC()==="udl"?"UDL references":"NCO references"}</h2><p class="hint">${E(R.s)}. Tap a book to open it on the Army Publishing Directorate site.</p>`+
+   (R.creed?`<details class="creed"><summary><b>The NCO Creed</b><em>Tap to read</em></summary><div>${window.__sec.CREED.split("\n\n").map(p=>`<p>${E(p)}</p>`).join("")}</div></details>`:"")+
+   R.g.map(([h,rows])=>`<h3>${E(h)}</h3><div class="shelf">${rows.map(doc(h)).join("")}</div>`).join("")+`</div>`}
+/* tabs in UDL / NCO */
+if(TB)TB.addEventListener("click",e=>{const b=e.target.closest("button");if(!b||!isG())return;const t=b.dataset.t;
+  if(t==="study"){e.stopImmediatePropagation();if(document.querySelector(".view.on")!==st)hub();show(st)}
+  else if(t==="lib"){e.stopImmediatePropagation();drawLib();show(lib)}},true);
+window.__ug={open(){hub();show(st)},CARDS};if(isG())window.__ug.open();
+})()}catch(e){console.error("v96",e)}
 
 }</script>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
@@ -3486,12 +3613,12 @@ body[data-sec=g92] #where{font-size:0!important}body[data-sec=g92] #where::after
 body[data-sec=g92] #tabbar [data-t=home],body[data-sec=g92] #mebody .dtwrap,body[data-sec=udl] #mebody .dtwrap,body[data-sec=nco] #mebody .dtwrap,body[data-sec=g92] .top .me{display:none!important}
 body[data-sec=g92] #tabbar [data-t=me] span{font-size:0}body[data-sec=g92] #tabbar [data-t=me] span::after{content:"Settings";font-size:12px}
 /* UDL / NCO: same layout as 92G (title on top, Resources + Settings at the bottom) */
-body[data-sec=udl] #tabbar [data-t=study],body[data-sec=udl] #tabbar [data-t=squad],body[data-sec=udl] #tabbar [data-t=lib],body[data-sec=nco] #tabbar [data-t=study],body[data-sec=nco] #tabbar [data-t=squad],body[data-sec=nco] #tabbar [data-t=lib],body[data-sec=udl] .top .me,body[data-sec=nco] .top .me{display:none!important}
+body[data-sec=udl] #tabbar [data-t=home],body[data-sec=udl] #tabbar [data-t=squad],body[data-sec=nco] #tabbar [data-t=home],body[data-sec=nco] #tabbar [data-t=squad],body[data-sec=udl] .top .me,body[data-sec=nco] .top .me{display:none!important}
 body[data-sec=udl] #tabbar [data-t=me] span,body[data-sec=nco] #tabbar [data-t=me] span,body[data-sec=udl] #tabbar [data-t=home] span,body[data-sec=nco] #tabbar [data-t=home] span{font-size:0}
 body[data-sec=udl] #tabbar [data-t=me] span::after,body[data-sec=nco] #tabbar [data-t=me] span::after{content:"Settings";font-size:12px}
 body[data-sec=udl] #tabbar [data-t=home] span::after,body[data-sec=nco] #tabbar [data-t=home] span::after{content:"Resources";font-size:12px}
 body[data-sec=udl] #where,body[data-sec=nco] #where{font-size:0!important}
-body[data-sec=udl] #where::after{content:"UDL Resources";font-size:26px}body[data-sec=nco] #where::after{content:"NCO Resources";font-size:26px}
+body[data-sec=udl] #where::after{content:"UDL Study Guide";font-size:26px}body[data-sec=nco] #where::after{content:"NCO Study Guide";font-size:26px}
 #v-res .rhd p{margin-top:0}
 /* study guides (UDL, NCO, 92G): text only, no icons */
 body[data-sec=g92] #v-hub i,body[data-sec=g92] #v-lib i:not(.keepi),body[data-sec=g92] #mebody i,body[data-sec=udl] #mebody i,body[data-sec=nco] #mebody i,body[data-sec=g92] #tabbar i,body[data-sec=udl] #tabbar i,body[data-sec=nco] #tabbar i{display:none!important}
@@ -3502,5 +3629,17 @@ body[data-sec=g92] #mebody .pm-grp>button>span:first-child,body[data-sec=udl] #m
 /* 92G: Flashcards only; study guides: no Change icon */
 body[data-sec=g92] #hubGo,body[data-sec=g92] #v-hub .hm-ms button:not([data-hm=cards]),body[data-sec=g92] #v-hub .ivrev,body[data-sec=g92] #mav,body[data-sec=udl] #mav,body[data-sec=nco] #mav{display:none!important}
 body[data-sec=g92] #v-hub .hm-ms{grid-template-columns:1fr!important}
+/* v96 UDL/NCO study + library */
+.ug-ms{grid-template-columns:1fr!important}
+#v-ulib .creed{margin:6px 0 4px}
+#v-ulib .creed{background:linear-gradient(160deg,#2a1d13,#17100b);border-radius:14px;box-shadow:0 0 0 1px rgba(216,164,64,.35)}
+#v-ulib .creed summary{list-style:none;display:flex;align-items:center;gap:12px;padding:14px;cursor:pointer;color:#f6e7c8}#v-ulib .creed summary::-webkit-details-marker{display:none}
+#v-ulib .creed summary b{flex:1;font:700 18px Georgia,serif}#v-ulib .creed summary em{font-style:normal;color:#d8a440;font-size:13px}#v-ulib .creed[open] summary em{visibility:hidden}
+#v-ulib .creed div{padding:0 16px 8px;color:rgba(246,231,200,.85);font:16px/1.55 Georgia,serif}
+#v-ustudy .src{display:block;margin-top:8px;opacity:.8}
+#v-ustudy .hm-ms button{background:#1c1511!important;color:#f6e7c8!important;box-shadow:0 0 0 1px rgba(216,164,64,.28)!important}
+#v-ustudy .hm-ms button span{color:rgba(246,231,200,.6)!important}
+#v-ulib .hint{color:var(--on);opacity:.75}#v-ulib h2,#v-ulib h3{color:var(--on)}
+#v-ustudy .acr{font-weight:400;opacity:.75}
 </style>
 </body></html>
