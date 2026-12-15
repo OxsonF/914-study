@@ -1022,25 +1022,25 @@ function paintMe(){$("mename").textContent=ME||(GUEST?"Guest":"Sign in");$("meav
 
 /* ---------- Profile menu & themes ---------- */
 const menu=$("menu"),mc=$("menucard");
-function openMenu(){if(!ME){pickScreen();return}
+function openMenu(){const SEC=document.body.dataset.sec||"crew",CREW=SEC==="crew";if(!ME&&CREW){pickScreen();return}
   /* Profile sheet: card, Settings, Admin (admins only), Close. One definition; no later layers. */
   const I=n=>`<i class="ph-duotone ph-${n}" aria-hidden="true"></i>`,R=(id,ic,t)=>`<button id="${id}">${I(ic)}<b>${t}</b>${I("caret-right")}</button>`;
   const keep=["dsnd","dinst","dinstp","dadm","dadmp"].map(id=>$(id)).filter(Boolean);let hold=$("pmHold");if(!hold){hold=document.createElement("div");hold.id="pmHold";hold.hidden=true;document.body.appendChild(hold)}keep.forEach(n=>hold.appendChild(n));{const pb0=$("mebody");if(pb0)pb0.innerHTML=""}
   const au=isAdmUser(ME),ad=isAdmin();
-  mc.innerHTML=window.__dogTag(ME)+
+  mc.innerHTML=(ME?window.__dogTag(ME):"")+
    `<div class="pm-list pm-s2"><div class="pm-h">Settings</div><div class="pm-grp" id="pmS"></div></div>`+
    (au?`<div class="pm-adm"><div class="pm-h pm-ah">Admin<small>Only you see this</small></div><div class="pm-grp" id="pmA"></div>${ad?"":`<p class="pm-note">Turn on Admin Mode to open the tools.</p>`}</div>`:"")+
    `<div class="ctl pm-close"><button class="btn ghost" id="mx">Close</button></div>`;
   const S=$("pmS"),push=window.__push&&window.__push.row&&window.__push.row();
   if(push)S.insertAdjacentHTML("beforeend",push);
   S.appendChild($("dsnd"));S.insertAdjacentHTML("beforeend",R("mav","user-circle","Change icon"));S.appendChild($("dinst"));S.appendChild($("dinstp"));
-  S.insertAdjacentHTML("beforeend",R("pmRf","arrows-clockwise","Refresh the app")+R("pmIdea","lightbulb","Send an idea")+R("mout","sign-out","Switch user"));
+  S.insertAdjacentHTML("beforeend",(ME===ADMIN?R("pmRf","arrows-clockwise","Refresh the app"):"")+(ME?R("pmIdea","lightbulb","Suggestions"):"")+(CREW&&ME?R("mout","sign-out","Switch user"):""));
   if(au){const A=$("pmA");A.appendChild($("dadm"));A.appendChild($("dadmp"));
     if(ad)A.insertAdjacentHTML("beforeend",[["nco","chart-bar","NCO dashboard"],["qb","flask","Question Builder"],["admin","wrench","Admin settings"]].map(([m,ic,t])=>`<button data-am="${m}">${I(ic)}<b>${t}</b>${I("caret-right")}</button>`).join("")+R("pmTest","sliders-horizontal","Test panel"))}
   const close=()=>menu.classList.remove("on");
   if(window.__push&&$("pmPush"))$("pmPush").onclick=window.__push.toggle;
-  $("mav").onclick=()=>{close();avatarScreen(false)};$("mout").onclick=()=>{close();logout()};$("mx").onclick=close;
-  $("pmRf").onclick=()=>{close();$("rfbtn").click()};$("pmIdea").onclick=()=>{close();window.__navClick&&window.__navClick("suggest")};
+  $("mav").onclick=()=>{close();avatarScreen(false)};if($("mout"))$("mout").onclick=()=>{close();logout()};$("mx").onclick=close;
+  if($("pmRf"))$("pmRf").onclick=()=>{close();$("rfbtn").click()};if($("pmIdea"))$("pmIdea").onclick=()=>{close();window.__navClick&&window.__navClick("suggest")};
   mc.querySelectorAll("[data-am]").forEach(b=>b.onclick=()=>{close();const n=$("nav").querySelector(`[data-m="${b.dataset.am}"]`);if(n)n.click()});
   if($("pmTest"))$("pmTest").onclick=()=>{close();const p=$("admtp");if(p){p.hidden=false;$("admfab").setAttribute("aria-expanded","true")}};
   $("dadmp").hidden=true;$("dinstp").hidden=true;paintAdmBtn();paintSnd();
@@ -2937,7 +2937,7 @@ Officers of my unit will have maximum time to accomplish their duties; they will
 const E=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const IC={DD:"📝",GSA:"📝",ASAP:"📝",CAC:"🔒",Web:"🌐",Info:"🎓"};
 const ico=n=>/Form|SF /.test(n)?"📝":/^(AR|DA PAM)/.test(n)?"📘":/^(ATP|ADP|FM|TC|GTA)/.test(n)?"📗":"🔗";
-const row=([n,t,d,u,tag])=>{const inner=`<i>${tag&&IC[tag]?IC[tag]:ico(n)}</i><div><b>${E(n)}${tag?` <span class="rtag">${E(tag)}</span>`:""}</b><small>${E(t)}</small><em>${E(d)}</em></div>${u?'<span class="rgo">›</span>':""}`;
+const row=([n,t,d,u,tag])=>{const inner=`<div><b>${E(n)}${tag?` <span class="rtag">${E(tag)}</span>`:""}</b><small>${E(t)}</small><em>${E(d)}</em></div>${u?'<span class="rgo">›</span>':""}`;
   return u?`<a class="rrow" href="${E(u)}" target="_blank" rel="noopener">${inner}</a>`:`<div class="rrow">${inner}</div>`};
 /* page for UDL / NCO */
 const pg=document.createElement("section");
@@ -2945,7 +2945,7 @@ const TB=$("tabbar");if(TB)TB.addEventListener("click",e=>{const b=e.target.clos
 const mark=()=>{const sc=document.body.dataset.sec;if((sc==="udl"||sc==="nco")&&TB&&pg.classList.contains("on"))TB.querySelectorAll("button").forEach(x=>x.dataset.t==="home"?x.setAttribute("aria-current","page"):x.removeAttribute("aria-current"))};
 new MutationObserver(()=>setTimeout(mark,0)).observe(document.body,{attributes:true,attributeFilter:["data-v"]});pg.className="view";pg.id="v-res";$("v-play").before(pg);
 function drawRes(k){const R=RES[k];pg.innerHTML=`<div class="rhd"><p>${R.s}</p></div>`+
-  (R.creed?`<details class="creed"><summary><span>🎖️</span><b>The NCO Creed</b><em>Tap to read</em></summary><div>${CREED.split("\n\n").map(p=>`<p>${E(p)}</p>`).join("")}</div></details>`:"")+
+  (R.creed?`<details class="creed"><summary><b>The NCO Creed</b><em>Tap to read</em></summary><div>${CREED.split("\n\n").map(p=>`<p>${E(p)}</p>`).join("")}</div></details>`:"")+
   R.g.map(([h,rows])=>`<div class="rsec">${E(h)}</div><div class="rgrp">${rows.map(row).join("")}</div>`).join("")+
   `<p class="rnote">Links open the official Army Publishing Directorate page for each item, where the newest version is posted.</p>`}
 /* section bar */
@@ -2967,10 +2967,10 @@ bar.onclick=e=>{const b=e.target.closest("button");if(b)go(b.dataset.s)};
 const land=document.createElement("div");land.id="land";
 const hr=new Date().getHours(),greet=hr<12?"Good morning":hr<18?"Good afternoon":"Good evening";
 land.innerHTML=`<div class="lin"><img class="lcrest" src="img/crest.webp" alt="914th QM crest"><div class="leb">914TH QUARTERMASTER</div><h1>Army Study Guide</h1><div class="lrule">VICTORY IS SERVED</div><p class="lhi" id="lhi"></p>
-<div class="lgrid"><button data-s="udl"><span class="lic">🧪</span><span><b>UDL</b><small>Unit Deterrence Leader resources</small></span></button>
-<button data-s="nco"><span class="lic">🎖️</span><span><b>NCO</b><small>Creed, counseling, NCOERs, regs</small></span></button>
-<button data-s="g92"><span class="lic">🍳</span><span><b>92G</b><small>Food service study guide</small></span></button>
-<button data-s="crew"><span class="lic">⚔️</span><span><b>Connelly</b><small>Squad app · challenges · leaderboard</small></span></button></div>
+<div class="lgrid"><button data-s="udl"><span><b>UDL</b><small>Unit Deterrence Leader resources</small></span></button>
+<button data-s="nco"><span><b>NCO</b><small>Creed, counseling, NCOERs, regs</small></span></button>
+<button data-s="g92"><span><b>92G</b><small>Food service study guide</small></span></button>
+<button data-s="crew"><span><b>Connelly</b><small>Squad app · challenges · leaderboard</small></span></button></div>
 <div class="lft">Switch anytime from Profile → Switch section</div></div>`;
 document.body.appendChild(land);
 land.onclick=e=>{const b=e.target.closest("button[data-s]");if(b)go(b.dataset.s)};
@@ -2980,7 +2980,7 @@ if(cur&&SECS.some(s=>s[0]===cur))go(cur);else{document.body.dataset.sec=LS.get("
 function toStudy(){if(document.body.dataset.sec!=="g92")return;const on=document.querySelector(".view.on");if(!on||["v-home","v-squad","v-board","v-res"].includes(on.id)){const b=document.querySelector('#tabbar [data-t="study"]');if(b)b.click()}}
 const hv=$("v-home");if(hv)new MutationObserver(()=>{if(hv.classList.contains("on")&&document.body.dataset.sec==="g92")setTimeout(toStudy,0)}).observe(hv,{attributes:true,attributeFilter:["class"]});
 function openLand(){hi();land.classList.add("on");land.scrollTop=0}
-document.addEventListener("pm:open",()=>{const b=document.getElementById("mebody");if(!b||b.querySelector(".pmsec"))return;b.insertAdjacentHTML("afterbegin",'<button class="pmsec" id="pmsec"><span>🧭</span><b>Switch section</b><em>UDL · NCO · 92G · Connelly</em></button>');$("pmsec").onclick=openLand});
+document.addEventListener("pm:open",()=>{const b=document.getElementById("mebody");if(!b||b.querySelector(".pmsec"))return;b.insertAdjacentHTML("afterbegin",'<button class="pmsec" id="pmsec"><b>Switch section</b><em>UDL · NCO · 92G · Connelly</em></button>');$("pmsec").onclick=openLand});
 window.__sec={go,RES,openLand};
 })()}catch(e){console.error("v95",e)}
 
@@ -3493,5 +3493,14 @@ body[data-sec=udl] #tabbar [data-t=home] span::after,body[data-sec=nco] #tabbar 
 body[data-sec=udl] #where,body[data-sec=nco] #where{font-size:0!important}
 body[data-sec=udl] #where::after{content:"UDL Resources";font-size:26px}body[data-sec=nco] #where::after{content:"NCO Resources";font-size:26px}
 #v-res .rhd p{margin-top:0}
+/* study guides (UDL, NCO, 92G): text only, no icons */
+body[data-sec=g92] #v-hub i,body[data-sec=g92] #v-lib i:not(.keepi),body[data-sec=g92] #mebody i,body[data-sec=udl] #mebody i,body[data-sec=nco] #mebody i,body[data-sec=g92] #tabbar i,body[data-sec=udl] #tabbar i,body[data-sec=nco] #tabbar i{display:none!important}
+body[data-sec=g92] #v-hub .hm-ms button>span:first-child:empty{display:none}
+body[data-sec=g92] #tabbar button,body[data-sec=udl] #tabbar button,body[data-sec=nco] #tabbar button{justify-content:center}
+#land .lgrid button{justify-content:flex-end}
+body[data-sec=g92] #mebody .pm-grp>button>span:first-child,body[data-sec=udl] #mebody .pm-grp>button>span:first-child,body[data-sec=nco] #mebody .pm-grp>button>span:first-child{display:none!important}
+/* 92G: Flashcards only; study guides: no Change icon */
+body[data-sec=g92] #hubGo,body[data-sec=g92] #v-hub .hm-ms button:not([data-hm=cards]),body[data-sec=g92] #v-hub .ivrev,body[data-sec=g92] #mav,body[data-sec=udl] #mav,body[data-sec=nco] #mav{display:none!important}
+body[data-sec=g92] #v-hub .hm-ms{grid-template-columns:1fr!important}
 </style>
 </body></html>
