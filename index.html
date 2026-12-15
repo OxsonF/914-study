@@ -3084,19 +3084,16 @@ const TB=$("tabbar");
 function mark(){if(!isG()||!TB)return;const on=document.querySelector(".view.on");const t=on===st?"study":on===lib?"lib":on&&on.id==="v-me"?"me":"";TB.querySelectorAll("button").forEach(x=>x.dataset.t===t?x.setAttribute("aria-current","page"):x.removeAttribute("aria-current"))}
 new MutationObserver(()=>setTimeout(mark,0)).observe(document.body,{attributes:true,attributeFilter:["data-v"]});
 /* Study: Flashcards tile, then the deck */
-let deck=[],di=0,flip=false,know=0,learn=[];
+let deck=[],di=0;
 function hub(){const k=SEC(),n=CARDS[k].length;st.innerHTML=`<div class="hm-ms ug-ms"><button data-hm="cards" id="ugGo"><b>Flashcards</b><span>${n} cards · flip and self-check</span></button></div>`;$("ugGo").onclick=()=>startDeck()}
-function startDeck(list){const k=SEC();deck=list||shuf(CARDS[k]);di=0;flip=false;know=0;learn=[];draw()}
+function startDeck(list){const k=SEC();deck=list||shuf(CARDS[k]);di=0;draw()}
 function draw(){const n=deck.length;
-  if(di>=n){st.innerHTML=`<div class="stats"><span>Set complete</span><span>Know it ${know} · Still learning ${learn.length}</span></div><div class="card ticket"><div class="done"><span class="tag">Set complete</span><div class="big">${know}/${n}</div><h2>${learn.length?"Run the ones you're still learning.":"You know this whole set."}</h2></div></div><div class="ctl">${learn.length?`<button class="btn" id="ugL">Study ${learn.length} again</button>`:""}<button class="btn ghost" id="ugR">Restart set</button><button class="btn ghost" id="ugB">Back</button></div>`;
-    if($("ugL")){const l=learn.slice();$("ugL").onclick=()=>startDeck(shuf(l))}$("ugR").onclick=()=>startDeck();$("ugB").onclick=hub;return}
-  const[tp,q,a,src]=deck[di];const seen=new Set();
-  st.innerHTML=`<div class="stats"><span>Card ${di+1} of ${n}</span><span>Know it ${know} · Still learning ${learn.length}</span></div>
-  <div class="card ticket" id="ugCard" style="cursor:pointer"><span class="tag">${E(tp)}</span><h2>${spell(q,seen)}</h2>${flip?`<div class="fb"><ul><li>${spell(a,seen)}</li></ul><small class="src">Source: ${E(src)}</small></div>`:`<p class="hint">Say it out loud, then tap to flip.</p>`}</div>
-  <div class="ctl">${flip?`<button class="btn ghost" id="ugS">Still learning</button><button class="btn ok" id="ugK">Know it</button>`:`<button class="btn" id="ugF">Flip card</button>`}<button class="btn ghost" id="ugX">End</button></div>`;
-  $("ugCard").onclick=()=>{flip=!flip;draw()};
-  if(flip){$("ugS").onclick=()=>{learn.push(deck[di]);di++;flip=false;draw()};$("ugK").onclick=()=>{know++;di++;flip=false;draw()}}else $("ugF").onclick=()=>{flip=true;draw()};
-  $("ugX").onclick=hub}
+  if(di>=n){st.innerHTML=`<div class="stats"><span>Set complete</span><span>${n} cards</span></div><div class="card ticket"><div class="done"><span class="tag">Set complete</span><div class="big">${n}</div><h2>You went through every card.</h2></div></div><div class="ctl"><button class="btn" id="ugR">Start over</button><button class="btn ghost" id="ugB">End</button></div>`;
+    $("ugR").onclick=()=>startDeck();$("ugB").onclick=hub;return}
+  const[tp,q,a,src]=deck[di];const seen=new Set();const Q=spell(q,seen),A=spell(a,seen);
+  st.innerHTML=`<div class="stats"><span>Card ${di+1} of ${n}</span><span>Tap the card to flip</span></div><div id="ugCard" style="cursor:pointer"></div><div class="ctl"><button class="btn" id="ugN">Next</button><button class="btn ghost" id="ugX">End</button></div>`;
+  window.__flipCard($("ugCard"),`<span class="tag">${E(tp)}</span><h2>${Q}</h2><p class="hint">Say it out loud, then tap to flip.</p>`,`<span class="tag">Answer</span><p class="fq">${Q}</p><div class="fb"><ul><li>${A}</li></ul><small class="src">Source: ${E(src)}</small></div>`);
+  $("ugN").onclick=()=>{di++;draw()};$("ugX").onclick=hub}
 /* Library: same layout as the 92G Library */
 function drawLib(){const R=RES[SEC()];
   const cls=(h,n)=>/^Regulation/.test(h)||/^NCO Guide|^Leadership/.test(h)?"bkg-core":/Form|^SF /.test(n)?"folder":"bkg-oth";
@@ -3110,6 +3107,30 @@ if(TB)TB.addEventListener("click",e=>{const b=e.target.closest("button");if(!b||
   else if(t==="lib"){e.stopImmediatePropagation();drawLib();show(lib)}},true);
 window.__ug={open(){hub();show(st)},CARDS};if(isG())window.__ug.open();
 })()}catch(e){console.error("v96",e)}
+
+/* ===== v97: Flashcards everywhere — tap the card to flip (with a flip animation), then Next or End ===== */
+try{(function(){
+window.__flipCard=function(box,front,back,onFlip){
+  box.innerHTML=`<div class="flc"><div class="fli"><div class="ff card ticket">${front}</div><div class="fbk card ticket">${back}</div></div></div>`;
+  const fli=box.querySelector(".fli");
+  box.onclick=e=>{if(e.target.closest("button,a,select,input"))return;fli.classList.toggle("on");if(onFlip)onFlip(fli.classList.contains("on"))};
+  return fli};
+/* 92G (and Connelly) flashcards */
+const toHub=()=>{try{studyStop()}catch(e){}const b=document.querySelector('#tabbar [data-t="study"]');if(b)b.click()};
+fr=function(){const n=fc.length;
+  $("fcstats").innerHTML=`<span>Card ${Math.min(fi+1,n)} of ${n}</span><span>Tap the card to flip</span>`;
+  if(fi>=n){studyStop();$("fccard").onclick=null;
+    $("fccard").innerHTML=`<div class="card ticket"><div class="done"><span class="tag">Set complete</span><div class="big">${n}</div><h2>You went through every card.</h2></div></div>`;
+    $("fcctl").innerHTML=`<button class="btn" id="fcr">Start over</button><button class="btn ghost" id="fce">End</button>`;
+    $("fcr").onclick=()=>cardsStart();$("fce").onclick=toHub;return}
+  const[lv,ty,q,c,w,note]=B[fc[fi]];
+  const front=`<span class="tag">${esc(LBL[lv]||"")}</span>${c.length>1?`<span class="tag all">${c.length} answers</span>`:""}<h2>${esc(cleanQ(q))}</h2><p class="hint">Say it out loud, then tap to flip.</p>`;
+  const back=`<span class="tag">Answer</span><p class="fq">${esc(cleanQ(q))}</p><div class="fb"><ul>${c.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>${note?`<small>${esc(note)}</small>`:""}${srcHtml(fc[fi])}</div>`;
+  window.__flipCard($("fccard"),front,back,on=>{flip=on});flip=false;
+  $("fcctl").innerHTML=`<button class="btn" id="fcn">Next</button><button class="btn ghost" id="fce">End</button>`;
+  $("fcn").onclick=()=>{try{qBump(fc[fi],"shown")}catch(e){}fi++;flip=false;fr()};
+  $("fce").onclick=toHub};
+})()}catch(e){console.error("v97",e)}
 
 }</script>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
@@ -3641,5 +3662,14 @@ body[data-sec=g92] #v-hub .hm-ms{grid-template-columns:1fr!important}
 #v-ustudy .hm-ms button span{color:rgba(246,231,200,.6)!important}
 #v-ulib .hint{color:var(--on);opacity:.75}#v-ulib h2,#v-ulib h3{color:var(--on)}
 #v-ustudy .acr{font-weight:400;opacity:.75}
+/* v97 flip cards */
+#fccard.card,#fccard{background:none!important;box-shadow:none!important;padding:0!important;border:0!important;min-height:0!important}
+.flc{perspective:1400px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.fli{display:grid;transition:transform .55s cubic-bezier(.3,.7,.2,1);transform-style:preserve-3d;-webkit-transform-style:preserve-3d}
+.fli.on{transform:rotateY(180deg)}
+.fli>.ff,.fli>.fbk{grid-area:1/1;margin:0!important;backface-visibility:hidden;-webkit-backface-visibility:hidden;min-height:230px}
+.fli>.fbk{transform:rotateY(180deg)}
+.fli .fq{margin:8px 0 10px;font-weight:600;opacity:.7;font-size:15px}
+@media (prefers-reduced-motion:reduce){.fli{transition:none}}
 </style>
 </body></html>
