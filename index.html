@@ -3093,7 +3093,7 @@ function mark(){if(!isG()||!TB)return;const on=document.querySelector(".view.on"
 new MutationObserver(()=>setTimeout(mark,0)).observe(document.body,{attributes:true,attributeFilter:["data-v"]});
 /* Study: Flashcards tile, then the deck */
 let deck=[],di=0;
-function hub(){const k=SEC(),n=CARDS[k].length;st.innerHTML=`<button class="hm-go" id="ugEnd"><span><b>Endless study</b><small>Questions keep coming until you stop</small></span></button><div class="hm-ms ug-ms"><button data-hm="cards" id="ugGo"><b>Flashcards</b><span>${n} cards · tap to flip</span></button><button data-hm="allq" id="ugAll"><b>View all cards</b><span>Every question and answer with its source</span></button></div>`;$("ugGo").onclick=()=>startDeck();$("ugEnd").onclick=()=>endless();$("ugAll").onclick=viewAll}
+function hub(){const k=SEC(),n=CARDS[k].length;st.innerHTML=`<button class="hm-go" id="ugEnd"><span><b>Endless study</b><small>Questions keep coming until you stop</small></span></button><div class="hm-ms ug-ms"><button data-hm="cards" id="ugGo"><b>Flashcards</b><span>${n} cards · tap to flip</span></button></div>`;$("ugGo").onclick=()=>startDeck();$("ugEnd").onclick=()=>endless()}
 function elab(card){const[tp,q,a,src]=card,seen=new Set(),ov=$("psgov");
   $("psgcard").innerHTML=`<span class="tag">💡 Elaborate</span><h2 class="elqh">${spell(q,seen)}</h2><div class="ela"><b>The answer</b><ul><li>${spell(a,seen)}</li></ul></div><h3 class="elh">Why it's right</h3><p class="elw">${spell(WHY[q]||"",new Set(seen))}</p><p class="hint">📖 ${E(src)}</p><div class="ctl"><button class="btn" id="elps">Go to passage ›</button><button class="btn ghost" id="psgx">Close</button></div>`;
   $("elps").onclick=e=>{e.stopPropagation();setTimeout(()=>psg(card),0)};$("psgx").onclick=()=>ov.classList.remove("on");ov.onclick=ev=>{if(ev.target===ov)ov.classList.remove("on")};ov.classList.add("on");ov.scrollTop=0}
@@ -3118,30 +3118,34 @@ function eDraw(){if(ei>=EQ.length){EQ=shuf(CARDS[SEC()]);ei=0}
     $("ugFb").innerHTML=`<div class="fb"><b>${ok?"Correct.":"Not quite."}</b> ${YN(card)||!ok||SHORT[q]?spell(a,new Set(seen)):""}<small class="src">Source: ${E(src)}</small><button class="ugelb" id="ugPs">Go to passage ›</button><button class="ugelb" id="ugEl">💡 Elaborate</button></div>`;$("ugEl").onclick=e=>{e.stopPropagation();setTimeout(()=>elab(card),0)};$("ugPs").onclick=e=>{e.stopPropagation();setTimeout(()=>psg(card),0)};$("ugNx").hidden=false});
   $("ugNx").onclick=()=>{ei++;eDraw()};$("ugEx").onclick=hub;window.scrollTo(0,0)}
 /* View all cards */
-function viewAll(){const k=SEC(),C=CARDS[k],tops=[...new Set(C.map(c=>c[0]))];
+function viewAll(back){back=typeof back==="function"?back:hub;const k=SEC(),C=CARDS[k],tops=[...new Set(C.map(c=>c[0]))];
   st.innerHTML=`<div class="ctl" style="margin-top:0"><button class="btn ghost" id="ugBk">‹ Back</button></div><h2 class="ugh">All ${C.length} cards</h2>`+tops.map(t=>`<h3 class="ugt">${E(t)}</h3>`+C.filter(c=>c[0]===t).map(([tp,q,a,src])=>{const seen=new Set();return `<div class="card ugrow"><b>${spell(q,seen)}</b><p>${spell(a,seen)}</p><small class="src">${E(src)}</small><button class="ugelb" data-p="${E(q)}">Go to passage ›</button><button class="ugelb" data-q="${E(q)}">💡 Elaborate</button></div>`}).join("")).join("");st.querySelectorAll("[data-q]").forEach(b=>b.onclick=e=>{e.stopPropagation();const c=C.find(c=>c[1]===b.dataset.q);setTimeout(()=>elab(c),0)});st.querySelectorAll("[data-p]").forEach(b=>b.onclick=e=>{e.stopPropagation();const c=C.find(c=>c[1]===b.dataset.p);setTimeout(()=>psg(c),0)});
-  $("ugBk").onclick=hub;window.scrollTo(0,0)}
+  $("ugBk").onclick=()=>back();window.scrollTo(0,0)}
 function startDeck(list){const k=SEC();deck=list||shuf(CARDS[k]);di=0;draw()}
 function draw(){const n=deck.length;
   if(di>=n){st.innerHTML=`<div class="stats"><span>Set complete</span><span>${n} cards</span></div><div class="card ticket"><div class="done"><span class="tag">Set complete</span><div class="big">${n}</div><h2>You went through every card.</h2></div></div><div class="ctl"><button class="btn" id="ugR">Start over</button><button class="btn ghost" id="ugB">End</button></div>`;
     $("ugR").onclick=()=>startDeck();$("ugB").onclick=hub;return}
   const[tp,q,a,src]=deck[di];const seen=new Set();const Q=spell(q,seen),A=spell(a,seen);
-  st.innerHTML=`<div class="stats"><span>Card ${di+1} of ${n}</span><span>Tap the card to flip</span></div><div id="ugCard" style="cursor:pointer"></div><div class="ctl"><button class="btn" id="ugN">Next</button><button class="btn ghost" id="ugX">End</button></div>`;
+  st.innerHTML=`<div class="stats"><span>Card ${di+1} of ${n}</span><span>Tap the card to flip</span></div><div id="ugCard" style="cursor:pointer"></div><div class="ctl"><button class="btn" id="ugN">Next</button><button class="btn ghost" id="ugX">End</button></div><button class="btn ghost ugva" id="ugVA">View all cards</button>`;$("ugVA").onclick=()=>viewAll(draw);
   window.__flipCard($("ugCard"),`<span class="tag">${E(tp)}</span><h2>${Q}</h2><p class="hint">Say it out loud, then tap to flip.</p>`,`<span class="tag">Answer</span><p class="fq">${Q}</p><div class="fb"><ul><li>${A}</li></ul><small class="src">Source: ${E(src)}</small><button class="ugelb" id="ugPs2">Go to passage ›</button><button class="ugelb" id="ugEl2">💡 Elaborate</button></div>`);$("ugEl2").onclick=e=>{e.stopPropagation();const c=deck[di];setTimeout(()=>elab(c),0)};$("ugPs2").onclick=e=>{e.stopPropagation();const c=deck[di];setTimeout(()=>psg(c),0)};
   $("ugN").onclick=()=>{di++;draw()};$("ugX").onclick=hub}
 /* Library: same layout as the 92G Library */
-function drawLib(){const R=RES[SEC()];
+const isForm=n=>/^(DA Form|DD Form|SF |AFMES Form)/.test(n);
+function formsOv(){const R=RES[SEC()],ov=$("psgov"),seen=new Set(),F=[];R.g.forEach(([h,rows])=>rows.forEach(r=>{if(isForm(r[0])&&!seen.has(r[0])){seen.add(r[0]);F.push(r)}}));
+  $("psgcard").innerHTML=`<span class="tag">Forms</span><h2 class="elqh">${F.length} blank forms</h2><p class="hint">Every form named in the ${SEC()==="udl"?"UDL":"NCO"} cards. Tap one to open it.</p><div class="uforms">${F.map(([n,t,d,u])=>u?`<a class="ufrow" href="${E(u)}" target="_blank" rel="noopener"><b>${E(n)}</b><span>${E(t)}</span><small>${E(d)}</small></a>`:`<div class="ufrow"><b>${E(n)}</b><span>${E(t)}</span><small>${E(d)}</small></div>`).join("")}</div><div class="ctl"><button class="btn ghost" id="psgx">Close</button></div>`;
+  $("psgx").onclick=()=>ov.classList.remove("on");ov.onclick=ev=>{if(ev.target===ov)ov.classList.remove("on")};ov.classList.add("on");ov.scrollTop=0}
+function drawLib(){const R0=RES[SEC()],nF=new Set(R0.g.flatMap(([h,rows])=>rows.filter(r=>isForm(r[0])).map(r=>r[0]))).size,R={...R0,g:R0.g.map(([h,rows])=>[h,rows.filter(r=>!isForm(r[0]))]).filter(([h,rows])=>rows.length)};
   const cls=(h,n)=>/^Regulation/.test(h)||/^NCO Guide|^Leadership/.test(h)?"bkg-core":/Form|^SF /.test(n)?"folder":"bkg-oth";
   const doc=h=>([n,t,d,u])=>{const inner=`<b>${E(n)}</b><span class="t">${E(t)}</span><span class="d">${E(d)}</span>`;return u?`<a class="book ${cls(h,n)}" href="${E(u)}" target="_blank" rel="noopener">${inner}</a>`:`<div class="book nolink ${cls(h,n)}">${inner}</div>`};
   lib.innerHTML=`<div class="docsw"><h2>${SEC()==="udl"?"UDL references":"NCO references"}</h2><p class="hint">${E(R.s)}. Tap a book to open it on the Army Publishing Directorate site.</p>`+
-   (R.creed?`<details class="creed"><summary><b>The NCO Creed</b><em>Tap to read</em></summary><div>${window.__sec.CREED.split("\n\n").map(p=>`<p>${E(p)}</p>`).join("")}</div></details>`:"")+
-   R.g.map(([h,rows])=>`<h3>${E(h)}</h3><div class="shelf">${rows.map(doc(h)).join("")}</div>`).join("")+`</div>`}
+   `<h3>Study guide and forms</h3><p class="hint">All the questions, plus every blank form named in them.</p><div class="shelf"><button class="book bkg-crew" id="ugAllq"><b>All Questions</b><span class="t">${CARDS[SEC()].length} questions, answers and sources</span><span class="d">${SEC()==="udl"?"UDL":"NCO"} study guide</span></button><button class="book folder" id="ugForms"><b>Forms</b><span class="t">${nF} blank forms</span><span class="d">Tap to open the folder</span></button></div>`+(R.creed?`<details class="creed"><summary><b>The NCO Creed</b><em>Tap to read</em></summary><div>${window.__sec.CREED.split("\n\n").map(p=>`<p>${E(p)}</p>`).join("")}</div></details>`:"")+
+   R.g.map(([h,rows])=>`<h3>${E(h)}</h3><div class="shelf">${rows.map(doc(h)).join("")}</div>`).join("")+`</div>`;$("ugAllq").onclick=()=>{viewAll(()=>{drawLib();show(lib)});show(st)};$("ugForms").onclick=formsOv}
 /* tabs in UDL / NCO */
 if(TB)TB.addEventListener("click",e=>{const b=e.target.closest("button");if(!b||!isG())return;const t=b.dataset.t;
   if(t==="study"){e.stopImmediatePropagation();if(document.querySelector(".view.on")!==st)hub();show(st)}
   else if(t==="lib"){e.stopImmediatePropagation();drawLib();show(lib)}},true);
 const HB=$("v-hub");const addAll=()=>{const ms=HB&&HB.querySelector(".hm-ms");if(!ms||ms.querySelector("#hubAll"))return;ms.insertAdjacentHTML("beforeend",`<button data-hm="allq" id="hubAll"><b>View all cards</b><span>Every question and answer with its source</span></button>`);$("hubAll").onclick=()=>window.__navClick&&window.__navClick("allq")};
-if(HB){new MutationObserver(addAll).observe(HB,{childList:true});addAll()}
+
 window.__ug={open(){hub();show(st)},CARDS,elab,psg};if(isG())window.__ug.open();
 })()}catch(e){console.error("v96",e)}
 
@@ -3166,7 +3170,8 @@ fr=function(){const n=fc.length;
   window.__flipCard($("fccard"),front,back,on=>{flip=on});flip=false;
   $("fcctl").innerHTML=`<button class="btn" id="fcn">Next</button><button class="btn ghost" id="fce">End</button>`;
   $("fcn").onclick=()=>{try{qBump(fc[fi],"shown")}catch(e){}fi++;flip=false;fr()};
-  $("fce").onclick=toHub};
+  $("fce").onclick=toHub;
+  if(!$("fcva"))$("fcctl").insertAdjacentHTML("afterend",'<button class="btn ghost ugva" id="fcva">View all cards</button>');$("fcva").onclick=()=>window.__navClick&&window.__navClick("allq")};
 })()}catch(e){console.error("v97",e)}
 
 /* ===== v98: abbreviation setting for 92G + score keys kept on reworded questions ===== */
@@ -3192,6 +3197,9 @@ try{(function(){
  new MutationObserver(apply).observe(document.body,{attributes:true,attributeFilter:["data-sec"]});
  apply();
 })()}catch(e){console.error("v98",e)}
+/* View all cards lives with Flashcards (92G) */
+try{(function(){const add=()=>{const g=document.querySelector("#v-cards .gin");if(!g||document.getElementById("fcva0"))return;const st=[...g.querySelectorAll("button")].find(b=>/^Start$/i.test(b.textContent.trim()));if(!st)return;st.insertAdjacentHTML("afterend",'<button class="btn ghost ugva" id="fcva0">View all cards</button>');document.getElementById("fcva0").onclick=()=>window.__navClick&&window.__navClick("allq")};
+ add();const v=document.getElementById("v-cards");if(v)new MutationObserver(add).observe(v,{childList:true,subtree:true})})()}catch(e){console.error("v98b",e)}
 
 }</script>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
@@ -3745,5 +3753,16 @@ body[data-sec=g92] #v-play #stats{display:none!important}
 .ugpsg{border-left:4px solid #d8a440;padding:4px 0 4px 12px;margin:10px 0 14px;font:16px/1.55 Georgia,serif}.ugpsg p{margin:0 0 10px}
 
 #ugKeyX,.ugkey{font-size:13px;color:#7a6f63;margin:-4px 0 10px;line-height:1.4}.ugkey b{color:#3a2f27}
+
+.ugva{display:block;width:100%;margin-top:10px}
+.uforms{display:flex;flex-direction:column;gap:8px;margin:12px 0}
+.ufrow{display:flex;flex-direction:column;gap:2px;padding:12px 14px;border:1px solid #e6dccf;border-radius:12px;background:#fff;color:#2a211b;text-decoration:none}
+.ufrow b{font-size:15px}.ufrow span{font-size:14px;color:#4a3f36}.ufrow small{font-size:12px;color:#8a7e72}
+
+/* landing: equal full-width rectangles, no dead space */
+#land .lgrid{grid-template-columns:1fr;gap:10px}
+#land .lgrid button{aspect-ratio:auto;min-height:74px;padding:14px 18px;flex-direction:row;align-items:center;justify-content:flex-start;gap:14px}
+#land .lgrid button>span{display:flex;flex-direction:column;min-width:0}
+#land .lgrid button:after{content:"\203A";margin-left:auto;font:400 30px/1 sans-serif;color:#d8a440;padding-left:8px}
 </style>
 </body></html>
